@@ -17,6 +17,7 @@ import Campaigns from '@/pages/Campaigns';
 import Reports from '@/pages/Reports';
 import Automation from '@/pages/Automation';
 import Settings from '@/pages/Settings';
+import LandingPagePreview from '@/pages/LandingPagePreview';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -54,6 +55,7 @@ const AuthenticatedApp = () => {
         <Route path="/automation" element={<Automation />} />
         <Route path="/settings" element={<Settings />} />
       </Route>
+      <Route path="/landing-page-preview" element={<LandingPagePreview />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );

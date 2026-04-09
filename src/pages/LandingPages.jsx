@@ -154,6 +154,10 @@ export default function LandingPages() {
                     <span>{page.conversions || 0} המרות</span>
                   </div>
                   <div className="flex gap-2">
+                    <Button size="sm" variant="outline" onClick={() => window.open(`/landing-page-preview?id=${page.id}`, '_blank')} className="gap-1.5">
+                      <Eye className="w-3.5 h-3.5" />
+                      תצוגה
+                    </Button>
                     <Button size="sm" variant="outline" onClick={() => openEdit(page)} className="gap-1.5">
                       <Edit className="w-3.5 h-3.5" />
                       ערוך
