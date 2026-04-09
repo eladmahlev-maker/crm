@@ -113,7 +113,7 @@ export default function Dashboard() {
             <BarChart data={statusData} layout="vertical">
               <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" horizontal={false} />
               <XAxis type="number" tick={{ fontSize: 12, fontFamily: 'Heebo' }} />
-              <YAxis dataKey="name" type="category" tick={{ fontSize: 12, fontFamily: 'Heebo' }} width={60} />
+              <YAxis dataKey="name" type="category" tick={{ fontSize: 12, fontFamily: 'Heebo' }} width={80} />
               <Tooltip contentStyle={{ fontFamily: 'Heebo', direction: 'rtl', borderRadius: '12px' }} />
               <Bar dataKey="value" radius={[0, 8, 8, 0]}>
                 {statusData.map((entry, index) => (
