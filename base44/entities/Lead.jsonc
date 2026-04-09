@@ -1,0 +1,87 @@
+{
+  "name": "Lead",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "\u05e9\u05dd \u05d4\u05dc\u05d9\u05d3"
+    },
+    "phone": {
+      "type": "string",
+      "description": "\u05d8\u05dc\u05e4\u05d5\u05df"
+    },
+    "email": {
+      "type": "string",
+      "description": "\u05d0\u05d9\u05de\u05d9\u05d9\u05dc"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "facebook",
+        "instagram",
+        "linkedin",
+        "tiktok",
+        "website",
+        "manual",
+        "other"
+      ],
+      "description": "\u05de\u05e7\u05d5\u05e8 \u05d4\u05dc\u05d9\u05d3"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "new",
+        "in_progress",
+        "qualified",
+        "closed_won",
+        "closed_lost"
+      ],
+      "default": "new",
+      "description": "\u05e1\u05d8\u05d8\u05d5\u05e1 \u05d4\u05dc\u05d9\u05d3"
+    },
+    "score": {
+      "type": "number",
+      "default": 0,
+      "description": "\u05e0\u05d9\u05e7\u05d5\u05d3 \u05dc\u05d9\u05d3"
+    },
+    "assigned_to": {
+      "type": "string",
+      "description": "\u05de\u05e9\u05d5\u05d9\u05da \u05dc"
+    },
+    "campaign": {
+      "type": "string",
+      "description": "\u05e7\u05de\u05e4\u05d9\u05d9\u05df"
+    },
+    "notes": {
+      "type": "string",
+      "description": "\u05d4\u05e2\u05e8\u05d5\u05ea"
+    },
+    "follow_up_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "\u05ea\u05d0\u05e8\u05d9\u05da \u05de\u05e2\u05e7\u05d1"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "\u05ea\u05d2\u05d9\u05d5\u05ea"
+    },
+    "video_watched": {
+      "type": "boolean",
+      "default": false
+    },
+    "form_filled": {
+      "type": "boolean",
+      "default": false
+    },
+    "cost": {
+      "type": "number",
+      "description": "\u05e2\u05dc\u05d5\u05ea \u05dc\u05d9\u05d3"
+    }
+  },
+  "required": [
+    "name"
+  ]
+}
