@@ -251,8 +251,12 @@ function LeadFormSection({ page, design, heroBg, accent, heroText, font, radius,
     setSubmitted(true);
   };
 
+  const formBg = design.formBgImage
+    ? `url(${design.formBgImage}) center/cover no-repeat`
+    : heroBg;
+
   return (
-    <section id="lead-form" style={{ background: heroBg, padding: '96px 32px', position: 'relative', overflow: 'hidden' }}>
+    <section id="lead-form" style={{ background: formBg, padding: '96px 32px', position: 'relative', overflow: 'hidden' }}>
       <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(circle at 70% 30%, rgba(255,255,255,0.05) 0%, transparent 60%)', pointerEvents: 'none' }} />
       <div style={{ maxWidth: 560, margin: '0 auto', position: 'relative', zIndex: 1 }}>
         <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
