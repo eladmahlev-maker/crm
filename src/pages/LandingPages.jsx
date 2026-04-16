@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Plus, Eye, Edit, Globe, Trash2, Palette, Layout, Wand2 } from 'lucide-react';
+import { Plus, Eye, Edit, Globe, Trash2, Palette, Layout, Wand2, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -12,6 +12,7 @@ import PageHeader from '@/components/shared/PageHeader';
 import { useToast } from '@/components/ui/use-toast';
 import DesignPanel from '@/components/landing-builder/DesignPanel';
 import BlocksPanel from '@/components/landing-builder/BlocksPanel';
+import AILandingWizard from '@/components/landing-builder/AILandingWizard';
 
 const TEMPLATES = [
   { id: 'vsl', name: 'VSL — וידאו + טופס', desc: 'נגן וידאו מרכזי עם טופס ליד', icon: '🎥' },
@@ -56,6 +57,8 @@ export default function LandingPages() {
   const [loading, setLoading] = useState(true);
   const [showDialog, setShowDialog] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
+  const [showAIWizard, setShowAIWizard] = useState(false);
+  const [aiSuccess, setAiSuccess] = useState(null);
   const [selectedPage, setSelectedPage] = useState(null);
   const [form, setForm] = useState(DEFAULT_FORM);
   const { toast } = useToast();
@@ -122,16 +125,28 @@ export default function LandingPages() {
 
   const getTemplate = (id) => TEMPLATES.find(t => t.id === id) || TEMPLATES[0];
 
+  const handleAIComplete = (page) => {
+    setShowAIWizard(false);
+    setAiSuccess(page);
+    loadPages();
+  };
+
   return (
     <div dir="rtl">
       <PageHeader
         title="דפי נחיתה"
         subtitle="בנה ופרסם דפי נחיתה ממירים"
         actions={
-          <Button onClick={() => openNew()} className="gap-2 gradient-primary text-white">
-            <Plus className="w-4 h-4" />
-            דף חדש
-          </Button>
+          <div className="flex gap-2">
+            <Button onClick={() => setShowAIWizard(true)} className="gap-2 text-white" style={{ background: 'linear-gradient(135deg, #6366f1, #a855f7)' }}>
+              <Sparkles className="w-4 h-4" />
+              צור עם AI
+            </Button>
+            <Button onClick={() => openNew()} variant="outline" className="gap-2">
+              <Plus className="w-4 h-4" />
+              דף חדש
+            </Button>
+          </div>
         }
       />
 
@@ -308,6 +323,50 @@ export default function LandingPages() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* AI Wizard */}
+      {showAIWizard && (
+        <AILandingWizard
+          onComplete={handleAIComplete}
+          onClose={() => setShowAIWizard(false)}
+        />
+      )}
+
+      {/* AI Success modal */}
+      {aiSuccess && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" dir="rtl">
+          <div className="bg-card rounded-3xl shadow-2xl w-full max-w-md p-8 text-center animate-scale-in">
+            <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4" style={{ background: 'linear-gradient(135deg, #6366f1, #a855f7)' }}>
+              <Sparkles className="w-8 h-8 text-white" />
+            </div>
+            <h3 className="text-2xl font-bold text-foreground mb-2">הדף מוכן! 🎉</h3>
+            <p className="text-muted-foreground mb-2 font-medium">{aiSuccess.name}</p>
+            {aiSuccess.headline && (
+              <p className="text-sm text-muted-foreground bg-muted rounded-xl px-4 py-2 mb-6 leading-relaxed">"{aiSuccess.headline}"</p>
+            )}
+            <div className="flex gap-3">
+              <Button
+                className="flex-1 gap-2"
+                onClick={() => { window.open(`/landing-page-preview?id=${aiSuccess.id}`, '_blank'); setAiSuccess(null); }}
+              >
+                <Eye className="w-4 h-4" />
+                צפה בדף
+              </Button>
+              <Button
+                variant="outline"
+                className="flex-1 gap-2"
+                onClick={() => { openEdit(aiSuccess); setAiSuccess(null); }}
+              >
+                <Edit className="w-4 h-4" />
+                ערוך
+              </Button>
+            </div>
+            <button onClick={() => setAiSuccess(null)} className="mt-4 text-sm text-muted-foreground hover:text-foreground transition-colors">
+              סגור
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Template picker */}
       <Dialog open={showTemplates} onOpenChange={setShowTemplates}>
