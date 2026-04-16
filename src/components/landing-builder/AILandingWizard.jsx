@@ -82,7 +82,7 @@ export default function AILandingWizard({ onComplete, onClose }) {
     const styleObj = STYLE_OPTIONS.find(s => s.value === data.style);
     const goalObj = GOAL_OPTIONS.find(g => g.value === data.goal);
 
-    const prompt = `אתה מומחה שיווק דיגיטלי ישראלי ומעצב דפי נחיתה ברמת סוכנות פרימיום. צור תוכן מלא לדף נחיתה בהתאם לפרטים הבאים:
+    const prompt = `אתה מעצב דפי נחיתה ברמה של סוכנויות פרימיום בינלאומיות (Webflow, Linear, Stripe). צור תוכן ועיצוב מרשים, מודרני ויוקרתי לדף נחיתה חדש לפי הפרטים הבאים:
 
 **עסק:** ${data.business_name}
 **תיאור:** ${data.business_desc}
@@ -120,18 +120,25 @@ ${data.ref_image_url ? '**הערה:** ניתנה תמונת רפרנס — שמ�
     "bgColor2": "${styleObj?.colors?.[1] || '#302b63'}",
     "accentColor": "${styleObj?.colors?.[2] || '#6366f1'}",
     "textColor": "#ffffff",
-    "lightBg": "#f8fafc",
-    "darkText": "#1e293b",
-    "headingSize": "5xl",
+    "lightBg": "#f1f5f9",
+    "darkText": "#0f172a",
+    "headingSize": "6xl",
     "fontWeight": "black",
-    "borderRadius": "xl",
-    "btnStyle": "solid",
+    "borderRadius": "2xl",
+    "btnStyle": "gradient",
     "fontFamily": "Heebo"
   },
   "name": "שם קצר לדף (לזיהוי פנימי)"
 }
 
-חשוב מאוד: השתמש ב-AIDA (תשומת לב → עניין → רצון → פעולה). הכותרת חייבת לדבר ישירות לנקודת הכאב של הלקוח. הכל בעברית תקינה.`;
+עקרונות עיצוב חובה:
+1. גרדיאנטים עמוקים ועשירים — לא צבעים שטוחים
+2. כותרת hero ענקית עם letter-spacing שלילי, הבדל מוחשי בין כותרות לגוף
+3. stats bar בצבע מבטא עם ערכים גדולים ו-uppercase labels
+4. כרטיסי features עם גבול צבעוני צדדי ואייקון בעיגול
+5. bullet items עם אייקון עגול בצבע מבטא
+6. testimonial על רקע כהה עם ציטוט גדול ואיטלי
+הכל בעברית תקינה. השתמש ב-AIDA (תשומת לב → עניין → רצון → פעולה).`;
 
     const result = await base44.integrations.Core.InvokeLLM({
       prompt,
