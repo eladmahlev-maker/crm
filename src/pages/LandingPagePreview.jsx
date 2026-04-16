@@ -253,6 +253,8 @@ function LeadFormSection({ page, design, heroBg, accent, heroText, font, radius,
 
   const formBg = design.formBgImage
     ? `url(${design.formBgImage}) center/cover no-repeat`
+    : design.formBgColor
+    ? design.formBgColor
     : heroBg;
 
   return (

@@ -161,27 +161,54 @@ export default function DesignPanel({ design, onChange }) {
         )}
       </Section>
 
-      {/* Form Background Image */}
-      <Section title="תמונת רקע טופס" icon={ImageIcon} defaultOpen={false}>
-        {design.formBgImage ? (
-          <div className="relative rounded-xl overflow-hidden border border-border">
-            <img src={design.formBgImage} alt="form bg" className="w-full h-28 object-cover" />
-            <div className="absolute inset-0 bg-black/40 flex items-center justify-center gap-2 opacity-0 hover:opacity-100 transition-opacity">
-              <label className="cursor-pointer bg-white/20 hover:bg-white/30 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors">
-                החלף
-                <input type="file" accept="image/*" className="hidden" onChange={handleFormBgUpload} />
-              </label>
-              <button onClick={() => update('formBgImage', '')} className="bg-red-500/80 hover:bg-red-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors">הסר</button>
-            </div>
+      {/* Form Background */}
+      <Section title="רקע טופס" icon={ImageIcon} defaultOpen={false}>
+        <p className="text-xs text-muted-foreground">בחר צבע רקע ו/או תמונה לסקשן הטופס בתחתית הדף. תמונה תגבר על צבע.</p>
+        {/* Color picker */}
+        <div>
+          <Label className="text-xs text-muted-foreground">צבע רקע</Label>
+          <div className="flex items-center gap-2 mt-1">
+            <input
+              type="color"
+              value={design.formBgColor || design.bgColor || '#0f172a'}
+              onChange={e => update('formBgColor', e.target.value)}
+              className="w-9 h-9 rounded-xl border border-border cursor-pointer p-0.5 bg-card flex-shrink-0"
+            />
+            <Input
+              value={design.formBgColor || ''}
+              onChange={e => update('formBgColor', e.target.value)}
+              placeholder={design.bgColor || '#0f172a'}
+              className="h-9 text-xs font-mono"
+            />
+            {design.formBgColor && (
+              <button onClick={() => update('formBgColor', '')} className="text-xs text-muted-foreground hover:text-red-500 transition-colors flex-shrink-0">נקה</button>
+            )}
           </div>
-        ) : (
-          <label className={`flex flex-col items-center gap-2 p-4 border-2 border-dashed border-border rounded-xl cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-all ${formBgUploading ? 'opacity-60 pointer-events-none' : ''}`}>
-            <Upload className="w-5 h-5 text-muted-foreground" />
-            <span className="text-xs text-muted-foreground font-medium">{formBgUploading ? 'מעלה...' : 'לחץ להעלאת תמונת רקע לטופס'}</span>
-            <span className="text-xs text-muted-foreground/60">הטופס בתחתית הדף</span>
-            <input type="file" accept="image/*" className="hidden" onChange={handleFormBgUpload} disabled={formBgUploading} />
-          </label>
-        )}
+        </div>
+        {/* Image upload */}
+        <div>
+          <Label className="text-xs text-muted-foreground">תמונת רקע (אופציונלי)</Label>
+          <div className="mt-1">
+            {design.formBgImage ? (
+              <div className="relative rounded-xl overflow-hidden border border-border">
+                <img src={design.formBgImage} alt="form bg" className="w-full h-24 object-cover" />
+                <div className="absolute inset-0 bg-black/40 flex items-center justify-center gap-2 opacity-0 hover:opacity-100 transition-opacity">
+                  <label className="cursor-pointer bg-white/20 hover:bg-white/30 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors">
+                    החלף
+                    <input type="file" accept="image/*" className="hidden" onChange={handleFormBgUpload} />
+                  </label>
+                  <button onClick={() => update('formBgImage', '')} className="bg-red-500/80 hover:bg-red-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors">הסר</button>
+                </div>
+              </div>
+            ) : (
+              <label className={`flex flex-col items-center gap-1.5 p-3 border-2 border-dashed border-border rounded-xl cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-all ${formBgUploading ? 'opacity-60 pointer-events-none' : ''}`}>
+                <Upload className="w-4 h-4 text-muted-foreground" />
+                <span className="text-xs text-muted-foreground">{formBgUploading ? 'מעלה...' : 'לחץ להעלאת תמונה'}</span>
+                <input type="file" accept="image/*" className="hidden" onChange={handleFormBgUpload} disabled={formBgUploading} />
+              </label>
+            )}
+          </div>
+        </div>
       </Section>
 
       {/* Colors */}
