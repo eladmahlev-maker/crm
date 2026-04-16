@@ -82,7 +82,7 @@ export default function AILandingWizard({ onComplete, onClose }) {
     const styleObj = STYLE_OPTIONS.find(s => s.value === data.style);
     const goalObj = GOAL_OPTIONS.find(g => g.value === data.goal);
 
-    const prompt = `אתה מומחה שיווק דיגיטלי ישראלי ומעצב דפי נחיתה ממירים. צור תוכן מלא לדף נחיתה בהתאם לפרטים הבאים:
+    const prompt = `אתה מומחה שיווק דיגיטלי ישראלי ומעצב דפי נחיתה ברמת סוכנות פרימיום. צור תוכן מלא לדף נחיתה בהתאם לפרטים הבאים:
 
 **עסק:** ${data.business_name}
 **תיאור:** ${data.business_desc}
@@ -110,19 +110,21 @@ ${data.ref_image_url ? '**הערה:** ניתנה תמונת רפרנס — שמ�
   "subheadline": "כותרת משנה שמסבירה ומעצימה (1-2 משפטים)",
   "cta_text": "טקסט כפתור CTA קצר ומניע לפעולה",
   "blocks": [
-    { "id": "1", "type": "bullet", "title": "כותרת לסעקשן היתרונות", "items": "יתרון 1\nיתרון 2\nיתרון 3\nיתרון 4\nיתרון 5", "icon": "check" },
-    { "id": "2", "type": "text", "title": "כותרת לפסקה", "content": "תוכן משכנע" },
-    { "id": "3", "type": "testimonial", "content": "המלצה אמינה ומפורטת", "author": "שם לקוח לדוגמה", "role": "תפקיד/תחום", "stars": 5 }
+    { "id": "1", "type": "stats", "items": [{"value": "500+", "label": "לקוחות מרוצים"}, {"value": "98%", "label": "שביעות רצון"}, {"value": "10+", "label": "שנות ניסיון"}] },
+    { "id": "2", "type": "features", "title": "למה לבחור בנו?", "items": [{"icon": "check", "title": "יתרון 1", "desc": "תיאור קצר"}, {"icon": "star", "title": "יתרון 2", "desc": "תיאור קצר"}, {"icon": "shield", "title": "יתרון 3", "desc": "תיאור קצר"}] },
+    { "id": "3", "type": "bullet", "title": "מה תקבל?", "items": "פרט 1\nפרט 2\nפרט 3\nפרט 4\nפרט 5", "icon": "check" },
+    { "id": "4", "type": "testimonial", "content": "המלצה אמינה ומפורטת", "author": "שם לקוח לדוגמה", "role": "תפקיד/תחום", "stars": 5 }
   ],
   "design": {
     "bgColor": "${styleObj?.colors?.[0] || '#0f0c29'}",
     "bgColor2": "${styleObj?.colors?.[1] || '#302b63'}",
     "accentColor": "${styleObj?.colors?.[2] || '#6366f1'}",
     "textColor": "#ffffff",
+    "lightBg": "#f8fafc",
+    "darkText": "#1e293b",
     "headingSize": "5xl",
     "fontWeight": "black",
-    "textAlign": "center",
-    "borderRadius": "2xl",
+    "borderRadius": "xl",
     "btnStyle": "solid",
     "fontFamily": "Heebo"
   },
