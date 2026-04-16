@@ -428,6 +428,7 @@ ${data.ref_image_url ? '**הערה:** ניתנה תמונת רפרנס — שמ�
                     )}
                   </button>
                 )}
+                <p className="text-xs text-muted-foreground mt-1.5">גודל נדרש: 1920×1080 פיקסלים (יחס 16:9)</p>
               </div>
             </>
           )}
