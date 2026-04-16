@@ -3,7 +3,7 @@ import { base44 } from '@/api/base44Client';
 import { Users, TrendingUp, Target, CheckSquare, RefreshCw, Zap, ArrowLeft, Circle } from 'lucide-react';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  PieChart, Pie, Cell,
+  PieChart, Pie, Cell, LabelList,
 } from 'recharts';
 import StatCard from '@/components/shared/StatCard';
 import PageHeader from '@/components/shared/PageHeader';
@@ -164,10 +164,10 @@ export default function Dashboard() {
             <div className="h-52 flex items-center justify-center text-muted-foreground text-sm">אין נתונים עדיין</div>
           ) : (
             <ResponsiveContainer width="100%" height={220}>
-              <BarChart data={statusData} layout="vertical" margin={{ left: 0, right: 16, top: 4, bottom: 4 }}>
+              <BarChart data={statusData} layout="vertical" margin={{ left: 0, right: 12, top: 4, bottom: 4 }} style={{ direction: 'ltr' }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="hsl(220,14%,92%)" horizontal={false} />
                 <XAxis type="number" tick={{ fontSize: 11, fontFamily: 'Heebo', fill: 'hsl(220,9%,52%)' }} axisLine={false} tickLine={false} />
-                <YAxis dataKey="name" type="category" tick={{ fontSize: 12, fontFamily: 'Heebo', fill: 'hsl(222,39%,11%)' }} width={65} axisLine={false} tickLine={false} />
+                <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} width={70} tick={{ fontSize: 12, fontFamily: 'Heebo', fill: 'hsl(222,39%,11%)' }} />
                 <Tooltip content={<CustomTooltip />} cursor={{ fill: 'hsl(220,16%,96%)' }} />
                 <Bar dataKey="value" radius={[0, 6, 6, 0]} maxBarSize={28}>
                   {statusData.map((entry, index) => (
