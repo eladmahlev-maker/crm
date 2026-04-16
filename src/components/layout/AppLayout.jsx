@@ -6,7 +6,7 @@ export default function AppLayout() {
     <div className="min-h-screen bg-background flex" dir="rtl">
       <Sidebar />
       <main className="flex-1 mr-64 min-h-screen overflow-auto">
-        <div className="p-6 max-w-screen-xl mx-auto animate-fade-in">
+        <div className="p-7 max-w-screen-xl mx-auto animate-fade-in">
           <Outlet />
         </div>
       </main>

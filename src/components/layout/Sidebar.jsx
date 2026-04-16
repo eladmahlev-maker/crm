@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
-import { 
-  LayoutDashboard, Users, FileText, Calendar, 
+import {
+  LayoutDashboard, Users, FileText, Calendar,
   BarChart3, Settings, Zap, Target, CheckSquare, LogOut
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
@@ -21,22 +21,26 @@ export default function Sidebar() {
   const location = useLocation();
 
   return (
-    <aside className="fixed right-0 top-0 h-full w-64 bg-navy flex flex-col z-40 shadow-2xl">
+    <aside className="fixed right-0 top-0 h-full w-64 flex flex-col z-40" style={{ background: 'linear-gradient(180deg, hsl(226,45%,10%) 0%, hsl(234,42%,13%) 60%, hsl(250,38%,14%) 100%)', boxShadow: '4px 0 32px rgba(0,0,0,0.3)' }}>
+      
       {/* Logo */}
-      <div className="px-6 py-6 border-b border-white/10">
+      <div className="px-5 py-5 mb-2">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 gradient-primary rounded-xl flex items-center justify-center shadow-glow">
-            <Zap className="w-5 h-5 text-white" />
+          <div className="w-9 h-9 rounded-xl flex items-center justify-center shadow-glow flex-shrink-0" style={{ background: 'linear-gradient(135deg, hsl(234,89%,60%), hsl(262,83%,62%))' }}>
+            <Zap className="w-4.5 h-4.5 text-white" strokeWidth={2.5} />
           </div>
           <div>
-            <h1 className="text-white font-bold text-lg leading-none">ה-CRM</h1>
-            <p className="text-white/40 text-xs mt-0.5">מערכת ניהול לידים</p>
+            <h1 className="text-white font-bold text-base leading-none tracking-tight">ה-CRM</h1>
+            <p className="text-white/40 text-xs mt-0.5 font-normal">מערכת ניהול לידים</p>
           </div>
         </div>
       </div>
 
+      {/* Divider */}
+      <div className="mx-5 h-px bg-white/8 mb-3" />
+
       {/* Navigation */}
-      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+      <nav className="flex-1 px-3 space-y-0.5 overflow-y-auto">
         {navItems.map((item) => {
           const isActive = location.pathname === item.path;
           const Icon = item.icon;
@@ -44,27 +48,41 @@ export default function Sidebar() {
             <Link
               key={item.path}
               to={item.path}
-              className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group ${
+              className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all duration-150 group relative cursor-pointer ${
                 isActive
-                  ? 'bg-primary text-white shadow-glow'
-                  : 'text-white/60 hover:text-white hover:bg-white/10'
+                  ? 'text-white'
+                  : 'text-white/50 hover:text-white/90 hover:bg-white/6'
               }`}
+              style={isActive ? {
+                background: 'rgba(255,255,255,0.1)',
+                boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.08)',
+              } : {}}
             >
-              <Icon className={`w-5 h-5 flex-shrink-0 ${isActive ? 'text-white' : 'text-white/60 group-hover:text-white'}`} />
-              <span className="font-medium text-sm">{item.label}</span>
-              {isActive && <div className="mr-auto w-1.5 h-1.5 rounded-full bg-white/60" />}
+              {/* Active indicator */}
+              {isActive && (
+                <span className="absolute right-0 top-1/2 -translate-y-1/2 w-0.5 h-5 rounded-l-full" style={{ background: 'linear-gradient(180deg, hsl(234,89%,70%), hsl(262,83%,72%))' }} />
+              )}
+              <Icon className={`w-4.5 h-4.5 flex-shrink-0 transition-colors duration-150 ${isActive ? 'text-white' : 'text-white/40 group-hover:text-white/70'}`} strokeWidth={isActive ? 2 : 1.75} />
+              <span className={`text-sm font-medium tracking-tight ${isActive ? 'text-white' : ''}`}>{item.label}</span>
+              {isActive && (
+                <span className="mr-auto w-1.5 h-1.5 rounded-full bg-white/40 flex-shrink-0" />
+              )}
             </Link>
           );
         })}
       </nav>
 
+      {/* Divider */}
+      <div className="mx-5 h-px bg-white/8 mt-3" />
+
       {/* Footer */}
-      <div className="px-3 py-4 border-t border-white/10">
+      <div className="px-3 py-4">
         <button
           onClick={() => base44.auth.logout()}
-          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-white/60 hover:text-white hover:bg-white/10 transition-all"
+          className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-white/40 hover:text-white/80 hover:bg-white/6 transition-all duration-150 cursor-pointer"
+          aria-label="התנתקות מהמערכת"
         >
-          <LogOut className="w-5 h-5" />
+          <LogOut className="w-4 h-4 flex-shrink-0" strokeWidth={1.75} />
           <span className="font-medium text-sm">התנתקות</span>
         </button>
       </div>
