@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Globe } from 'lucide-react';
+import { Globe, Wand2, Loader2 } from 'lucide-react';
 
 export default function LandingPagePreview() {
   const [page, setPage] = useState(null);
   const [loading, setLoading] = useState(true);
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState({ name: '', phone: '', email: '' });
+  const [redesigning, setRedesigning] = useState(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -39,6 +40,98 @@ export default function LandingPagePreview() {
       await base44.entities.LandingPage.update(page.id, { conversions: (page.conversions || 0) + 1 });
     }
     setSubmitted(true);
+  };
+
+  const handleRedesign = async () => {
+    if (!page || redesigning) return;
+    setRedesigning(true);
+
+    const prompt = `אתה מעצב דפי נחיתה מקצועי. קיבלת דף נחיתה עם הפרטים הבאים:
+- כותרת: "${page.headline || ''}"
+- כותרת משנה: "${page.subheadline || ''}"
+- טקסט CTA: "${page.cta_text || 'השאר פרטים'}"
+- תבנית נוכחית: "${page.template || 'vsl'}"
+- בלוקים קיימים: ${JSON.stringify(page.blocks || [])}
+
+צור עיצוב חדש ומרענן לדף הנחיתה. החזר אובייקט JSON עם:
+1. design - אובייקט עיצוב עם:
+   - bgColor (צבע רקע hex כהה ומקצועי)
+   - bgColor2 (צבע שני לגרדיאנט)
+   - accentColor (צבע בולט לכפתורים)
+   - textColor (צבע טקסט - לרוב לבן)
+   - fontFamily (גופן עברי: Heebo, Rubik, Assistant, Frank Ruhl Libre, או Noto Sans Hebrew)
+   - headingSize (2xl/3xl/4xl/5xl/6xl)
+   - fontWeight (normal/semibold/bold/black)
+   - textAlign (center/right)
+   - borderRadius (none/md/xl/2xl/3xl)
+   - btnStyle (solid/outline/gradient)
+   - customCss (CSS נוסף אופציונלי, string ריק אם לא צריך)
+2. headline - כותרת חדשה ממירה (בעברית, קצרה ומשכנעת)
+3. subheadline - כותרת משנה חדשה (בעברית, מסבירה את הערך)
+4. cta_text - טקסט כפתור חדש (בעברית, קורא לפעולה)
+5. blocks - מערך של 2-4 בלוקים מסוגים: text (עם title ו-content), bullet (עם title, items כ-string מופרד ב-newline, ו-icon מתוך check/star/arrow/fire/diamond), testimonial (עם content, author, role, stars)
+
+תהיה יצירתי! תבחר צבעים שונים מהמקוריים, עיצוב מודרני ופרמיום. שמור על הנושא המקורי של הדף אבל שפר את הקופי והעיצוב.`;
+
+    const result = await base44.integrations.Core.InvokeLLM({
+      prompt,
+      response_json_schema: {
+        type: "object",
+        properties: {
+          design: {
+            type: "object",
+            properties: {
+              bgColor: { type: "string" },
+              bgColor2: { type: "string" },
+              accentColor: { type: "string" },
+              textColor: { type: "string" },
+              fontFamily: { type: "string" },
+              headingSize: { type: "string" },
+              fontWeight: { type: "string" },
+              textAlign: { type: "string" },
+              borderRadius: { type: "string" },
+              btnStyle: { type: "string" },
+              customCss: { type: "string" },
+            }
+          },
+          headline: { type: "string" },
+          subheadline: { type: "string" },
+          cta_text: { type: "string" },
+          blocks: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                id: { type: "string" },
+                type: { type: "string" },
+                title: { type: "string" },
+                content: { type: "string" },
+                items: { type: "string" },
+                icon: { type: "string" },
+                author: { type: "string" },
+                role: { type: "string" },
+                stars: { type: "number" },
+              }
+            }
+          }
+        }
+      }
+    });
+
+    // Add IDs to blocks if missing
+    const newBlocks = (result.blocks || []).map((b, i) => ({ ...b, id: b.id || `block_${i}_${Date.now()}` }));
+
+    const updateData = {
+      design: result.design,
+      headline: result.headline,
+      subheadline: result.subheadline,
+      cta_text: result.cta_text,
+      blocks: newBlocks,
+    };
+
+    await base44.entities.LandingPage.update(page.id, updateData);
+    setPage({ ...page, ...updateData });
+    setRedesigning(false);
   };
 
   if (loading) {
@@ -99,9 +192,26 @@ export default function LandingPagePreview() {
       {design.customCss && <style>{design.customCss}</style>}
 
       {/* Preview banner */}
-      <div className="bg-yellow-400 text-yellow-900 text-sm font-semibold py-2 px-4 text-center flex items-center justify-center gap-2">
+      <div className="bg-yellow-400 text-yellow-900 text-sm font-semibold py-2 px-4 text-center flex items-center justify-center gap-3 flex-wrap">
         <span>👁️ תצוגה מקדימה — כך ייראה הדף ללקוחות שלך</span>
-        <button onClick={() => window.close()} className="underline text-xs">סגור</button>
+        <button
+          onClick={handleRedesign}
+          disabled={redesigning}
+          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-xs font-bold hover:opacity-90 transition-opacity disabled:opacity-60"
+        >
+          {redesigning ? (
+            <>
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              מעצב מחדש...
+            </>
+          ) : (
+            <>
+              <Wand2 className="w-3.5 h-3.5" />
+              נסה לעצב מחדש
+            </>
+          )}
+        </button>
+        <button onClick={() => window.close()} className="underline text-xs hover:text-yellow-800">סגור</button>
       </div>
 
       <div className="lp-wrapper min-h-screen" style={{ background: bg, color: textColor }}>
