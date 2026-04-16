@@ -1,15 +1,17 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Plus, Eye, Edit, Globe, Copy, Trash2 } from 'lucide-react';
+import { Plus, Eye, Edit, Globe, Trash2, Palette, Layout, Wand2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import PageHeader from '@/components/shared/PageHeader';
 import { useToast } from '@/components/ui/use-toast';
+import DesignPanel from '@/components/landing-builder/DesignPanel';
+import BlocksPanel from '@/components/landing-builder/BlocksPanel';
 
 const TEMPLATES = [
   { id: 'vsl', name: 'VSL — וידאו + טופס', desc: 'נגן וידאו מרכזי עם טופס ליד', icon: '🎥' },
@@ -24,13 +26,38 @@ const TEMPLATES = [
   { id: 'long', name: 'Long Form', desc: 'דף ארוך עם כל הסיפור', icon: '📄' },
 ];
 
+const DEFAULT_DESIGN = {
+  bgColor: '#1e1b4b',
+  bgColor2: '#312e81',
+  accentColor: '#6366f1',
+  textColor: '#ffffff',
+  fontFamily: 'Heebo',
+  headingSize: '4xl',
+  fontWeight: 'black',
+  textAlign: 'center',
+  borderRadius: 'xl',
+  btnStyle: 'solid',
+  customCss: '',
+};
+
+const DEFAULT_FORM = {
+  name: '',
+  template: 'vsl',
+  headline: '',
+  subheadline: '',
+  cta_text: 'השאר פרטים',
+  is_published: false,
+  design: DEFAULT_DESIGN,
+  blocks: [],
+};
+
 export default function LandingPages() {
   const [pages, setPages] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showDialog, setShowDialog] = useState(false);
   const [showTemplates, setShowTemplates] = useState(false);
   const [selectedPage, setSelectedPage] = useState(null);
-  const [form, setForm] = useState({ name: '', template: 'vsl', headline: '', subheadline: '', cta_text: 'השאר פרטים', is_published: false });
+  const [form, setForm] = useState(DEFAULT_FORM);
   const { toast } = useToast();
 
   const loadPages = async () => {
@@ -48,12 +75,13 @@ export default function LandingPages() {
 
   const savePage = async () => {
     if (!form.name.trim()) return;
+    const payload = { ...form };
     if (selectedPage) {
-      await base44.entities.LandingPage.update(selectedPage.id, form);
-      toast({ title: 'דף עודכן' });
+      await base44.entities.LandingPage.update(selectedPage.id, payload);
+      toast({ title: 'דף עודכן בהצלחה' });
     } else {
-      await base44.entities.LandingPage.create(form);
-      toast({ title: 'דף נחיתה נוצר' });
+      await base44.entities.LandingPage.create(payload);
+      toast({ title: 'דף נחיתה נוצר!' });
     }
     setShowDialog(false);
     loadPages();
@@ -71,15 +99,24 @@ export default function LandingPages() {
     loadPages();
   };
 
-  const openNew = () => {
+  const openNew = (templateId = 'vsl') => {
     setSelectedPage(null);
-    setForm({ name: '', template: 'vsl', headline: '', subheadline: '', cta_text: 'השאר פרטים', is_published: false });
+    setForm({ ...DEFAULT_FORM, template: templateId, design: { ...DEFAULT_DESIGN } });
     setShowDialog(true);
   };
 
   const openEdit = (page) => {
     setSelectedPage(page);
-    setForm({ name: page.name, template: page.template || 'vsl', headline: page.headline || '', subheadline: page.subheadline || '', cta_text: page.cta_text || 'השאר פרטים', is_published: page.is_published || false });
+    setForm({
+      name: page.name || '',
+      template: page.template || 'vsl',
+      headline: page.headline || '',
+      subheadline: page.subheadline || '',
+      cta_text: page.cta_text || 'השאר פרטים',
+      is_published: page.is_published || false,
+      design: page.design || { ...DEFAULT_DESIGN },
+      blocks: page.blocks || [],
+    });
     setShowDialog(true);
   };
 
@@ -91,7 +128,7 @@ export default function LandingPages() {
         title="דפי נחיתה"
         subtitle="בנה ופרסם דפי נחיתה ממירים"
         actions={
-          <Button onClick={openNew} className="gap-2 gradient-primary text-white">
+          <Button onClick={() => openNew()} className="gap-2 gradient-primary text-white">
             <Plus className="w-4 h-4" />
             דף חדש
           </Button>
@@ -105,7 +142,7 @@ export default function LandingPages() {
           {TEMPLATES.map(t => (
             <button
               key={t.id}
-              onClick={() => { setShowTemplates(false); setSelectedPage(null); setForm({ name: '', template: t.id, headline: '', subheadline: '', cta_text: 'השאר פרטים', is_published: false }); setShowDialog(true); }}
+              onClick={() => openNew(t.id)}
               className="p-3 rounded-xl border-2 border-border hover:border-primary hover:bg-primary/5 transition-all text-center group"
             >
               <div className="text-2xl mb-1">{t.icon}</div>
@@ -131,9 +168,16 @@ export default function LandingPages() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {pages.map(page => {
             const template = getTemplate(page.template);
+            const design = page.design || {};
             return (
               <div key={page.id} className="bg-card rounded-2xl border border-border shadow-sm overflow-hidden hover:shadow-md transition-all">
-                <div className="h-28 bg-gradient-to-br from-primary/10 to-purple-500/10 flex items-center justify-center text-4xl">
+                <div
+                  className="h-28 flex items-center justify-center text-4xl"
+                  style={{ background: design.bgColor2
+                    ? `linear-gradient(135deg, ${design.bgColor}, ${design.bgColor2})`
+                    : design.bgColor || 'linear-gradient(135deg, #1e1b4b, #312e81)'
+                  }}
+                >
                   {template.icon}
                 </div>
                 <div className="p-5">
@@ -152,6 +196,12 @@ export default function LandingPages() {
                     <span>{page.views || 0} צפיות</span>
                     <span>•</span>
                     <span>{page.conversions || 0} המרות</span>
+                    {page.blocks?.length > 0 && (
+                      <>
+                        <span>•</span>
+                        <span>{page.blocks.length} בלוקים</span>
+                      </>
+                    )}
                   </div>
                   <div className="flex gap-2">
                     <Button size="sm" variant="outline" onClick={() => window.open(`/landing-page-preview?id=${page.id}`, '_blank')} className="gap-1.5">
@@ -181,45 +231,85 @@ export default function LandingPages() {
         </div>
       )}
 
-      {/* Dialog */}
+      {/* Main editor dialog */}
       <Dialog open={showDialog} onOpenChange={setShowDialog}>
-        <DialogContent className="max-w-lg" dir="rtl">
-          <DialogHeader>
-            <DialogTitle>{selectedPage ? 'עריכת דף נחיתה' : 'דף נחיתה חדש'}</DialogTitle>
+        <DialogContent className="max-w-4xl h-[90vh] flex flex-col p-0 overflow-hidden" dir="rtl">
+          <DialogHeader className="px-6 py-4 border-b border-border shrink-0">
+            <DialogTitle className="text-lg">{selectedPage ? 'עריכת דף נחיתה' : 'דף נחיתה חדש'}</DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 mt-2">
-            <div>
-              <Label>שם הדף *</Label>
-              <Input value={form.name} onChange={e => setForm({...form, name: e.target.value})} placeholder="שם לזיהוי פנימי" className="mt-1" />
+
+          <div className="flex flex-1 overflow-hidden">
+            {/* Left panel — content */}
+            <div className="w-80 border-l border-border flex flex-col overflow-hidden shrink-0">
+              <Tabs defaultValue="content" className="flex flex-col flex-1 overflow-hidden">
+                <TabsList className="mx-4 mt-3 mb-2 shrink-0 grid grid-cols-3 h-8">
+                  <TabsTrigger value="content" className="text-xs gap-1"><Wand2 className="w-3 h-3" />תוכן</TabsTrigger>
+                  <TabsTrigger value="design" className="text-xs gap-1"><Palette className="w-3 h-3" />עיצוב</TabsTrigger>
+                  <TabsTrigger value="blocks" className="text-xs gap-1"><Layout className="w-3 h-3" />בלוקים</TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="content" className="flex-1 overflow-y-auto px-4 pb-4 mt-0 space-y-3">
+                  <div>
+                    <Label className="text-xs text-muted-foreground">שם הדף *</Label>
+                    <Input value={form.name} onChange={e => setForm({...form, name: e.target.value})} placeholder="שם לזיהוי פנימי" className="mt-1 h-8 text-sm" />
+                  </div>
+                  <div>
+                    <Label className="text-xs text-muted-foreground">תבנית</Label>
+                    <div className="mt-1 p-2.5 bg-muted rounded-xl flex items-center justify-between cursor-pointer hover:bg-muted/80 text-sm" onClick={() => setShowTemplates(true)}>
+                      <span>{getTemplate(form.template).icon} {getTemplate(form.template).name}</span>
+                      <span className="text-xs text-muted-foreground">שנה</span>
+                    </div>
+                  </div>
+                  <div>
+                    <Label className="text-xs text-muted-foreground">כותרת ראשית</Label>
+                    <Input value={form.headline} onChange={e => setForm({...form, headline: e.target.value})} placeholder="הכותרת שתופיע בדף" className="mt-1 h-8 text-sm" />
+                  </div>
+                  <div>
+                    <Label className="text-xs text-muted-foreground">כותרת משנה</Label>
+                    <Textarea value={form.subheadline} onChange={e => setForm({...form, subheadline: e.target.value})} placeholder="תיאור קצר..." className="mt-1 text-sm" rows={3} />
+                  </div>
+                  <div>
+                    <Label className="text-xs text-muted-foreground">טקסט כפתור CTA</Label>
+                    <Input value={form.cta_text} onChange={e => setForm({...form, cta_text: e.target.value})} className="mt-1 h-8 text-sm" />
+                  </div>
+                </TabsContent>
+
+                <TabsContent value="design" className="flex-1 overflow-y-auto px-4 pb-4 mt-0">
+                  <DesignPanel
+                    design={form.design || DEFAULT_DESIGN}
+                    onChange={design => setForm(f => ({ ...f, design }))}
+                  />
+                </TabsContent>
+
+                <TabsContent value="blocks" className="flex-1 overflow-y-auto px-4 pb-4 mt-0">
+                  <BlocksPanel
+                    blocks={form.blocks || []}
+                    onChange={blocks => setForm(f => ({ ...f, blocks }))}
+                  />
+                </TabsContent>
+              </Tabs>
             </div>
-            <div>
-              <Label>תבנית</Label>
-              <div className="mt-1 p-3 bg-muted rounded-xl flex items-center justify-between cursor-pointer hover:bg-muted/80" onClick={() => setShowTemplates(true)}>
-                <span className="text-sm">{getTemplate(form.template).icon} {getTemplate(form.template).name}</span>
-                <span className="text-xs text-muted-foreground">שנה תבנית</span>
+
+            {/* Right — live preview */}
+            <div className="flex-1 overflow-hidden flex flex-col">
+              <div className="bg-muted/50 text-xs text-muted-foreground px-4 py-2 border-b border-border flex items-center gap-2 shrink-0">
+                <span className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+                תצוגה מקדימה חיה
+              </div>
+              <div className="flex-1 overflow-auto">
+                <LivePreview form={form} />
               </div>
             </div>
-            <div>
-              <Label>כותרת ראשית</Label>
-              <Input value={form.headline} onChange={e => setForm({...form, headline: e.target.value})} placeholder="הכותרת שתופיע בדף" className="mt-1" />
-            </div>
-            <div>
-              <Label>כותרת משנה</Label>
-              <Textarea value={form.subheadline} onChange={e => setForm({...form, subheadline: e.target.value})} placeholder="תיאור קצר..." className="mt-1" rows={2} />
-            </div>
-            <div>
-              <Label>טקסט כפתור CTA</Label>
-              <Input value={form.cta_text} onChange={e => setForm({...form, cta_text: e.target.value})} className="mt-1" />
-            </div>
-            <div className="flex gap-3 pt-2">
-              <Button onClick={savePage} className="flex-1 gradient-primary text-white">שמור</Button>
-              <Button variant="outline" onClick={() => setShowDialog(false)}>ביטול</Button>
-            </div>
+          </div>
+
+          <div className="border-t border-border px-6 py-3 flex gap-3 shrink-0 bg-card">
+            <Button onClick={savePage} className="gradient-primary text-white px-8">שמור דף</Button>
+            <Button variant="outline" onClick={() => setShowDialog(false)}>ביטול</Button>
           </div>
         </DialogContent>
       </Dialog>
 
-      {/* Template picker overlay */}
+      {/* Template picker */}
       <Dialog open={showTemplates} onOpenChange={setShowTemplates}>
         <DialogContent className="max-w-2xl" dir="rtl">
           <DialogHeader><DialogTitle>בחר תבנית</DialogTitle></DialogHeader>
@@ -238,6 +328,117 @@ export default function LandingPages() {
           </div>
         </DialogContent>
       </Dialog>
+    </div>
+  );
+}
+
+// Inline live preview component
+function LivePreview({ form }) {
+  const design = form.design || {};
+  const bg = design.bgColor2
+    ? `linear-gradient(135deg, ${design.bgColor || '#1e1b4b'}, ${design.bgColor2})`
+    : design.bgColor || '#1e1b4b';
+  const accent = design.accentColor || '#6366f1';
+  const textColor = design.textColor || '#ffffff';
+  const font = design.fontFamily || 'Heebo';
+  const headingSizeMap = { '2xl': '1.5rem', '3xl': '1.875rem', '4xl': '2.25rem', '5xl': '3rem', '6xl': '3.75rem' };
+  const headingSize = headingSizeMap[design.headingSize || '4xl'];
+  const fontWeightMap = { normal: 400, semibold: 600, bold: 700, black: 900 };
+  const fontWeight = fontWeightMap[design.fontWeight || 'black'];
+  const align = design.textAlign || 'center';
+
+  const btnStyle = design.btnStyle || 'solid';
+  const radius = design.borderRadius || 'xl';
+  const radiusMap = { none: '0', md: '8px', xl: '12px', '2xl': '16px', '3xl': '24px' };
+  const btnRadius = radiusMap[radius] || '12px';
+
+  const btnCss = btnStyle === 'outline'
+    ? { background: 'transparent', border: `2px solid ${accent}`, color: accent }
+    : btnStyle === 'gradient'
+    ? { background: `linear-gradient(135deg, ${accent}, ${design.bgColor || '#1e1b4b'})`, border: 'none', color: '#fff' }
+    : { background: accent, border: 'none', color: '#fff' };
+
+  const iconMap = { check: '✅', star: '⭐', arrow: '➡️', fire: '🔥', diamond: '💎' };
+
+  return (
+    <div
+      className="min-h-full lp-wrapper"
+      style={{ background: bg, fontFamily: `'${font}', sans-serif`, color: textColor, direction: 'rtl' }}
+    >
+      {design.customCss && <style>{design.customCss}</style>}
+
+      <div className="p-8 max-w-2xl mx-auto" style={{ textAlign: align }}>
+        {form.headline && (
+          <h1 style={{ fontSize: headingSize, fontWeight, color: textColor, marginBottom: '1rem', lineHeight: 1.2 }}>
+            {form.headline}
+          </h1>
+        )}
+        {form.subheadline && (
+          <p style={{ color: textColor + 'cc', fontSize: '1.1rem', marginBottom: '2rem', lineHeight: 1.6 }}>
+            {form.subheadline}
+          </p>
+        )}
+
+        {/* Blocks */}
+        {(form.blocks || []).map((block) => (
+          <div key={block.id} style={{ marginBottom: '1.5rem', textAlign: 'right' }}>
+            {block.type === 'text' && (
+              <div>
+                {block.title && <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: accent, marginBottom: '0.5rem' }}>{block.title}</h3>}
+                <p style={{ color: textColor + 'cc', lineHeight: 1.7 }}>{block.content}</p>
+              </div>
+            )}
+            {block.type === 'bullet' && (
+              <div>
+                {block.title && <h3 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.75rem' }}>{block.title}</h3>}
+                <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+                  {(block.items || '').split('\n').filter(Boolean).map((item, i) => (
+                    <li key={i} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem', fontSize: '1rem' }}>
+                      <span>{iconMap[block.icon || 'check']}</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {block.type === 'testimonial' && (
+              <div style={{ background: 'rgba(255,255,255,0.1)', borderRadius: btnRadius, padding: '1.25rem', borderRight: `4px solid ${accent}` }}>
+                <p style={{ fontSize: '1rem', fontStyle: 'italic', marginBottom: '0.75rem', color: textColor }}>"{block.content}"</p>
+                <p style={{ fontSize: '0.875rem', fontWeight: 700, color: accent }}>{block.author}</p>
+                {block.role && <p style={{ fontSize: '0.75rem', color: textColor + '99' }}>{block.role}</p>}
+                <div style={{ marginTop: '0.5rem' }}>{'⭐'.repeat(block.stars || 5)}</div>
+              </div>
+            )}
+            {block.type === 'image' && block.src && (
+              <div>
+                <img src={block.src} alt={block.caption || ''} style={{ width: '100%', borderRadius: btnRadius, maxHeight: '300px', objectFit: 'cover' }} />
+                {block.caption && <p style={{ fontSize: '0.8rem', color: textColor + '99', marginTop: '0.5rem' }}>{block.caption}</p>}
+              </div>
+            )}
+            {block.type === 'video' && block.src && (
+              <div style={{ borderRadius: btnRadius, overflow: 'hidden', aspectRatio: '16/9' }}>
+                <iframe src={block.src} width="100%" height="100%" frameBorder="0" allowFullScreen style={{ display: 'block' }} />
+              </div>
+            )}
+            {block.type === 'code' && block.content && (
+              <div dangerouslySetInnerHTML={{ __html: block.content }} />
+            )}
+          </div>
+        ))}
+
+        {/* Lead form preview */}
+        <div style={{ background: 'rgba(255,255,255,0.1)', backdropFilter: 'blur(10px)', borderRadius: btnRadius, padding: '1.5rem', marginTop: '1rem' }}>
+          <p style={{ fontWeight: 700, fontSize: '1.1rem', marginBottom: '1rem' }}>השאר פרטים ונחזור אליך</p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            {['שם מלא *', 'טלפון *', 'אימייל (אופציונלי)'].map(ph => (
+              <div key={ph} style={{ background: 'rgba(255,255,255,0.85)', borderRadius: '8px', padding: '0.75rem 1rem', fontSize: '0.875rem', color: '#6b7280' }}>{ph}</div>
+            ))}
+            <button style={{ ...btnCss, borderRadius: btnRadius, padding: '0.875rem', fontSize: '1rem', fontWeight: 700, cursor: 'default', fontFamily: `'${font}', sans-serif` }}>
+              {form.cta_text || 'השאר פרטים'}
+            </button>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

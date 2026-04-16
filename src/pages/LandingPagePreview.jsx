@@ -1,20 +1,6 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { ArrowRight, Globe } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-
-const TEMPLATE_STYLES = {
-  vsl: { bg: 'from-gray-900 to-gray-800', accent: '#3b82f6' },
-  hero: { bg: 'from-blue-900 to-blue-800', accent: '#60a5fa' },
-  testimonial: { bg: 'from-purple-900 to-purple-800', accent: '#a78bfa' },
-  minimal: { bg: 'from-white to-gray-50', accent: '#3b82f6', dark: false },
-  splitscreen: { bg: 'from-slate-900 to-slate-800', accent: '#38bdf8' },
-  countdown: { bg: 'from-red-900 to-orange-800', accent: '#f97316' },
-  grid: { bg: 'from-indigo-900 to-indigo-800', accent: '#818cf8' },
-  social: { bg: 'from-green-900 to-emerald-800', accent: '#34d399' },
-  quiz: { bg: 'from-pink-900 to-pink-800', accent: '#f472b6' },
-  long: { bg: 'from-gray-800 to-gray-900', accent: '#9ca3af' },
-};
+import { Globe } from 'lucide-react';
 
 export default function LandingPagePreview() {
   const [page, setPage] = useState(null);
@@ -75,104 +61,204 @@ export default function LandingPagePreview() {
     );
   }
 
-  const style = TEMPLATE_STYLES[page.template] || TEMPLATE_STYLES.vsl;
-  const isDark = style.dark !== false;
+  const design = page.design || {};
+  const blocks = page.blocks || [];
+
+  const bg = design.bgColor2
+    ? `linear-gradient(135deg, ${design.bgColor || '#1e1b4b'}, ${design.bgColor2})`
+    : design.bgColor || '#1e1b4b';
+  const accent = design.accentColor || '#6366f1';
+  const textColor = design.textColor || '#ffffff';
+  const font = design.fontFamily || 'Heebo';
+  const headingSizeMap = { '2xl': '1.5rem', '3xl': '1.875rem', '4xl': '2.25rem', '5xl': '3rem', '6xl': '3.75rem' };
+  const headingSize = headingSizeMap[design.headingSize || '4xl'];
+  const fontWeightMap = { normal: 400, semibold: 600, bold: 700, black: 900 };
+  const fontWeight = fontWeightMap[design.fontWeight || 'black'];
+  const align = design.textAlign || 'center';
+  const radiusMap = { none: '0', md: '8px', xl: '12px', '2xl': '16px', '3xl': '24px' };
+  const btnRadius = radiusMap[design.borderRadius || 'xl'] || '12px';
+
+  const btnStyle = design.btnStyle || 'solid';
+  const btnCss = btnStyle === 'outline'
+    ? { background: 'transparent', border: `2px solid ${accent}`, color: accent }
+    : btnStyle === 'gradient'
+    ? { background: `linear-gradient(135deg, ${accent}, ${design.bgColor || '#1e1b4b'})`, border: 'none', color: '#fff' }
+    : { background: accent, border: 'none', color: '#fff' };
+
+  const iconMap = { check: '✅', star: '⭐', arrow: '➡️', fire: '🔥', diamond: '💎' };
+
+  // Load custom font if not Hebrew
+  const hebrewFonts = ['Heebo', 'Assistant', 'Rubik', 'Frank Ruhl Libre', 'Noto Sans Hebrew'];
+  const fontUrl = hebrewFonts.includes(font)
+    ? `https://fonts.googleapis.com/css2?family=${font.replace(/ /g, '+')}:wght@400;600;700;900&display=swap`
+    : `https://fonts.googleapis.com/css2?family=${font.replace(/ /g, '+')}:wght@400;600;700;900&display=swap`;
 
   return (
-    <div className={`min-h-screen bg-gradient-to-br ${style.bg} flex flex-col`} dir="rtl">
+    <div dir="rtl" style={{ fontFamily: `'${font}', sans-serif` }}>
+      <link rel="stylesheet" href={fontUrl} />
+      {design.customCss && <style>{design.customCss}</style>}
+
       {/* Preview banner */}
       <div className="bg-yellow-400 text-yellow-900 text-sm font-semibold py-2 px-4 text-center flex items-center justify-center gap-2">
         <span>👁️ תצוגה מקדימה — כך ייראה הדף ללקוחות שלך</span>
         <button onClick={() => window.close()} className="underline text-xs">סגור</button>
       </div>
 
-      {/* Page content */}
-      <div className="flex-1 flex items-center justify-center p-6">
-        <div className="w-full max-w-4xl">
-          {page.template === 'vsl' && (
-            <div className="text-center">
-              <h1 className={`text-4xl md:text-5xl font-black mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>
-                {page.headline || 'הכותרת שלך כאן'}
-              </h1>
-              <p className={`text-lg mb-8 max-w-xl mx-auto ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
-                {page.subheadline || 'תיאור קצר שמסביר את הערך שלך'}
-              </p>
-              <div className={`rounded-2xl aspect-video mb-8 flex items-center justify-center text-6xl ${isDark ? 'bg-black/30' : 'bg-gray-100'}`}>
-                🎥
-              </div>
-              <LeadForm form={form} setForm={setForm} onSubmit={handleSubmit} submitted={submitted} ctaText={page.cta_text} accent={style.accent} isDark={isDark} />
-            </div>
+      <div className="lp-wrapper min-h-screen" style={{ background: bg, color: textColor }}>
+        <div className="py-12 px-6 max-w-3xl mx-auto" style={{ textAlign: align }}>
+
+          {page.headline && (
+            <h1 style={{ fontSize: headingSize, fontWeight, color: textColor, marginBottom: '1rem', lineHeight: 1.2 }}>
+              {page.headline}
+            </h1>
+          )}
+          {page.subheadline && (
+            <p style={{ color: textColor + 'cc', fontSize: '1.1rem', marginBottom: '2rem', lineHeight: 1.6 }}>
+              {page.subheadline}
+            </p>
           )}
 
-          {page.template !== 'vsl' && (
-            <div className="grid md:grid-cols-2 gap-12 items-center">
-              <div>
-                <h1 className={`text-4xl md:text-5xl font-black mb-4 ${isDark ? 'text-white' : 'text-gray-900'}`}>
-                  {page.headline || 'הכותרת שלך כאן'}
-                </h1>
-                <p className={`text-lg mb-8 ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
-                  {page.subheadline || 'תיאור קצר שמסביר את הערך שלך'}
-                </p>
-                <div className={`rounded-2xl h-48 flex items-center justify-center text-5xl ${isDark ? 'bg-black/20' : 'bg-gray-100'}`}>
-                  {({ vsl:'🎥',hero:'🖼️',testimonial:'⭐',minimal:'✨',splitscreen:'📐',countdown:'⏰',grid:'🔲',social:'🏆',quiz:'❓',long:'📄' })[page.template] || '🌐'}
+          {/* Content blocks */}
+          {blocks.map((block) => (
+            <div key={block.id} style={{ marginBottom: '2rem', textAlign: 'right' }}>
+              {block.type === 'text' && (
+                <div>
+                  {block.title && (
+                    <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: accent, marginBottom: '0.5rem' }}>{block.title}</h3>
+                  )}
+                  <p style={{ color: textColor + 'cc', lineHeight: 1.7 }}>{block.content}</p>
                 </div>
-              </div>
-              <div>
-                <LeadForm form={form} setForm={setForm} onSubmit={handleSubmit} submitted={submitted} ctaText={page.cta_text} accent={style.accent} isDark={isDark} />
-              </div>
+              )}
+
+              {block.type === 'bullet' && (
+                <div>
+                  {block.title && (
+                    <h3 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: '0.75rem', color: textColor }}>{block.title}</h3>
+                  )}
+                  <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+                    {(block.items || '').split('\n').filter(Boolean).map((item, i) => (
+                      <li key={i} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.625rem', fontSize: '1rem' }}>
+                        <span>{iconMap[block.icon || 'check']}</span>
+                        <span style={{ color: textColor }}>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {block.type === 'testimonial' && (
+                <div style={{
+                  background: 'rgba(255,255,255,0.1)',
+                  borderRadius: btnRadius,
+                  padding: '1.5rem',
+                  borderRight: `4px solid ${accent}`,
+                  textAlign: 'right'
+                }}>
+                  <p style={{ fontSize: '1.05rem', fontStyle: 'italic', marginBottom: '0.75rem', color: textColor }}>"{block.content}"</p>
+                  <p style={{ fontWeight: 700, color: accent }}>{block.author}</p>
+                  {block.role && <p style={{ fontSize: '0.8rem', color: textColor + '99' }}>{block.role}</p>}
+                  <div style={{ marginTop: '0.5rem', fontSize: '1rem' }}>{'⭐'.repeat(block.stars || 5)}</div>
+                </div>
+              )}
+
+              {block.type === 'image' && block.src && (
+                <div style={{ textAlign: 'center' }}>
+                  <img src={block.src} alt={block.caption || ''} style={{ width: '100%', borderRadius: btnRadius, maxHeight: '400px', objectFit: 'cover' }} />
+                  {block.caption && <p style={{ fontSize: '0.85rem', color: textColor + '88', marginTop: '0.5rem' }}>{block.caption}</p>}
+                </div>
+              )}
+
+              {block.type === 'video' && block.src && (
+                <div style={{ borderRadius: btnRadius, overflow: 'hidden', aspectRatio: '16/9' }}>
+                  <iframe src={block.src} width="100%" height="100%" frameBorder="0" allowFullScreen style={{ display: 'block' }} title="video" />
+                </div>
+              )}
+
+              {block.type === 'code' && block.content && (
+                <div dangerouslySetInnerHTML={{ __html: block.content }} />
+              )}
             </div>
-          )}
+          ))}
+
+          {/* Lead form */}
+          <LeadForm
+            form={form}
+            setForm={setForm}
+            onSubmit={handleSubmit}
+            submitted={submitted}
+            ctaText={page.cta_text}
+            accent={accent}
+            textColor={textColor}
+            btnCss={btnCss}
+            btnRadius={btnRadius}
+            font={font}
+          />
         </div>
       </div>
     </div>
   );
 }
 
-function LeadForm({ form, setForm, onSubmit, submitted, ctaText, accent, isDark }) {
+function LeadForm({ form, setForm, onSubmit, submitted, ctaText, accent, textColor, btnCss, btnRadius, font }) {
   if (submitted) {
     return (
-      <div className="bg-white/10 backdrop-blur rounded-2xl p-8 text-center">
-        <div className="text-5xl mb-4">🎉</div>
-        <h3 className={`text-2xl font-bold mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>תודה!</h3>
-        <p className={isDark ? 'text-gray-300' : 'text-gray-600'}>פרטיך נשלחו בהצלחה, ניצור איתך קשר בקרוב.</p>
+      <div style={{ background: 'rgba(255,255,255,0.12)', borderRadius: btnRadius, padding: '2rem', textAlign: 'center' }}>
+        <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🎉</div>
+        <h3 style={{ fontSize: '1.5rem', fontWeight: 700, color: textColor, marginBottom: '0.5rem' }}>תודה!</h3>
+        <p style={{ color: textColor + 'cc' }}>פרטיך נשלחו בהצלחה, ניצור איתך קשר בקרוב.</p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={onSubmit} className={`rounded-2xl p-6 space-y-4 ${isDark ? 'bg-white/10 backdrop-blur' : 'bg-white shadow-xl border'}`}>
-      <h3 className={`text-xl font-bold mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>השאר פרטים ונחזור אליך</h3>
-      <input
-        type="text"
-        placeholder="שם מלא *"
-        value={form.name}
-        onChange={e => setForm({...form, name: e.target.value})}
-        required
-        className="w-full px-4 py-3 rounded-xl border bg-white/80 text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 text-sm"
-        style={{ focusRingColor: accent }}
-      />
-      <input
-        type="tel"
-        placeholder="טלפון *"
-        value={form.phone}
-        onChange={e => setForm({...form, phone: e.target.value})}
-        required
-        className="w-full px-4 py-3 rounded-xl border bg-white/80 text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 text-sm"
-      />
-      <input
-        type="email"
-        placeholder="אימייל (אופציונלי)"
-        value={form.email}
-        onChange={e => setForm({...form, email: e.target.value})}
-        className="w-full px-4 py-3 rounded-xl border bg-white/80 text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 text-sm"
-      />
-      <button
-        type="submit"
-        className="w-full py-3 rounded-xl font-bold text-white text-base transition-all hover:opacity-90 active:scale-95"
-        style={{ background: accent }}
-      >
-        {ctaText || 'השאר פרטים'}
-      </button>
+    <form onSubmit={onSubmit} style={{ background: 'rgba(255,255,255,0.12)', borderRadius: btnRadius, padding: '1.75rem' }}>
+      <p style={{ fontWeight: 700, fontSize: '1.1rem', marginBottom: '1rem', color: textColor }}>השאר פרטים ונחזור אליך</p>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+        {[
+          { type: 'text', placeholder: 'שם מלא *', key: 'name', required: true },
+          { type: 'tel', placeholder: 'טלפון *', key: 'phone', required: true },
+          { type: 'email', placeholder: 'אימייל (אופציונלי)', key: 'email', required: false },
+        ].map(field => (
+          <input
+            key={field.key}
+            type={field.type}
+            placeholder={field.placeholder}
+            value={form[field.key]}
+            onChange={e => setForm({ ...form, [field.key]: e.target.value })}
+            required={field.required}
+            style={{
+              width: '100%',
+              padding: '0.75rem 1rem',
+              borderRadius: '8px',
+              border: 'none',
+              background: 'rgba(255,255,255,0.85)',
+              color: '#111827',
+              fontSize: '0.875rem',
+              fontFamily: `'${font}', sans-serif`,
+              boxSizing: 'border-box',
+              outline: 'none',
+            }}
+          />
+        ))}
+        <button
+          type="submit"
+          style={{
+            ...btnCss,
+            borderRadius: btnRadius,
+            padding: '0.875rem',
+            fontSize: '1rem',
+            fontWeight: 700,
+            cursor: 'pointer',
+            fontFamily: `'${font}', sans-serif`,
+            width: '100%',
+            transition: 'opacity 0.15s',
+          }}
+          onMouseOver={e => e.currentTarget.style.opacity = '0.85'}
+          onMouseOut={e => e.currentTarget.style.opacity = '1'}
+        >
+          {ctaText || 'השאר פרטים'}
+        </button>
+      </div>
     </form>
   );
 }
