@@ -130,28 +130,40 @@ function FeaturesSection({ block, accent, darkText, lightBg, radius, isEven }) {
           </div>
         )}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.5rem' }}>
-          {(block.items || []).map((item, i) => (
-            <div key={i} style={{
-              background: '#fff',
-              borderRadius: radius,
-              padding: '2rem',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.04), 0 8px 32px rgba(0,0,0,0.06)',
-              border: '1px solid rgba(0,0,0,0.06)',
-              transition: 'all 0.2s ease',
-              position: 'relative',
-              overflow: 'hidden',
-            }}
-              onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.boxShadow = '0 4px 6px rgba(0,0,0,0.04), 0 20px 50px rgba(0,0,0,0.1)'; }}
-              onMouseOut={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 1px 3px rgba(0,0,0,0.04), 0 8px 32px rgba(0,0,0,0.06)'; }}
-            >
-              <div style={{ position: 'absolute', top: 0, right: 0, width: 4, height: '100%', background: accent, borderRadius: '0 4px 4px 0' }} />
-              <div style={{ width: 48, height: 48, borderRadius: 12, background: accent + '15', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1.25rem', fontSize: '1.4rem', color: accent, fontWeight: 900 }}>
-                {iconMap[item.icon] || '✓'}
+          {(block.items || []).map((item, i) => {
+            const align = item.align || 'right';
+            const textAlign = align === 'center' ? 'center' : align === 'left' ? 'left' : 'right';
+            const iconAlign = align === 'center' ? 'center' : align === 'left' ? 'flex-start' : 'flex-end';
+            return (
+              <div key={i} style={{
+                background: '#fff',
+                borderRadius: radius,
+                padding: '2rem',
+                boxShadow: '0 1px 3px rgba(0,0,0,0.04), 0 8px 32px rgba(0,0,0,0.06)',
+                border: '1px solid rgba(0,0,0,0.06)',
+                transition: 'all 0.2s ease',
+                position: 'relative',
+                overflow: 'hidden',
+                textAlign,
+              }}
+                onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.boxShadow = '0 4px 6px rgba(0,0,0,0.04), 0 20px 50px rgba(0,0,0,0.1)'; }}
+                onMouseOut={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 1px 3px rgba(0,0,0,0.04), 0 8px 32px rgba(0,0,0,0.06)'; }}
+              >
+                <div style={{ position: 'absolute', top: 0, right: 0, width: 4, height: '100%', background: accent, borderRadius: '0 4px 4px 0' }} />
+                <div style={{ display: 'flex', justifyContent: iconAlign, marginBottom: '1.25rem' }}>
+                  {item.imageUrl ? (
+                    <img src={item.imageUrl} alt={item.title} style={{ width: 52, height: 52, borderRadius: 12, objectFit: 'cover' }} />
+                  ) : (
+                    <div style={{ width: 48, height: 48, borderRadius: 12, background: accent + '15', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.4rem', color: accent, fontWeight: 900 }}>
+                      {iconMap[item.icon] || '✓'}
+                    </div>
+                  )}
+                </div>
+                <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: darkText, marginBottom: '0.6rem', letterSpacing: '-0.01em' }}>{item.title}</h3>
+                {item.desc && <p style={{ fontSize: '0.92rem', color: '#64748b', lineHeight: 1.65 }}>{item.desc}</p>}
               </div>
-              <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: darkText, marginBottom: '0.6rem', letterSpacing: '-0.01em' }}>{item.title}</h3>
-              {item.desc && <p style={{ fontSize: '0.92rem', color: '#64748b', lineHeight: 1.65 }}>{item.desc}</p>}
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

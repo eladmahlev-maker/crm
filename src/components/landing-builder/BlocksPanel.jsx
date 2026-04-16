@@ -1,13 +1,89 @@
-import { useState } from 'react';
-import { Plus, Trash2, GripVertical, ChevronDown, ChevronUp, Code2, Type, Image, Star, CheckCircle, Video } from 'lucide-react';
+import { useState, useRef } from 'react';
+import { Plus, Trash2, GripVertical, ChevronDown, ChevronUp, Code2, Type, Image, Star, CheckCircle, Video, Upload, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { base44 } from '@/api/base44Client';
+
+const ICON_OPTIONS = [
+  { value: 'check', label: '✓ וי' },
+  { value: 'star', label: '★ כוכב' },
+  { value: 'arrow', label: '→ חץ' },
+  { value: 'fire', label: '🔥 אש' },
+  { value: 'diamond', label: '◆ יהלום' },
+  { value: 'shield', label: '⊕ מגן' },
+  { value: 'zap', label: '⚡ ברק' },
+];
+
+const ALIGN_OPTIONS = [
+  { value: 'right', label: 'ימין' },
+  { value: 'center', label: 'מרכז' },
+  { value: 'left', label: 'שמאל' },
+];
+
+function FeatureItemEditor({ item, onChange, onDelete, uploading, onUpload }) {
+  return (
+    <div className="border border-border rounded-lg p-3 space-y-2 bg-muted/20 relative">
+      <button onClick={onDelete} className="absolute left-2 top-2 text-muted-foreground hover:text-red-500 transition-colors">
+        <X className="w-3.5 h-3.5" />
+      </button>
+      <div className="grid grid-cols-2 gap-2">
+        <div>
+          <Label className="text-xs text-muted-foreground">כותרת</Label>
+          <Input value={item.title || ''} onChange={e => onChange({ ...item, title: e.target.value })} placeholder="יתרון..." className="mt-1 h-7 text-xs" />
+        </div>
+        <div>
+          <Label className="text-xs text-muted-foreground">תיאור</Label>
+          <Input value={item.desc || ''} onChange={e => onChange({ ...item, desc: e.target.value })} placeholder="תיאור קצר..." className="mt-1 h-7 text-xs" />
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <div>
+          <Label className="text-xs text-muted-foreground">אייקון</Label>
+          <Select value={item.icon || 'check'} onValueChange={v => onChange({ ...item, icon: v, imageUrl: '' })}>
+            <SelectTrigger className="mt-1 h-7 text-xs"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {ICON_OPTIONS.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+        <div>
+          <Label className="text-xs text-muted-foreground">מיקום</Label>
+          <Select value={item.align || 'right'} onValueChange={v => onChange({ ...item, align: v })}>
+            <SelectTrigger className="mt-1 h-7 text-xs"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {ALIGN_OPTIONS.map(o => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+      {/* Image instead of icon */}
+      <div>
+        <Label className="text-xs text-muted-foreground">תמונה במקום אייקון (אופציונלי)</Label>
+        <div className="mt-1">
+          {item.imageUrl ? (
+            <div className="flex items-center gap-2">
+              <img src={item.imageUrl} alt="" className="w-10 h-10 object-cover rounded-lg border border-border" />
+              <button onClick={() => onChange({ ...item, imageUrl: '' })} className="text-xs text-red-500 hover:text-red-600">הסר</button>
+            </div>
+          ) : (
+            <label className={`flex items-center gap-2 px-3 py-1.5 border border-dashed border-border rounded-lg cursor-pointer hover:border-primary/50 text-xs text-muted-foreground transition-all ${uploading ? 'opacity-60 pointer-events-none' : ''}`}>
+              <Upload className="w-3.5 h-3.5" />
+              {uploading ? 'מעלה...' : 'העלה תמונה'}
+              <input type="file" accept="image/*" className="hidden" onChange={onUpload} disabled={uploading} />
+            </label>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 const BLOCK_TYPES = [
   { type: 'text', label: 'פסקת טקסט', icon: Type },
+  { type: 'features', label: 'כרטיסי יתרונות', icon: Star },
   { type: 'bullet', label: 'רשימת יתרונות', icon: CheckCircle },
   { type: 'testimonial', label: 'המלצה', icon: Star },
   { type: 'image', label: 'תמונה', icon: Image },
@@ -17,8 +93,35 @@ const BLOCK_TYPES = [
 
 function BlockEditor({ block, onChange, onDelete, index }) {
   const [open, setOpen] = useState(true);
+  const [uploadingIdx, setUploadingIdx] = useState(null);
   const update = (key, value) => onChange({ ...block, [key]: value });
   const Icon = BLOCK_TYPES.find(b => b.type === block.type)?.icon || Type;
+
+  const updateFeatureItem = (i, updated) => {
+    const items = [...(block.items || [])];
+    items[i] = updated;
+    update('items', items);
+  };
+
+  const addFeatureItem = () => {
+    const items = [...(block.items || [])];
+    items.push({ icon: 'check', title: '', desc: '', align: 'right' });
+    update('items', items);
+  };
+
+  const deleteFeatureItem = (i) => {
+    const items = [...(block.items || [])].filter((_, idx) => idx !== i);
+    update('items', items);
+  };
+
+  const handleFeatureImageUpload = async (e, i) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingIdx(i);
+    const { file_url } = await base44.integrations.Core.UploadFile({ file });
+    updateFeatureItem(i, { ...(block.items[i] || {}), imageUrl: file_url, icon: '' });
+    setUploadingIdx(null);
+  };
 
   return (
     <div className="border border-border rounded-xl overflow-hidden bg-card">
@@ -47,6 +150,34 @@ function BlockEditor({ block, onChange, onDelete, index }) {
               <div>
                 <Label className="text-xs text-muted-foreground">תוכן</Label>
                 <Textarea value={block.content || ''} onChange={e => update('content', e.target.value)} placeholder="הטקסט שיופיע..." className="mt-1 text-sm h-24 resize-none" />
+              </div>
+            </>
+          )}
+
+          {block.type === 'features' && (
+            <>
+              <div>
+                <Label className="text-xs text-muted-foreground">כותרת הסקשן</Label>
+                <Input value={block.title || ''} onChange={e => update('title', e.target.value)} placeholder="למה לבחור בנו?" className="mt-1 h-8 text-sm" />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-xs text-muted-foreground">כרטיסי יתרונות</Label>
+                {(block.items || []).map((item, i) => (
+                  <FeatureItemEditor
+                    key={i}
+                    item={item}
+                    onChange={(updated) => updateFeatureItem(i, updated)}
+                    onDelete={() => deleteFeatureItem(i)}
+                    uploading={uploadingIdx === i}
+                    onUpload={(e) => handleFeatureImageUpload(e, i)}
+                  />
+                ))}
+                <button
+                  onClick={addFeatureItem}
+                  className="w-full flex items-center justify-center gap-1.5 py-2 border border-dashed border-border rounded-lg text-xs text-muted-foreground hover:border-primary hover:text-primary transition-all"
+                >
+                  <Plus className="w-3.5 h-3.5" /> הוסף כרטיס
+                </button>
               </div>
             </>
           )}
@@ -154,7 +285,10 @@ function BlockEditor({ block, onChange, onDelete, index }) {
 
 export default function BlocksPanel({ blocks, onChange }) {
   const addBlock = (type) => {
-    onChange([...blocks, { id: Date.now(), type, content: '', title: '' }]);
+    const defaults = type === 'features'
+      ? { items: [{ icon: 'check', title: 'יתרון 1', desc: 'תיאור קצר', align: 'right' }, { icon: 'star', title: 'יתרון 2', desc: 'תיאור קצר', align: 'right' }] }
+      : {};
+    onChange([...blocks, { id: Date.now(), type, content: '', title: '', ...defaults }]);
   };
 
   const updateBlock = (id, updated) => {
