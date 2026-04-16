@@ -427,6 +427,11 @@ function LivePreview({ form }) {
       {design.customCss && <style>{design.customCss}</style>}
 
       <div className="p-8 max-w-2xl mx-auto" style={{ textAlign: align }}>
+        {design.logoUrl && (
+          <div style={{ marginBottom: '1.5rem', textAlign: design.logoAlign || 'center' }}>
+            <img src={design.logoUrl} alt="לוגו" style={{ height: '60px', maxWidth: '200px', objectFit: 'contain', display: 'inline-block' }} />
+          </div>
+        )}
         {form.headline && (
           <h1 style={{ fontSize: headingSize, fontWeight, color: textColor, marginBottom: '1rem', lineHeight: 1.2 }}>
             {form.headline}

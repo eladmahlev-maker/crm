@@ -107,6 +107,12 @@ export default function LandingPagePreview() {
       <div className="lp-wrapper min-h-screen" style={{ background: bg, color: textColor }}>
         <div className="py-12 px-6 max-w-3xl mx-auto" style={{ textAlign: align }}>
 
+          {design.logoUrl && (
+            <div style={{ marginBottom: '1.5rem', textAlign: design.logoAlign || 'center' }}>
+              <img src={design.logoUrl} alt="לוגו" style={{ height: '70px', maxWidth: '220px', objectFit: 'contain', display: 'inline-block' }} />
+            </div>
+          )}
+
           {page.headline && (
             <h1 style={{ fontSize: headingSize, fontWeight, color: textColor, marginBottom: '1rem', lineHeight: 1.2 }}>
               {page.headline}

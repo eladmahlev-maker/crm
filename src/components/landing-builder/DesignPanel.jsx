@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Palette, Type, Code, Layers, ChevronDown, ChevronUp } from 'lucide-react';
+import { Palette, Type, Code, Layers, ChevronDown, ChevronUp, Upload, ImageIcon } from 'lucide-react';
+import { base44 } from '@/api/base44Client';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -17,14 +18,18 @@ const FONT_OPTIONS = [
 ];
 
 const COLOR_PRESETS = [
-  { label: 'אינדיגו', bg: '#1e1b4b', accent: '#6366f1', text: '#ffffff' },
-  { label: 'כחול', bg: '#0f172a', accent: '#3b82f6', text: '#ffffff' },
-  { label: 'ירוק', bg: '#052e16', accent: '#22c55e', text: '#ffffff' },
-  { label: 'אדום', bg: '#450a0a', accent: '#ef4444', text: '#ffffff' },
-  { label: 'כתום', bg: '#431407', accent: '#f97316', text: '#ffffff' },
-  { label: 'ורוד', bg: '#500724', accent: '#ec4899', text: '#ffffff' },
-  { label: 'בהיר נקי', bg: '#ffffff', accent: '#6366f1', text: '#111827' },
-  { label: 'אפור מודרני', bg: '#111827', accent: '#9ca3af', text: '#ffffff' },
+  { label: 'אינדיגו', bg: '#1e1b4b', bg2: '#312e81', accent: '#6366f1', text: '#ffffff' },
+  { label: 'כחול כהה', bg: '#0f172a', bg2: '#1e3a5f', accent: '#3b82f6', text: '#ffffff' },
+  { label: 'ירוק', bg: '#052e16', bg2: '#14532d', accent: '#22c55e', text: '#ffffff' },
+  { label: 'אדום', bg: '#450a0a', bg2: '#7f1d1d', accent: '#ef4444', text: '#ffffff' },
+  { label: 'כתום', bg: '#431407', bg2: '#7c2d12', accent: '#f97316', text: '#ffffff' },
+  { label: 'ורוד', bg: '#500724', bg2: '#831843', accent: '#ec4899', text: '#ffffff' },
+  { label: 'סגול', bg: '#2e1065', bg2: '#4c1d95', accent: '#a855f7', text: '#ffffff' },
+  { label: 'טורקיז', bg: '#042f2e', bg2: '#134e4a', accent: '#14b8a6', text: '#ffffff' },
+  { label: 'ברונזה', bg: '#1c1008', bg2: '#44260a', accent: '#d97706', text: '#ffffff' },
+  { label: 'בהיר נקי', bg: '#ffffff', bg2: '#f8fafc', accent: '#6366f1', text: '#111827' },
+  { label: 'אפור מודרני', bg: '#111827', bg2: '#1f2937', accent: '#9ca3af', text: '#ffffff' },
+  { label: 'שחור מט', bg: '#09090b', bg2: '#18181b', accent: '#e4e4e7', text: '#ffffff' },
 ];
 
 function Section({ title, icon: Icon, children, defaultOpen = true }) {
@@ -48,79 +53,143 @@ function Section({ title, icon: Icon, children, defaultOpen = true }) {
 
 export default function DesignPanel({ design, onChange }) {
   const update = (key, value) => onChange({ ...design, [key]: value });
+  const [colorMode, setColorMode] = useState('presets'); // 'presets' | 'custom'
+  const [logoUploading, setLogoUploading] = useState(false);
+
+  const applyPreset = (preset) => {
+    onChange({
+      ...design,
+      bgColor: preset.bg,
+      bgColor2: preset.bg2 || preset.bg,
+      accentColor: preset.accent,
+      textColor: preset.text,
+    });
+  };
+
+  const handleLogoUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setLogoUploading(true);
+    const { file_url } = await base44.integrations.Core.UploadFile({ file });
+    update('logoUrl', file_url);
+    setLogoUploading(false);
+  };
 
   return (
     <div className="space-y-3" dir="rtl">
 
+      {/* Logo */}
+      <Section title="לוגו" icon={ImageIcon}>
+        <div>
+          {design.logoUrl ? (
+            <div className="flex items-center gap-3">
+              <img src={design.logoUrl} alt="לוגו" className="h-12 max-w-[120px] object-contain rounded-lg border border-border bg-muted p-1" />
+              <div className="flex flex-col gap-1">
+                <label className="cursor-pointer text-xs font-medium text-primary hover:text-primary/80 transition-colors">
+                  החלף לוגו
+                  <input type="file" accept="image/*" className="hidden" onChange={handleLogoUpload} />
+                </label>
+                <button onClick={() => update('logoUrl', '')} className="text-xs text-red-500 hover:text-red-600 transition-colors text-right">הסר</button>
+              </div>
+            </div>
+          ) : (
+            <label className={`flex flex-col items-center gap-2 p-4 border-2 border-dashed border-border rounded-xl cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-all ${logoUploading ? 'opacity-60 pointer-events-none' : ''}`}>
+              <Upload className="w-5 h-5 text-muted-foreground" />
+              <span className="text-xs text-muted-foreground">{logoUploading ? 'מעלה...' : 'לחץ להעלאת לוגו'}</span>
+              <input type="file" accept="image/*" className="hidden" onChange={handleLogoUpload} disabled={logoUploading} />
+            </label>
+          )}
+          {design.logoUrl && (
+            <div className="mt-2">
+              <Label className="text-xs text-muted-foreground">יישור לוגו</Label>
+              <div className="flex gap-1.5 mt-1">
+                {['right', 'center', 'left'].map(align => (
+                  <button
+                    key={align}
+                    onClick={() => update('logoAlign', align)}
+                    className={`flex-1 py-1.5 rounded-lg text-xs font-medium border transition-all ${design.logoAlign === align || (!design.logoAlign && align === 'center') ? 'bg-primary text-white border-primary' : 'border-border hover:border-primary/50'}`}
+                  >
+                    {align === 'right' ? 'ימין' : align === 'center' ? 'מרכז' : 'שמאל'}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </Section>
+
       {/* Colors */}
       <Section title="צבעים" icon={Palette}>
-        <div>
-          <Label className="text-xs text-muted-foreground mb-2 block">פריסטים מהירים</Label>
-          <div className="grid grid-cols-4 gap-1.5">
-            {COLOR_PRESETS.map(preset => (
-              <button
-                key={preset.label}
-                title={preset.label}
-                onClick={() => onChange({ ...design, bgColor: preset.bg, accentColor: preset.accent, textColor: preset.text })}
-                className="h-8 rounded-lg border-2 border-border hover:border-primary transition-all overflow-hidden flex"
-                style={{ borderColor: design.bgColor === preset.bg ? preset.accent : undefined }}
-              >
-                <span className="flex-1" style={{ background: preset.bg }} />
-                <span className="w-3" style={{ background: preset.accent }} />
-              </button>
-            ))}
-          </div>
+        {/* Mode toggle */}
+        <div className="flex gap-1.5 mb-1">
+          <button
+            onClick={() => setColorMode('presets')}
+            className={`flex-1 py-1.5 rounded-lg text-xs font-semibold border transition-all ${colorMode === 'presets' ? 'bg-primary text-white border-primary' : 'border-border hover:border-primary/50'}`}
+          >
+            פלטות מוכנות
+          </button>
+          <button
+            onClick={() => setColorMode('custom')}
+            className={`flex-1 py-1.5 rounded-lg text-xs font-semibold border transition-all ${colorMode === 'custom' ? 'bg-primary text-white border-primary' : 'border-border hover:border-primary/50'}`}
+          >
+            צבעים מותאמים
+          </button>
         </div>
-        <div className="grid grid-cols-3 gap-2">
+
+        {colorMode === 'presets' ? (
           <div>
-            <Label className="text-xs text-muted-foreground">רקע</Label>
-            <div className="flex items-center gap-1.5 mt-1">
-              <input
-                type="color"
-                value={design.bgColor || '#1e1b4b'}
-                onChange={e => update('bgColor', e.target.value)}
-                className="w-8 h-8 rounded-lg border border-border cursor-pointer p-0.5 bg-card"
-              />
-              <Input
-                value={design.bgColor || '#1e1b4b'}
-                onChange={e => update('bgColor', e.target.value)}
-                className="h-8 text-xs font-mono"
-              />
+            <p className="text-xs text-muted-foreground mb-2">בחר פלטה מוכנה — ניתן לשנות אחר כך בצבעים מותאמים</p>
+            <div className="grid grid-cols-4 gap-1.5">
+              {COLOR_PRESETS.map(preset => {
+                const isActive = design.bgColor === preset.bg && design.accentColor === preset.accent;
+                return (
+                  <button
+                    key={preset.label}
+                    title={preset.label}
+                    onClick={() => applyPreset(preset)}
+                    className={`h-10 rounded-xl border-2 transition-all overflow-hidden flex flex-col gap-0 relative ${isActive ? 'border-primary scale-105 shadow-glow-sm' : 'border-border hover:border-primary/60 hover:scale-105'}`}
+                  >
+                    <span className="flex-1 flex">
+                      <span className="flex-1" style={{ background: preset.bg2 ? `linear-gradient(135deg,${preset.bg},${preset.bg2})` : preset.bg }} />
+                      <span className="w-3" style={{ background: preset.accent }} />
+                    </span>
+                    <span className="absolute bottom-0 left-0 right-0 text-center text-[9px] font-medium py-0.5" style={{ background: 'rgba(0,0,0,0.5)', color: '#fff' }}>{preset.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
-          <div>
-            <Label className="text-xs text-muted-foreground">הדגשה</Label>
-            <div className="flex items-center gap-1.5 mt-1">
-              <input
-                type="color"
-                value={design.accentColor || '#6366f1'}
-                onChange={e => update('accentColor', e.target.value)}
-                className="w-8 h-8 rounded-lg border border-border cursor-pointer p-0.5 bg-card"
-              />
-              <Input
-                value={design.accentColor || '#6366f1'}
-                onChange={e => update('accentColor', e.target.value)}
-                className="h-8 text-xs font-mono"
-              />
+        ) : (
+          <div className="space-y-3">
+            <p className="text-xs text-muted-foreground">הזן צבע HEX או בחר מהבורר. ניתן להשתמש בכל צבע שהלקוח מבקש.</p>
+            <div className="grid grid-cols-1 gap-2.5">
+              {[
+                { key: 'bgColor', label: 'צבע רקע', default: '#1e1b4b' },
+                { key: 'bgColor2', label: 'צבע רקע שני (גרדיאנט)', default: '#312e81', placeholder: 'השאר ריק לצבע אחיד' },
+                { key: 'accentColor', label: 'צבע הדגשה (כפתור, כותרות)', default: '#6366f1' },
+                { key: 'textColor', label: 'צבע טקסט', default: '#ffffff' },
+              ].map(({ key, label, default: def, placeholder }) => (
+                <div key={key}>
+                  <Label className="text-xs text-muted-foreground">{label}</Label>
+                  <div className="flex items-center gap-2 mt-1">
+                    <input
+                      type="color"
+                      value={design[key] || def}
+                      onChange={e => update(key, e.target.value)}
+                      className="w-9 h-9 rounded-xl border border-border cursor-pointer p-0.5 bg-card flex-shrink-0"
+                    />
+                    <Input
+                      value={design[key] || ''}
+                      onChange={e => update(key, e.target.value)}
+                      placeholder={placeholder || def}
+                      className="h-9 text-xs font-mono"
+                    />
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
-          <div>
-            <Label className="text-xs text-muted-foreground">טקסט</Label>
-            <div className="flex items-center gap-1.5 mt-1">
-              <input
-                type="color"
-                value={design.textColor || '#ffffff'}
-                onChange={e => update('textColor', e.target.value)}
-                className="w-8 h-8 rounded-lg border border-border cursor-pointer p-0.5 bg-card"
-              />
-              <Input
-                value={design.textColor || '#ffffff'}
-                onChange={e => update('textColor', e.target.value)}
-                className="h-8 text-xs font-mono"
-              />
-            </div>
-          </div>
-        </div>
+        )}
       </Section>
 
       {/* Typography */}
@@ -210,23 +279,6 @@ export default function DesignPanel({ design, onChange }) {
                 {style === 'solid' ? 'מלא' : style === 'outline' ? 'מסגרת' : 'גרדיאנט'}
               </button>
             ))}
-          </div>
-        </div>
-        <div>
-          <Label className="text-xs text-muted-foreground">רקע נוסף (גרדיאנט)</Label>
-          <div className="flex gap-1.5 mt-1">
-            <input
-              type="color"
-              value={design.bgColor2 || design.bgColor || '#312e81'}
-              onChange={e => update('bgColor2', e.target.value)}
-              className="w-8 h-8 rounded-lg border border-border cursor-pointer p-0.5 bg-card"
-            />
-            <Input
-              value={design.bgColor2 || ''}
-              onChange={e => update('bgColor2', e.target.value)}
-              placeholder="צבע רקע שני (גרדיאנט)"
-              className="h-8 text-xs font-mono"
-            />
           </div>
         </div>
       </Section>
