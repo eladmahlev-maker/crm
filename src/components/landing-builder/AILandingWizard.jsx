@@ -40,7 +40,18 @@ export default function AILandingWizard({ onComplete, onClose }) {
   const [step, setStep] = useState(0);
   const [generating, setGenerating] = useState(false);
   const [uploadingRef, setUploadingRef] = useState(false);
+  const [uploadingHero, setUploadingHero] = useState(false);
   const fileInputRef = useRef(null);
+  const heroInputRef = useRef(null);
+
+  const handleHeroUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingHero(true);
+    const { file_url } = await base44.integrations.Core.UploadFile({ file });
+    update('hero_image_url', file_url);
+    setUploadingHero(false);
+  };
 
   const [data, setData] = useState({
     goal: '',
@@ -169,7 +180,7 @@ ${data.ref_image_url ? '**הערה:** ניתנה תמונת רפרנס — שמ�
       subheadline: result.subheadline,
       cta_text: result.cta_text,
       blocks,
-      design: result.design,
+      design: { ...result.design, ...(data.hero_image_url ? { heroBgImage: data.hero_image_url } : {}) },
       is_published: false,
       views: 0,
       conversions: 0,
@@ -263,6 +274,40 @@ ${data.ref_image_url ? '**הערה:** ניתנה תמונת רפרנס — שמ�
                   rows={3}
                   className="resize-none"
                 />
+              </div>
+              <div>
+                <Label className="text-sm font-semibold mb-1.5 block">
+                  <Upload className="inline w-3.5 h-3.5 ml-1 -mt-0.5" />
+                  תמונת Hero לדף (אופציונלי)
+                </Label>
+                <input ref={heroInputRef} type="file" accept="image/*" className="hidden" onChange={handleHeroUpload} />
+                {data.hero_image_url ? (
+                  <div className="relative rounded-xl overflow-hidden border border-border">
+                    <img src={data.hero_image_url} alt="hero" className="w-full h-32 object-cover" />
+                    <button
+                      onClick={() => update('hero_image_url', '')}
+                      className="absolute top-2 left-2 p-1 bg-black/60 rounded-lg text-white hover:bg-black/80 transition-colors"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => heroInputRef.current?.click()}
+                    disabled={uploadingHero}
+                    className="w-full h-24 border-2 border-dashed border-border hover:border-primary/50 rounded-xl flex flex-col items-center justify-center gap-1.5 text-muted-foreground hover:text-primary transition-all"
+                  >
+                    {uploadingHero ? (
+                      <div className="w-5 h-5 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+                    ) : (
+                      <>
+                        <Upload className="w-4 h-4" />
+                        <span className="text-xs font-medium">לחץ להעלאה</span>
+                      </>
+                    )}
+                  </button>
+                )}
+                <p className="text-xs text-muted-foreground mt-1.5">גודל נדרש: 1920×1080 פיקסלים (יחס 16:9)</p>
               </div>
             </>
           )}

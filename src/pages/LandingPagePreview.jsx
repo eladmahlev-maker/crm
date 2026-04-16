@@ -448,7 +448,9 @@ export default function LandingPagePreview() {
   const design = page.design || {};
   const blocks = page.blocks || [];
 
-  const heroBg = design.bgColor2
+  const heroBg = design.heroBgImage
+    ? `url(${design.heroBgImage}) center/cover no-repeat`
+    : design.bgColor2
     ? `linear-gradient(135deg, ${design.bgColor || '#0f172a'} 0%, ${design.bgColor2} 100%)`
     : design.bgColor || '#0f172a';
   const accent = design.accentColor || '#6366f1';

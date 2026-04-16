@@ -55,6 +55,16 @@ export default function DesignPanel({ design, onChange }) {
   const update = (key, value) => onChange({ ...design, [key]: value });
   const [colorMode, setColorMode] = useState('presets'); // 'presets' | 'custom'
   const [logoUploading, setLogoUploading] = useState(false);
+  const [heroUploading, setHeroUploading] = useState(false);
+
+  const handleHeroUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setHeroUploading(true);
+    const { file_url } = await base44.integrations.Core.UploadFile({ file });
+    update('heroBgImage', file_url);
+    setHeroUploading(false);
+  };
 
   const applyPreset = (preset) => {
     onChange({
@@ -116,6 +126,29 @@ export default function DesignPanel({ design, onChange }) {
             </div>
           )}
         </div>
+      </Section>
+
+      {/* Hero Background Image */}
+      <Section title="תמונת רקע Hero" icon={ImageIcon}>
+        {design.heroBgImage ? (
+          <div className="relative rounded-xl overflow-hidden border border-border">
+            <img src={design.heroBgImage} alt="hero bg" className="w-full h-28 object-cover" />
+            <div className="absolute inset-0 bg-black/40 flex items-center justify-center gap-2 opacity-0 hover:opacity-100 transition-opacity">
+              <label className="cursor-pointer bg-white/20 hover:bg-white/30 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors">
+                החלף
+                <input type="file" accept="image/*" className="hidden" onChange={handleHeroUpload} />
+              </label>
+              <button onClick={() => update('heroBgImage', '')} className="bg-red-500/80 hover:bg-red-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors">הסר</button>
+            </div>
+          </div>
+        ) : (
+          <label className={`flex flex-col items-center gap-2 p-4 border-2 border-dashed border-border rounded-xl cursor-pointer hover:border-primary/50 hover:bg-primary/5 transition-all ${heroUploading ? 'opacity-60 pointer-events-none' : ''}`}>
+            <Upload className="w-5 h-5 text-muted-foreground" />
+            <span className="text-xs text-muted-foreground font-medium">{heroUploading ? 'מעלה...' : 'לחץ להעלאת תמונת רקע'}</span>
+            <span className="text-xs text-muted-foreground/60">גודל נדרש: 1920×1080 פיקסלים (יחס 16:9)</span>
+            <input type="file" accept="image/*" className="hidden" onChange={handleHeroUpload} disabled={heroUploading} />
+          </label>
+        )}
       </Section>
 
       {/* Colors */}
