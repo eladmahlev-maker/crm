@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BLOCK_CATEGORIES, BLOCK_TEMPLATES } from './block-templates/index.js';
+import { BLOCK_CATEGORIES, BLOCK_TEMPLATES } from './block-templates/index';
 import { Plus, Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 
