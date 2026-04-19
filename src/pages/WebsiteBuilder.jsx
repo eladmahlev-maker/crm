@@ -273,7 +273,7 @@ export default function WebsiteBuilder() {
                                 </div>
                               </div>
                             )}
-                            <BlockRenderer block={block} design={design} />
+                            <BlockRenderer block={block} design={design} isEditing={true} />
                           </div>
                         )}
                       </Draggable>

@@ -9,8 +9,8 @@ import BlogBlock from './block-renderers/BlogBlock';
 import NavbarBlock from './block-renderers/NavbarBlock';
 import FooterBlock from './block-renderers/FooterBlock';
 
-export default function BlockRenderer({ block, design, pageId }) {
-  const props = { block, design, pageId };
+export default function BlockRenderer({ block, design, pageId, isEditing }) {
+  const props = { block, design, pageId, isEditing };
 
   switch (block.type) {
     case 'hero':         return <HeroBlock {...props} />;

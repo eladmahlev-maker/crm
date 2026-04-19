@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-export default function NavbarBlock({ block, design }) {
+export default function NavbarBlock({ block, design, isEditing }) {
   const accent = design?.accentColor || '#6366f1';
   const font = design?.fontFamily || 'Heebo';
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -63,6 +63,7 @@ export default function NavbarBlock({ block, design }) {
       borderBottom: `1px solid ${v.border}`,
       fontFamily: `'${font}', sans-serif`,
       position: 'relative', zIndex: 10,
+      ...(isEditing && v.bg === '#fff' ? { boxShadow: '0 2px 8px rgba(0,0,0,0.12)', borderBottom: '1px solid #e2e8f0' } : {}),
     }}>
       {/* Main bar */}
       <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 20px', height: 64, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
