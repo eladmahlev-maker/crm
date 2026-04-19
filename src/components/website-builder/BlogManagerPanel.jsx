@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Plus, X, Edit, Eye, Trash2, FileText } from 'lucide-react';
+import { Plus, X, Edit, Trash2, FileText, Sparkles } from 'lucide-react';
+import AIBlogWriter from './AIBlogWriter';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -11,6 +12,7 @@ export default function BlogManagerPanel({ websiteId }) {
   const [loading, setLoading] = useState(true);
   const [editingPost, setEditingPost] = useState(null); // null | {} | existing post
   const [saving, setSaving] = useState(false);
+  const [showAIWriter, setShowAIWriter] = useState(false);
 
   const load = async () => {
     const data = await base44.entities.BlogPost.filter({ website_id: websiteId }, '-created_date', 50);
@@ -111,10 +113,21 @@ export default function BlogManagerPanel({ websiteId }) {
 
   return (
     <div className="flex flex-col h-full" dir="rtl">
-      <div className="px-3 pt-3 pb-2 shrink-0">
-        <Button onClick={openNew} size="sm" className="w-full gap-1.5 text-xs h-8" style={{ background: 'linear-gradient(135deg, #6366f1, #a855f7)' }}>
+      {showAIWriter && (
+        <AIBlogWriter
+          websiteId={websiteId}
+          onPostCreated={load}
+          onClose={() => setShowAIWriter(false)}
+        />
+      )}
+      <div className="px-3 pt-3 pb-2 shrink-0 space-y-1.5">
+        <Button onClick={() => setShowAIWriter(true)} size="sm" className="w-full gap-1.5 text-xs h-8" style={{ background: 'linear-gradient(135deg, #6366f1, #a855f7)' }}>
+          <Sparkles className="w-3.5 h-3.5" />
+          כתוב עם AI
+        </Button>
+        <Button onClick={openNew} size="sm" variant="outline" className="w-full gap-1.5 text-xs h-8 border-gray-700 text-gray-400 hover:text-white">
           <Plus className="w-3.5 h-3.5" />
-          פוסט חדש
+          פוסט ידני
         </Button>
       </div>
       <div className="flex-1 overflow-y-auto px-3 pb-3 space-y-1.5">
