@@ -12,6 +12,8 @@ import FooterBlock from './block-renderers/FooterBlock';
 export default function BlockRenderer({ block, design, pageId, isEditing }) {
   const props = { block, design, pageId, isEditing };
 
+  if (!block || !block.type) return null;
+
   switch (block.type) {
     case 'hero':         return <HeroBlock {...props} />;
     case 'features':     return <FeaturesBlock {...props} />;

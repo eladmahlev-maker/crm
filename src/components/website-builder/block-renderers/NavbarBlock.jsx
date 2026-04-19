@@ -54,28 +54,27 @@ export default function NavbarBlock({ block, design, isEditing }) {
   );
 
   return (
-    <>
-    <style>{`.navbar-desktop-links{display:flex}@media(max-width:640px){.navbar-desktop-links{display:none!important}.navbar-mobile-ham{display:flex!important}}.navbar-mobile-ham{display:none}`}</style>
     <nav style={{
       background: v.bg,
       backdropFilter: v.backdropFilter,
       WebkitBackdropFilter: v.backdropFilter,
       borderBottom: `1px solid ${v.border}`,
       fontFamily: `'${font}', sans-serif`,
-      position: 'relative', zIndex: 10,
-      ...(isEditing && v.bg === '#fff' ? { boxShadow: '0 2px 8px rgba(0,0,0,0.12)', borderBottom: '1px solid #e2e8f0' } : {}),
+      position: isEditing ? 'relative' : 'sticky',
+      top: isEditing ? undefined : 0,
+      zIndex: isEditing ? 10 : 50,
     }}>
       {/* Main bar */}
-      <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 20px', height: 64, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 20px', height: 64, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem' }}>
         {/* Brand */}
         <div style={{ fontWeight: 900, fontSize: '1.2rem', color: v.brandColor, letterSpacing: '-0.02em', flexShrink: 0 }}>
           {block.logo ? <img src={block.logo} alt="logo" style={{ height: 34, objectFit: 'contain' }} /> : block.brand || 'המותג שלך'}
         </div>
 
-        {/* Desktop links */}
-        <div style={{ display: 'flex', gap: '1.75rem', alignItems: 'center' }} className="navbar-desktop-links">
+        {/* Desktop links - always visible */}
+        <div style={{ display: 'flex', gap: '1.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
           {links.map((l, i) => (
-            <a key={i} href={l.href} style={{ color: v.linkColor, fontSize: '0.9rem', fontWeight: 600, textDecoration: 'none', transition: 'color 0.2s' }}
+            <a key={i} href={l.href} style={{ color: v.linkColor, fontSize: '0.9rem', fontWeight: 600, textDecoration: 'none', transition: 'color 0.2s', whiteSpace: 'nowrap' }}
               onMouseOver={e => e.target.style.color = v.linkHover}
               onMouseOut={e => e.target.style.color = v.linkColor}
             >{l.label}</a>
@@ -86,31 +85,7 @@ export default function NavbarBlock({ block, design, isEditing }) {
             </a>
           )}
         </div>
-
-        {/* Mobile hamburger */}
-        <div className="navbar-mobile-ham">
-          {hamLines(v.brandColor)}
-        </div>
       </div>
-
-      {/* Mobile menu */}
-      {mobileOpen && (
-        <div style={{ background: v.mobileBg, borderTop: `1px solid ${v.border}`, padding: '1rem 20px 1.5rem', display: 'flex', flexDirection: 'column', gap: '0.25rem' }}>
-          {links.map((l, i) => (
-            <a key={i} href={l.href} onClick={() => setMobileOpen(false)}
-              style={{ color: v.mobileLinkColor, fontSize: '1rem', fontWeight: 600, textDecoration: 'none', padding: '0.75rem 0.5rem', borderBottom: `1px solid ${v.border}` }}>
-              {l.label}
-            </a>
-          ))}
-          {block.cta && (
-            <a href="#lead-form" onClick={() => setMobileOpen(false)}
-              style={{ background: accent, color: '#fff', borderRadius: 12, padding: '0.875rem', fontWeight: 700, fontSize: '1rem', textDecoration: 'none', textAlign: 'center', marginTop: '0.75rem', boxShadow: `0 4px 20px ${accent}44` }}>
-              {block.cta}
-            </a>
-          )}
-        </div>
-      )}
     </nav>
-    </>
   );
 }

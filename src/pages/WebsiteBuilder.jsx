@@ -273,7 +273,9 @@ export default function WebsiteBuilder() {
                                 </div>
                               </div>
                             )}
-                            <BlockRenderer block={block} design={design} isEditing={true} />
+                            <div style={block.type === 'navbar' ? { outline: '2px dashed rgba(99,102,241,0.6)', outlineOffset: '-2px' } : {}}>
+                              <BlockRenderer block={block} design={design} isEditing={true} />
+                            </div>
                           </div>
                         )}
                       </Draggable>

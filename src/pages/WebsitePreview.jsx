@@ -50,13 +50,15 @@ export default function WebsitePreview() {
   const accent = design.accentColor || '#6366f1';
   const navPages = pages.filter(p => p.show_in_nav !== false);
   const fontUrl = `https://fonts.googleapis.com/css2?family=${font.replace(/ /g, '+')}:wght@300;400;500;600;700;800;900&display=swap`;
+  const hasNavbarBlock = (activePage.blocks || []).some(b => b.type === 'navbar');
+  const hasFooterBlock = (activePage.blocks || []).some(b => b.type === 'footer');
 
   return (
     <div dir="rtl" style={{ fontFamily: `'${font}', sans-serif`, background: design.lightBg || '#fff', minHeight: '100vh' }}>
       <link rel="stylesheet" href={fontUrl} />
 
-      {/* Navbar */}
-      {navPages.length > 1 && (
+      {/* Navbar — only show fallback if no navbar block exists */}
+      {!hasNavbarBlock && navPages.length > 1 && (
         <nav style={{
           position: 'sticky', top: 0, zIndex: 50,
           background: 'rgba(5, 8, 24, 0.92)',
@@ -120,10 +122,12 @@ export default function WebsitePreview() {
         </div>
       )}
 
-      {/* Footer */}
-      <footer style={{ background: '#020617', padding: '40px', textAlign: 'center', borderTop: '1px solid rgba(255,255,255,0.04)' }}>
-        <p style={{ fontSize: '0.8rem', color: '#1e293b' }}>© {new Date().getFullYear()} {website.name} — כל הזכויות שמורות</p>
-      </footer>
+      {/* Footer — only show fallback if no footer block exists */}
+      {!hasFooterBlock && (
+        <footer style={{ background: '#020617', padding: '40px', textAlign: 'center', borderTop: '1px solid rgba(255,255,255,0.04)' }}>
+          <p style={{ fontSize: '0.8rem', color: '#1e293b' }}>© {new Date().getFullYear()} {website.name} — כל הזכויות שמורות</p>
+        </footer>
+      )}
     </div>
   );
 }
