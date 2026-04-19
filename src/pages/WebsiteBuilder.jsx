@@ -1,0 +1,309 @@
+import { useState, useEffect } from 'react';
+import { base44 } from '@/api/base44Client';
+import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
+import { Plus, Eye, Save, Settings, Layout, Globe, ChevronLeft, FileText, Smartphone, Monitor, Tablet } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useToast } from '@/components/ui/use-toast';
+import BlockRenderer from '@/components/website-builder/BlockRenderer';
+import BlockLibraryPanel from '@/components/website-builder/BlockLibraryPanel';
+import { BlockToolbar, BlockContentEditor } from '@/components/website-builder/BlockEditorOverlay';
+import DesignPanel from '@/components/landing-builder/DesignPanel';
+
+const DEFAULT_DESIGN = {
+  bgColor: '#050818', bgColor2: '#1e1b4b', accentColor: '#6366f1',
+  textColor: '#ffffff', lightBg: '#f8fafc', darkText: '#0f172a',
+  fontFamily: 'Heebo', headingSize: '6xl', fontWeight: 'black',
+  borderRadius: '2xl', btnStyle: 'gradient',
+};
+
+export default function WebsiteBuilder() {
+  const urlParams = new URLSearchParams(window.location.search);
+  const websiteId = urlParams.get('id');
+
+  const [website, setWebsite] = useState(null);
+  const [pages, setPages] = useState([]);
+  const [activePage, setActivePage] = useState(null);
+  const [blocks, setBlocks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [selectedBlockId, setSelectedBlockId] = useState(null);
+  const [editingBlock, setEditingBlock] = useState(null);
+  const [viewMode, setViewMode] = useState('desktop'); // desktop | tablet | mobile
+  const [leftPanel, setLeftPanel] = useState('blocks'); // blocks | pages | settings
+  const { toast } = useToast();
+
+  useEffect(() => {
+    loadData();
+  }, [websiteId]);
+
+  const loadData = async () => {
+    if (!websiteId) { setLoading(false); return; }
+    const [sites, pagesData] = await Promise.all([
+      base44.entities.Website.filter({ id: websiteId }),
+      base44.entities.Page.filter({ website_id: websiteId }, 'order', 50),
+    ]);
+    const site = sites[0];
+    setWebsite(site);
+    setPages(pagesData);
+    if (pagesData.length > 0) {
+      setActivePage(pagesData[0]);
+      setBlocks(pagesData[0].blocks || []);
+    }
+    setLoading(false);
+  };
+
+  const selectPage = (page) => {
+    setActivePage(page);
+    setBlocks(page.blocks || []);
+    setSelectedBlockId(null);
+  };
+
+  const saveCurrentPage = async () => {
+    if (!activePage) return;
+    setSaving(true);
+    await base44.entities.Page.update(activePage.id, { blocks });
+    setActivePage(p => ({ ...p, blocks }));
+    toast({ title: 'הדף נשמר בהצלחה' });
+    setSaving(false);
+  };
+
+  const addBlock = (blockData) => {
+    setBlocks(prev => [...prev, blockData]);
+  };
+
+  const updateBlock = (id, updated) => {
+    setBlocks(prev => prev.map(b => b.id === id ? updated : b));
+  };
+
+  const deleteBlock = (id) => {
+    setBlocks(prev => prev.filter(b => b.id !== id));
+    if (selectedBlockId === id) setSelectedBlockId(null);
+  };
+
+  const moveBlock = (id, dir) => {
+    setBlocks(prev => {
+      const idx = prev.findIndex(b => b.id === id);
+      if (idx === -1) return prev;
+      const next = [...prev];
+      const swap = idx + dir;
+      if (swap < 0 || swap >= next.length) return prev;
+      [next[idx], next[swap]] = [next[swap], next[idx]];
+      return next;
+    });
+  };
+
+  const handleDragEnd = (result) => {
+    if (!result.destination) return;
+    const reordered = Array.from(blocks);
+    const [moved] = reordered.splice(result.source.index, 1);
+    reordered.splice(result.destination.index, 0, moved);
+    setBlocks(reordered);
+  };
+
+  const addPage = async () => {
+    const newPage = await base44.entities.Page.create({
+      website_id: websiteId,
+      title: `עמוד חדש`,
+      slug: `page-${Date.now()}`,
+      blocks: [],
+      order: pages.length,
+      is_published: false,
+    });
+    setPages(prev => [...prev, newPage]);
+    selectPage(newPage);
+  };
+
+  const design = website?.global_design || DEFAULT_DESIGN;
+  const updateDesign = async (newDesign) => {
+    setWebsite(w => ({ ...w, global_design: newDesign }));
+    await base44.entities.Website.update(websiteId, { global_design: newDesign });
+  };
+
+  const viewWidths = { desktop: '100%', tablet: '768px', mobile: '390px' };
+
+  if (loading) {
+    return (
+      <div className="fixed inset-0 flex items-center justify-center bg-gray-950">
+        <div className="text-center">
+          <div className="w-10 h-10 border-3 border-primary/20 border-t-primary rounded-full animate-spin mx-auto mb-3" />
+          <p className="text-sm text-gray-400">טוען בונה האתר...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!websiteId || !website) {
+    return (
+      <div className="fixed inset-0 flex items-center justify-center bg-gray-950 text-white">
+        <div className="text-center">
+          <Globe className="w-16 h-16 mx-auto mb-4 text-gray-600" />
+          <p className="text-xl font-bold mb-2">לא נמצא אתר</p>
+          <p className="text-gray-400 mb-4">חזור לדף הניהול ובחר אתר לעריכה</p>
+          <Button onClick={() => window.location.href = '/websites'}>חזור</Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="fixed inset-0 flex flex-col bg-gray-950" dir="rtl">
+      {/* Top Bar */}
+      <div className="h-12 bg-gray-900 border-b border-gray-800 flex items-center px-4 gap-3 shrink-0 z-30">
+        <button onClick={() => window.location.href = '/websites'} className="flex items-center gap-1.5 text-gray-400 hover:text-white transition-colors text-xs font-medium">
+          <ChevronLeft className="w-3.5 h-3.5 rtl-flip" />
+          {website.name}
+        </button>
+        <div className="w-px h-5 bg-gray-700" />
+        <span className="text-xs text-gray-500 font-medium">{activePage?.title}</span>
+
+        <div className="flex-1" />
+
+        {/* Viewport controls */}
+        <div className="flex items-center gap-0.5 bg-gray-800 rounded-lg p-1">
+          {[
+            { id: 'desktop', icon: Monitor },
+            { id: 'tablet', icon: Tablet },
+            { id: 'mobile', icon: Smartphone },
+          ].map(({ id, icon: Icon }) => (
+            <button key={id} onClick={() => setViewMode(id)} className={`p-1.5 rounded-md transition-colors ${viewMode === id ? 'bg-gray-600 text-white' : 'text-gray-400 hover:text-gray-200'}`}>
+              <Icon className="w-3.5 h-3.5" />
+            </button>
+          ))}
+        </div>
+
+        <Button size="sm" variant="ghost" onClick={() => window.open(`/website-preview?id=${websiteId}&page=${activePage?.id}`, '_blank')} className="gap-1.5 text-gray-300 hover:text-white h-7 text-xs">
+          <Eye className="w-3.5 h-3.5" />
+          תצוגה מקדימה
+        </Button>
+        <Button size="sm" onClick={saveCurrentPage} disabled={saving} className="gap-1.5 h-7 text-xs px-3" style={{ background: 'linear-gradient(135deg, #6366f1, #a855f7)' }}>
+          <Save className="w-3.5 h-3.5" />
+          {saving ? 'שומר...' : 'שמור'}
+        </Button>
+      </div>
+
+      <div className="flex flex-1 overflow-hidden">
+        {/* Left Panel */}
+        <div className="w-64 bg-gray-900 border-l border-gray-800 flex flex-col shrink-0 overflow-hidden">
+          {/* Panel tabs */}
+          <div className="flex border-b border-gray-800">
+            {[
+              { id: 'blocks', label: 'בלוקים', icon: Layout },
+              { id: 'pages', label: 'עמודים', icon: FileText },
+              { id: 'settings', label: 'עיצוב', icon: Settings },
+            ].map(({ id, label, icon: PanelIcon }) => (
+              <button
+                key={id}
+                onClick={() => setLeftPanel(id)}
+                className={`flex-1 flex flex-col items-center gap-0.5 py-2.5 text-xs font-semibold transition-colors ${leftPanel === id ? 'text-primary border-b-2 border-primary bg-primary/5' : 'text-gray-500 hover:text-gray-300'}`}
+              >
+                <PanelIcon className="w-3.5 h-3.5" />
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex-1 overflow-hidden">
+            {leftPanel === 'blocks' && (
+              <BlockLibraryPanel onAddBlock={addBlock} />
+            )}
+
+            {leftPanel === 'pages' && (
+              <div className="p-3 space-y-2 overflow-y-auto h-full">
+                <Button onClick={addPage} size="sm" variant="outline" className="w-full gap-1.5 text-xs h-8 border-dashed border-gray-700 text-gray-400 hover:text-white hover:border-gray-500">
+                  <Plus className="w-3.5 h-3.5" />
+                  עמוד חדש
+                </Button>
+                {pages.map(page => (
+                  <button
+                    key={page.id}
+                    onClick={() => selectPage(page)}
+                    className={`w-full text-right px-3 py-2.5 rounded-lg text-xs font-medium transition-all border ${
+                      activePage?.id === page.id
+                        ? 'bg-primary/15 text-primary border-primary/30'
+                        : 'bg-gray-800/40 text-gray-300 border-gray-700/50 hover:bg-gray-800 hover:text-white'
+                    }`}
+                  >
+                    <div className="font-semibold">{page.title}</div>
+                    <div className="text-gray-500 text-xs mt-0.5">/{page.slug}</div>
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {leftPanel === 'settings' && (
+              <div className="overflow-y-auto h-full p-3">
+                <DesignPanel
+                  design={design}
+                  onChange={updateDesign}
+                />
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Canvas Area */}
+        <div className="flex-1 bg-gray-950 overflow-auto flex justify-center p-4">
+          <div
+            style={{ width: viewWidths[viewMode], transition: 'width 0.3s ease', minHeight: '100%' }}
+            className="bg-white shadow-2xl"
+          >
+            {blocks.length === 0 && (
+              <div className="h-96 flex flex-col items-center justify-center text-gray-400 border-2 border-dashed border-gray-200">
+                <Layout className="w-12 h-12 mb-3 opacity-30" />
+                <p className="font-medium text-gray-600">הדף ריק</p>
+                <p className="text-sm mt-1">בחר בלוק מהפאנל הימני להוספה</p>
+              </div>
+            )}
+
+            <DragDropContext onDragEnd={handleDragEnd}>
+              <Droppable droppableId="canvas">
+                {(provided) => (
+                  <div ref={provided.innerRef} {...provided.droppableProps}>
+                    {blocks.map((block, index) => (
+                      <Draggable key={block.id} draggableId={block.id} index={index}>
+                        {(provided, snapshot) => (
+                          <div
+                            ref={provided.innerRef}
+                            {...provided.draggableProps}
+                            style={{ ...provided.draggableProps.style, position: 'relative' }}
+                            className={`group outline-none ${selectedBlockId === block.id ? 'ring-2 ring-primary ring-inset' : 'hover:ring-1 hover:ring-primary/40 hover:ring-inset'}`}
+                            onClick={() => setSelectedBlockId(block.id)}
+                          >
+                            {/* Block toolbar on hover/select */}
+                            <div className={`transition-opacity ${selectedBlockId === block.id || snapshot.isDragging ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
+                              <BlockToolbar
+                                onMoveUp={() => moveBlock(block.id, -1)}
+                                onMoveDown={() => moveBlock(block.id, 1)}
+                                onDelete={() => deleteBlock(block.id)}
+                                onEdit={() => setEditingBlock(block)}
+                                dragHandleProps={provided.dragHandleProps}
+                              />
+                            </div>
+                            <BlockRenderer block={block} design={design} />
+                          </div>
+                        )}
+                      </Draggable>
+                    ))}
+                    {provided.placeholder}
+                  </div>
+                )}
+              </Droppable>
+            </DragDropContext>
+          </div>
+        </div>
+      </div>
+
+      {/* Block content editor drawer */}
+      {editingBlock && (
+        <BlockContentEditor
+          block={editingBlock}
+          onChange={(updated) => { updateBlock(editingBlock.id, updated); setEditingBlock(null); }}
+          onClose={() => setEditingBlock(null)}
+        />
+      )}
+    </div>
+  );
+}

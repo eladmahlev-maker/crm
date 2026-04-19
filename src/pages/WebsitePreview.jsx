@@ -1,0 +1,113 @@
+import { useState, useEffect } from 'react';
+import { base44 } from '@/api/base44Client';
+import BlockRenderer from '@/components/website-builder/BlockRenderer';
+
+export default function WebsitePreview() {
+  const params = new URLSearchParams(window.location.search);
+  const websiteId = params.get('id');
+  const pageId = params.get('page');
+
+  const [website, setWebsite] = useState(null);
+  const [pages, setPages] = useState([]);
+  const [activePage, setActivePage] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const load = async () => {
+      const [sites, pagesData] = await Promise.all([
+        base44.entities.Website.filter({ id: websiteId }),
+        base44.entities.Page.filter({ website_id: websiteId }, 'order', 50),
+      ]);
+      const site = sites[0];
+      setWebsite(site);
+      setPages(pagesData);
+      const targetPage = pageId
+        ? pagesData.find(p => p.id === pageId)
+        : pagesData.find(p => p.page_type === 'home') || pagesData[0];
+      setActivePage(targetPage || null);
+      if (site) base44.entities.Website.update(websiteId, { views: (site.views || 0) + 1 });
+      setLoading(false);
+    };
+    if (websiteId) load();
+    else setLoading(false);
+  }, [websiteId, pageId]);
+
+  if (loading) {
+    return (
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#050818' }}>
+        <div style={{ width: 40, height: 40, border: '3px solid rgba(99,102,241,0.2)', borderTopColor: '#6366f1', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
+        <style>{`@keyframes spin{to{transform:rotate(360deg)}}`}</style>
+      </div>
+    );
+  }
+
+  if (!website || !activePage) {
+    return <div style={{ minHeight: '100vh', background: '#050818', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>דף לא נמצא</div>;
+  }
+
+  const design = website.global_design || {};
+  const font = design.fontFamily || 'Heebo';
+  const accent = design.accentColor || '#6366f1';
+  const navPages = pages.filter(p => p.show_in_nav !== false);
+  const fontUrl = `https://fonts.googleapis.com/css2?family=${font.replace(/ /g, '+')}:wght@300;400;500;600;700;800;900&display=swap`;
+
+  return (
+    <div dir="rtl" style={{ fontFamily: `'${font}', sans-serif`, background: design.lightBg || '#fff', minHeight: '100vh' }}>
+      <link rel="stylesheet" href={fontUrl} />
+
+      {/* Navbar */}
+      {navPages.length > 1 && (
+        <nav style={{
+          position: 'sticky', top: 0, zIndex: 50,
+          background: 'rgba(5, 8, 24, 0.92)',
+          backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)',
+          borderBottom: '1px solid rgba(255,255,255,0.06)',
+          padding: '0 40px',
+        }}>
+          <div style={{ maxWidth: 1200, margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 64 }}>
+            <div style={{ fontWeight: 900, fontSize: '1.15rem', color: '#fff', letterSpacing: '-0.02em' }}>
+              {website.logo_url ? <img src={website.logo_url} alt="" style={{ height: 36, objectFit: 'contain' }} /> : website.name}
+            </div>
+            <div style={{ display: 'flex', gap: '2rem' }}>
+              {navPages.map(page => (
+                <button
+                  key={page.id}
+                  onClick={() => setActivePage(page)}
+                  style={{
+                    background: 'none', border: 'none', cursor: 'pointer',
+                    fontSize: '0.9rem', fontWeight: 600,
+                    color: activePage?.id === page.id ? accent : 'rgba(255,255,255,0.7)',
+                    transition: 'color 0.2s',
+                    fontFamily: `'${font}', sans-serif`,
+                  }}
+                >
+                  {page.title}
+                </button>
+              ))}
+            </div>
+            <a href="#lead-form" style={{ display: 'inline-block', background: `linear-gradient(135deg, ${accent}, ${accent}cc)`, color: '#fff', borderRadius: 10, padding: '0.55rem 1.5rem', fontWeight: 700, fontSize: '0.85rem', textDecoration: 'none' }}>
+              צור קשר
+            </a>
+          </div>
+        </nav>
+      )}
+
+      {/* Page blocks */}
+      {(activePage.blocks || []).map(block => (
+        <BlockRenderer key={block.id} block={block} design={design} pageId={activePage.id} />
+      ))}
+
+      {(activePage.blocks || []).length === 0 && (
+        <div style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#94a3b8', flexDirection: 'column', gap: '1rem' }}>
+          <div style={{ fontSize: '3rem' }}>📄</div>
+          <p>עמוד ריק — הוסף בלוקים בעורך</p>
+        </div>
+      )}
+
+      {/* Footer */}
+      <footer style={{ background: '#020617', padding: '40px', textAlign: 'center', borderTop: '1px solid rgba(255,255,255,0.04)' }}>
+        <p style={{ fontSize: '0.8rem', color: '#1e293b' }}>© {new Date().getFullYear()} {website.name} — כל הזכויות שמורות</p>
+      </footer>
+    </div>
+  );
+}

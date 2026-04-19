@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, Users, FileText, Calendar,
-  BarChart3, Settings, Zap, Target, CheckSquare, LogOut
+  BarChart3, Settings, Zap, Target, CheckSquare, LogOut, Globe
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 
@@ -11,6 +11,7 @@ const navItems = [
   { path: '/tasks', icon: CheckSquare, label: 'משימות' },
   { path: '/content', icon: Calendar, label: 'תוכן & לו"ז' },
   { path: '/landing-pages', icon: FileText, label: 'דפי נחיתה' },
+  { path: '/websites', icon: Globe, label: 'בונה אתרים' },
   { path: '/campaigns', icon: Target, label: 'קמפיינים' },
   { path: '/reports', icon: BarChart3, label: 'דוחות' },
   { path: '/automation', icon: Zap, label: 'אוטומציות' },

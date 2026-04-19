@@ -18,6 +18,9 @@ import Reports from '@/pages/Reports';
 import Automation from '@/pages/Automation';
 import Settings from '@/pages/Settings';
 import LandingPagePreview from '@/pages/LandingPagePreview';
+import Websites from '@/pages/Websites';
+import WebsiteBuilder from '@/pages/WebsiteBuilder';
+import WebsitePreview from '@/pages/WebsitePreview';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -50,12 +53,15 @@ const AuthenticatedApp = () => {
         <Route path="/tasks" element={<Tasks />} />
         <Route path="/content" element={<ContentPlanner />} />
         <Route path="/landing-pages" element={<LandingPages />} />
+        <Route path="/websites" element={<Websites />} />
         <Route path="/campaigns" element={<Campaigns />} />
         <Route path="/reports" element={<Reports />} />
         <Route path="/automation" element={<Automation />} />
         <Route path="/settings" element={<Settings />} />
       </Route>
       <Route path="/landing-page-preview" element={<LandingPagePreview />} />
+      <Route path="/website-builder" element={<WebsiteBuilder />} />
+      <Route path="/website-preview" element={<WebsitePreview />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );

@@ -1,0 +1,40 @@
+export default function StatsBlock({ block, design }) {
+  const accent = design?.accentColor || '#6366f1';
+  const font = design?.fontFamily || 'Heebo';
+  const darkText = design?.darkText || '#0f172a';
+  const lightBg = design?.lightBg || '#f8fafc';
+
+  if (block.variant === 'cards') {
+    return (
+      <section style={{ background: lightBg, padding: '80px 40px', fontFamily: `'${font}', sans-serif` }}>
+        <div style={{ maxWidth: 1000, margin: '0 auto' }}>
+          {block.title && <h2 style={{ fontSize: '2rem', fontWeight: 800, color: darkText, textAlign: 'center', marginBottom: '2.5rem', letterSpacing: '-0.025em' }}>{block.title}</h2>}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1.25rem' }}>
+            {(block.items || []).map((item, i) => (
+              <div key={i} style={{ background: '#fff', borderRadius: 20, padding: '2rem', textAlign: 'center', boxShadow: '0 4px 24px rgba(0,0,0,0.07)', border: '1px solid rgba(0,0,0,0.05)' }}>
+                {item.icon && <div style={{ fontSize: '2rem', marginBottom: '0.75rem' }}>{item.icon}</div>}
+                <div style={{ fontSize: '2.5rem', fontWeight: 900, color: accent, letterSpacing: '-0.04em', lineHeight: 1 }}>{item.value}</div>
+                <div style={{ fontSize: '0.85rem', color: '#64748b', marginTop: '0.5rem', fontWeight: 600 }}>{item.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  // Default: row (accent background)
+  return (
+    <section style={{ background: `linear-gradient(135deg, ${accent} 0%, ${accent}dd 100%)`, padding: '64px 40px', fontFamily: `'${font}', sans-serif`, position: 'relative', overflow: 'hidden' }}>
+      <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(circle at 50% 120%, rgba(255,255,255,0.12) 0%, transparent 55%)', pointerEvents: 'none' }} />
+      <div style={{ maxWidth: 1000, margin: '0 auto', display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: 0, position: 'relative', zIndex: 1 }}>
+        {(block.items || []).map((item, i, arr) => (
+          <div key={i} style={{ textAlign: 'center', color: '#fff', minWidth: 160, padding: '0 2.5rem', borderRight: i < arr.length - 1 ? '1px solid rgba(255,255,255,0.2)' : 'none' }}>
+            <div style={{ fontSize: '3rem', fontWeight: 900, lineHeight: 1, letterSpacing: '-0.04em' }}>{item.value}</div>
+            <div style={{ fontSize: '0.8rem', marginTop: '0.5rem', opacity: 0.8, fontWeight: 600, letterSpacing: '0.06em', textTransform: 'uppercase' }}>{item.label}</div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
