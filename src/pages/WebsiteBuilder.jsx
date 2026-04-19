@@ -12,6 +12,7 @@ import BlockLibraryPanel from '@/components/website-builder/BlockLibraryPanel';
 import { BlockToolbar, BlockContentEditor } from '@/components/website-builder/BlockEditorOverlay';
 import DesignPanel from '@/components/landing-builder/DesignPanel';
 import BlogManagerPanel from '@/components/website-builder/BlogManagerPanel';
+import NavMenuPanel from '@/components/website-builder/NavMenuPanel';
 
 const DEFAULT_DESIGN = {
   bgColor: '#050818', bgColor2: '#1e1b4b', accentColor: '#6366f1',
@@ -102,19 +103,6 @@ export default function WebsiteBuilder() {
     const [moved] = reordered.splice(result.source.index, 1);
     reordered.splice(result.destination.index, 0, moved);
     setBlocks(reordered);
-  };
-
-  const addPage = async () => {
-    const newPage = await base44.entities.Page.create({
-      website_id: websiteId,
-      title: `עמוד חדש`,
-      slug: `page-${Date.now()}`,
-      blocks: [],
-      order: pages.length,
-      is_published: false,
-    });
-    setPages(prev => [...prev, newPage]);
-    selectPage(newPage);
   };
 
   const design = website?.global_design || DEFAULT_DESIGN;
@@ -213,26 +201,13 @@ export default function WebsiteBuilder() {
             )}
 
             {leftPanel === 'pages' && (
-              <div className="p-3 space-y-2 overflow-y-auto h-full">
-                <Button onClick={addPage} size="sm" variant="outline" className="w-full gap-1.5 text-xs h-8 border-dashed border-gray-700 text-gray-400 hover:text-white hover:border-gray-500">
-                  <Plus className="w-3.5 h-3.5" />
-                  עמוד חדש
-                </Button>
-                {pages.map(page => (
-                  <button
-                    key={page.id}
-                    onClick={() => selectPage(page)}
-                    className={`w-full text-right px-3 py-2.5 rounded-lg text-xs font-medium transition-all border ${
-                      activePage?.id === page.id
-                        ? 'bg-primary/15 text-primary border-primary/30'
-                        : 'bg-gray-800/40 text-gray-300 border-gray-700/50 hover:bg-gray-800 hover:text-white'
-                    }`}
-                  >
-                    <div className="font-semibold">{page.title}</div>
-                    <div className="text-gray-500 text-xs mt-0.5">/{page.slug}</div>
-                  </button>
-                ))}
-              </div>
+              <NavMenuPanel
+                websiteId={websiteId}
+                pages={pages}
+                setPages={setPages}
+                onSelectPage={selectPage}
+                activePageId={activePage?.id}
+              />
             )}
 
             {leftPanel === 'blog' && (
