@@ -5,6 +5,7 @@ import FeaturesBlock from './block-renderers/FeaturesBlock';
 import StatsBlock from './block-renderers/StatsBlock';
 import PricingBlock from './block-renderers/PricingBlock';
 import { AboutBlock, FAQBlock, TeamBlock, CTABlock, GalleryBlock, StepsBlock, LogoBarBlock, VideoBlock } from './block-renderers/GenericBlocks';
+import BlogBlock from './block-renderers/BlogBlock';
 
 export default function BlockRenderer({ block, design, pageId }) {
   const props = { block, design, pageId };
@@ -24,6 +25,7 @@ export default function BlockRenderer({ block, design, pageId }) {
     case 'steps':        return <StepsBlock {...props} />;
     case 'logo_bar':     return <LogoBarBlock {...props} />;
     case 'video':        return <VideoBlock {...props} />;
+    case 'blog':         return <BlogBlock {...props} />;
     default:             return null;
   }
 }
