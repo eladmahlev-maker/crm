@@ -7,33 +7,135 @@ import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
 import {
   Sparkles, Target, Users, Palette, ChevronLeft, ChevronRight,
-  Upload, Link2, Wand2, CheckCircle2, X, Image
+  Upload, Link2, Wand2, CheckCircle2, X, Image, Briefcase
 } from 'lucide-react';
 
-const STEPS = [
-  { id: 'goal',    icon: Target,   title: 'מטרת הדף',      subtitle: 'מה אתה רוצה להשיג?' },
-  { id: 'avatar',  icon: Users,    title: 'קהל יעד',        subtitle: 'מי הלקוח האידיאלי שלך?' },
-  { id: 'cta',     icon: Sparkles, title: 'קריאה לפעולה',   subtitle: 'מה הצעד הבא שאתה רוצה?' },
-  { id: 'design',  icon: Palette,  title: 'כיוון עיצובי',   subtitle: 'איך הדף ייראה?' },
-  { id: 'ref',     icon: Image,    title: 'השראה ורפרנס',   subtitle: 'תמונה או קישור (אופציונלי)' },
+// ─── Professions ────────────────────────────────────────────────────────────
+const PROFESSIONS = [
+  { value: 'lawyer',        label: '⚖️ עורך דין',       desc: 'משרד עורכי דין' },
+  { value: 'plumber',       label: '🔧 אינסטלטור',      desc: 'שירותי אינסטלציה' },
+  { value: 'cosmetics',     label: '💅 קוסמטיקאית',     desc: 'טיפולי יופי ועיצוב' },
+  { value: 'nails',         label: '💅 לק ג׳ל / ציפורניים', desc: 'סטודיו ציפורניים' },
+  { value: 'consultant',    label: '📊 יועץ עסקי',      desc: 'ייעוץ וליווי עסקים' },
+  { value: 'garage',        label: '🚗 מוסך',            desc: 'תיקון רכבים' },
+  { value: 'electrician',   label: '⚡ חשמלאי',          desc: 'עבודות חשמל' },
+  { value: 'painter',       label: '🎨 צבעי',            desc: 'צביעה ושיפוץ' },
+  { value: 'dentist',       label: '🦷 רופא שיניים',     desc: 'קליניקת שיניים' },
+  { value: 'physiotherapy', label: '💪 פיזיותרפיסט',    desc: 'קליניקת פיזיותרפיה' },
+  { value: 'accountant',    label: '📋 רואה חשבון',      desc: 'שירותי הנהלת חשבונות' },
+  { value: 'architect',     label: '🏗️ אדריכל',          desc: 'תכנון ועיצוב' },
+  { value: 'photographer',  label: '📷 צלם',             desc: 'צילום מקצועי' },
+  { value: 'trainer',       label: '🏋️ מאמן כושר',      desc: 'אימון אישי' },
+  { value: 'nutritionist',  label: '🥗 דיאטנית',         desc: 'ייעוץ תזונה' },
+  { value: 'cleaning',      label: '🧹 ניקיון',          desc: 'חברת ניקיון' },
+  { value: 'moving',        label: '📦 הובלות',           desc: 'חברת הובלות' },
+  { value: 'realestate',    label: '🏠 מתווך נדל"ן',    desc: 'תיווך ונדל"ן' },
+  { value: 'psychologist',  label: '🧠 פסיכולוג / מטפל', desc: 'קליניקת טיפול' },
+  { value: 'other',         label: '✨ אחר',              desc: 'כל עסק אחר' },
 ];
 
-const GOAL_OPTIONS = [
-  { value: 'leads',       label: '🎯 איסוף לידים', desc: 'שם, טלפון, אימייל' },
-  { value: 'video_leads', label: '🎥 VSL + לידים', desc: 'סרטון מכירה + טופס' },
-  { value: 'webinar',     label: '📅 רישום לאירוע', desc: 'וובינר, סמינר, קורס' },
-  { value: 'product',     label: '🛍️ מכירת מוצר', desc: 'eCommerce או שירות' },
-  { value: 'consult',     label: '📞 ייעוץ ראשוני', desc: 'שיחת היכרות חינם' },
-  { value: 'course',      label: '🎓 קורס / תוכנית', desc: 'הרשמה לתכנית לימודים' },
-];
+// Questions per profession
+const PROFESSION_QUESTIONS = {
+  lawyer: [
+    { key: 'business_name', label: 'שם המשרד / שם עורך הדין', placeholder: 'לדוגמה: משרד כהן ושות׳' },
+    { key: 'specialty', label: 'באילו תחומים המשרד מתמחה?', placeholder: 'לדוגמה: דיני עבודה, נזיקין, נדל"ן, משפחה...' },
+    { key: 'experience', label: 'שנות ניסיון ומה מייחד אתכם?', placeholder: 'לדוגמה: 20 שנה, ייצגנו 500+ לקוחות, ניצחנו 95% מהתיקים' },
+    { key: 'hours', label: 'שעות עבודה', placeholder: 'לדוגמה: ראשון–חמישי 9:00–18:00, טלפוני גם בערב' },
+    { key: 'contact', label: 'דרכי התקשרות', placeholder: 'טלפון, אימייל, כתובת...' },
+    { key: 'cta_action', label: 'מה הפעולה שרוצים מהמבקר?', placeholder: 'לדוגמה: קביעת ייעוץ ראשוני חינם' },
+  ],
+  plumber: [
+    { key: 'business_name', label: 'שם העסק / שם האינסטלטור', placeholder: 'לדוגמה: אינסטלציה מלר' },
+    { key: 'specialty', label: 'אילו שירותים אתה מציע?', placeholder: 'לדוגמה: תיקון נזילות, סתימות, התקנות...' },
+    { key: 'area', label: 'אזורי שירות', placeholder: 'לדוגמה: תל אביב, מרכז, 24/7' },
+    { key: 'experience', label: 'ניסיון ויתרונות', placeholder: 'לדוגמה: 15 שנה, מגיע תוך שעה, מחירים הוגנים' },
+    { key: 'contact', label: 'טלפון ודרכי התקשרות', placeholder: 'טלפון לחירום, וואטסאפ...' },
+    { key: 'cta_action', label: 'מה הפעולה שרוצים מהמבקר?', placeholder: 'לדוגמה: חייג עכשיו לשיחה חינם' },
+  ],
+  cosmetics: [
+    { key: 'business_name', label: 'שם הסטודיו / שם הקוסמטיקאית', placeholder: 'לדוגמה: סטודיו יופי של שירה' },
+    { key: 'specialty', label: 'אילו טיפולים מציעים?', placeholder: 'לדוגמה: הסרת שיער, טיפולי פנים, עיצוב גבות...' },
+    { key: 'location', label: 'מיקום', placeholder: 'לדוגמה: תל אביב, ברחוב דיזנגוף 50' },
+    { key: 'hours', label: 'שעות קבלה', placeholder: 'לדוגמה: ראשון–שישי 10:00–20:00' },
+    { key: 'contact', label: 'טלפון ואינסטגרם', placeholder: 'טלפון, אינסטגרם, וואטסאפ...' },
+    { key: 'cta_action', label: 'מה הפעולה שרוצים מהמבקר?', placeholder: 'לדוגמה: קבעי תור עכשיו' },
+  ],
+  nails: [
+    { key: 'business_name', label: 'שם הסטודיו', placeholder: 'לדוגמה: ציפורניים של נועה' },
+    { key: 'specialty', label: 'אילו שירותים מציעים?', placeholder: 'לדוגמה: לק ג׳ל, טיפול ספא, עיטור, nail art...' },
+    { key: 'location', label: 'מיקום', placeholder: 'לדוגמה: רמת גן, בבית או בסטודיו' },
+    { key: 'hours', label: 'שעות עבודה', placeholder: 'לדוגמה: ימים א׳–ו׳ לפי תיאום מראש' },
+    { key: 'contact', label: 'טלפון ואינסטגרם', placeholder: 'טלפון, אינסטגרם...' },
+    { key: 'cta_action', label: 'מה הפעולה שרוצים מהמבקר?', placeholder: 'לדוגמה: שלחי הודעה לקביעת תור' },
+  ],
+  consultant: [
+    { key: 'business_name', label: 'שם / שם הייעוץ', placeholder: 'לדוגמה: ישי לוי — ייעוץ עסקי' },
+    { key: 'specialty', label: 'במה אתה מתמחה?', placeholder: 'לדוגמה: הגדלת מכירות, בניית מותג, דיגיטל...' },
+    { key: 'experience', label: 'ניסיון ותוצאות מוכחות', placeholder: 'לדוגמה: ליוויתי 200+ עסקים, הגדלתי הכנסות ב-300%' },
+    { key: 'audience', label: 'למי מיועד הייעוץ?', placeholder: 'לדוגמה: עסקים קטנים, יזמים, מנהלים...' },
+    { key: 'contact', label: 'דרכי התקשרות', placeholder: 'טלפון, אימייל, לינקדאין...' },
+    { key: 'cta_action', label: 'מה הפעולה שרוצים מהמבקר?', placeholder: 'לדוגמה: קבע שיחת אבחון חינם' },
+  ],
+  garage: [
+    { key: 'business_name', label: 'שם המוסך', placeholder: 'לדוגמה: מוסך ביטון — מומחים ביפנים' },
+    { key: 'specialty', label: 'אילו שירותים מציע המוסך?', placeholder: 'לדוגמה: תיקון מנועים, פחחות, בדיקות טסט...' },
+    { key: 'brands', label: 'אילו מותגי רכב?', placeholder: 'לדוגמה: כל הרכבים, מתמחים ביפניים/גרמנים...' },
+    { key: 'location', label: 'כתובת ושעות', placeholder: 'לדוגמה: חולון, ראשון–חמישי 8:00–18:00' },
+    { key: 'contact', label: 'טלפון', placeholder: 'טלפון, וואטסאפ...' },
+    { key: 'cta_action', label: 'מה הפעולה שרוצים מהמבקר?', placeholder: 'לדוגמה: קבע תור לבדיקה חינם' },
+  ],
+  electrician: [
+    { key: 'business_name', label: 'שם העסק / שם החשמלאי', placeholder: 'לדוגמה: חשמל ישראלי — מוסמך ומהיר' },
+    { key: 'specialty', label: 'אילו עבודות מבצעים?', placeholder: 'לדוגמה: לוחות חשמל, נקודות, תאורה, תקלות דחופות...' },
+    { key: 'area', label: 'אזורי שירות', placeholder: 'לדוגמה: גוש דן, 24/7 לחירום' },
+    { key: 'license', label: 'רישיון ואישורים', placeholder: 'לדוגמה: חשמלאי מוסמך ממשרד העבודה, 10 שנה ניסיון' },
+    { key: 'contact', label: 'טלפון', placeholder: 'טלפון לחירום, וואטסאפ...' },
+    { key: 'cta_action', label: 'מה הפעולה שרוצים מהמבקר?', placeholder: 'לדוגמה: חייג עכשיו לאומדן חינם' },
+  ],
+  painter: [
+    { key: 'business_name', label: 'שם העסק / שם הצבעי', placeholder: 'לדוגמה: צביעה מקצועית — יוסי' },
+    { key: 'specialty', label: 'אילו שירותים מציעים?', placeholder: 'לדוגמה: צביעה פנים/חוץ, טפטים, דקורציה, בניינים...' },
+    { key: 'area', label: 'אזורי עבודה', placeholder: 'לדוגמה: כל הארץ, תוצאה מובטחת' },
+    { key: 'experience', label: 'ניסיון ויתרונות', placeholder: 'לדוגמה: 20 שנה, חומרים איכותיים, ניקיון אחרי עבודה' },
+    { key: 'contact', label: 'טלפון', placeholder: 'טלפון, וואטסאפ...' },
+    { key: 'cta_action', label: 'מה הפעולה שרוצים מהמבקר?', placeholder: 'לדוגמה: קבל הצעת מחיר חינם' },
+  ],
+  dentist: [
+    { key: 'business_name', label: 'שם הקליניקה / שם הרופא', placeholder: 'לדוגמה: ד"ר כהן — קליניקת שיניים' },
+    { key: 'specialty', label: 'אילו טיפולים מציעים?', placeholder: 'לדוגמה: השתלות, יישור, הלבנה, טיפולי שורש...' },
+    { key: 'location', label: 'מיקום ושעות', placeholder: 'לדוגמה: רמת אביב, ראשון–חמישי 9:00–19:00' },
+    { key: 'experience', label: 'ניסיון והתמחות', placeholder: 'לדוגמה: 15 שנה, מומחה בהשתלות, קורסים בחו"ל' },
+    { key: 'contact', label: 'טלפון לתיאום', placeholder: 'טלפון, וואטסאפ...' },
+    { key: 'cta_action', label: 'מה הפעולה שרוצים מהמבקר?', placeholder: 'לדוגמה: קבע תור לאבחון חינם' },
+  ],
+  other: [
+    { key: 'business_name', label: 'שם העסק', placeholder: 'שם העסק שלך' },
+    { key: 'specialty', label: 'מה אתה מציע / מה השירות?', placeholder: 'תאר את השירות שלך...' },
+    { key: 'audience', label: 'למי מיועד השירות?', placeholder: 'מי קהל היעד שלך?' },
+    { key: 'experience', label: 'ניסיון ומה מייחד אותך?', placeholder: 'שנות ניסיון, הישגים, יתרונות...' },
+    { key: 'hours', label: 'שעות פעילות', placeholder: 'מתי אתה זמין?' },
+    { key: 'contact', label: 'דרכי התקשרות', placeholder: 'טלפון, אימייל, כתובת...' },
+    { key: 'cta_action', label: 'מה הפעולה שרוצים מהמבקר?', placeholder: 'לדוגמה: השאר פרטים לשיחה חינם' },
+  ],
+};
+
+// Default questions for professions not listed explicitly
+const DEFAULT_QUESTIONS = PROFESSION_QUESTIONS.other;
 
 const STYLE_OPTIONS = [
-  { value: 'dark_premium',  label: '🌑 פרימיום כהה',   colors: ['#0f0c29', '#302b63', '#24243e'] },
-  { value: 'bright_clean',  label: '☀️ בהיר ונקי',     colors: ['#ffffff', '#f8fafc', '#6366f1'] },
-  { value: 'bold_gradient', label: '🔥 גרדיאנט נועז',  colors: ['#ee0979', '#ff6a00', '#1a1a2e'] },
-  { value: 'nature_calm',   label: '🌿 טבעי ורגוע',    colors: ['#134e4a', '#0f766e', '#ccfbf1'] },
-  { value: 'corporate',     label: '💼 עסקי ומקצועי',  colors: ['#1e3a5f', '#2563eb', '#f8fafc'] },
-  { value: 'luxury_gold',   label: '✨ יוקרה וזהב',    colors: ['#1a1408', '#92702a', '#f5e6c8'] },
+  { value: 'dark_premium',  label: '🌑 פרימיום כהה',   colors: ['#050818', '#0d1117', '#6366f1'] },
+  { value: 'bright_clean',  label: '☀️ בהיר ונקי',     colors: ['#ffffff', '#f8fafc', '#4f46e5'] },
+  { value: 'bold_gradient', label: '🔥 גרדיאנט נועז',  colors: ['#1a0533', '#2d0b5a', '#e879f9'] },
+  { value: 'nature_calm',   label: '🌿 טבעי ורגוע',    colors: ['#042f1e', '#064e3b', '#10b981'] },
+  { value: 'corporate',     label: '💼 עסקי ומקצועי',  colors: ['#0c1445', '#1e3a8a', '#3b82f6'] },
+  { value: 'luxury_gold',   label: '✨ יוקרה וזהב',    colors: ['#0a0804', '#1c1408', '#c9a84c'] },
+];
+
+const STEPS = [
+  { id: 'profession', icon: Briefcase,  title: 'בחר מקצוע',       subtitle: 'מה תחום העיסוק שלך?' },
+  { id: 'details',    icon: Target,     title: 'פרטי העסק',        subtitle: 'ספר לנו על העסק שלך' },
+  { id: 'design',     icon: Palette,    title: 'כיוון עיצובי',    subtitle: 'איך הדף ייראה?' },
+  { id: 'ref',        icon: Image,      title: 'השראה ורפרנס',    subtitle: 'תמונה או קישור (אופציונלי)' },
 ];
 
 export default function AILandingWizard({ onComplete, onClose }) {
@@ -44,38 +146,39 @@ export default function AILandingWizard({ onComplete, onClose }) {
   const fileInputRef = useRef(null);
   const heroInputRef = useRef(null);
 
-  const handleHeroUpload = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploadingHero(true);
-    const { file_url } = await base44.integrations.Core.UploadFile({ file });
-    update('hero_image_url', file_url);
-    setUploadingHero(false);
-  };
-
   const [data, setData] = useState({
-    goal: '',
-    business_name: '',
-    business_desc: '',
-    avatar_desc: '',
-    avatar_pain: '',
-    avatar_dream: '',
-    cta_action: '',
-    cta_offer: '',
+    profession: '',
     style: '',
     custom_colors: '',
     ref_url: '',
     ref_image_url: '',
+    hero_image_url: '',
     extra_instructions: '',
+    // dynamic profession fields filled in step 1
+    business_name: '',
+    specialty: '',
+    experience: '',
+    hours: '',
+    contact: '',
+    cta_action: '',
+    location: '',
+    area: '',
+    audience: '',
+    brands: '',
+    license: '',
   });
 
   const update = (key, value) => setData(d => ({ ...d, [key]: value }));
 
+  const currentProfession = PROFESSIONS.find(p => p.value === data.profession);
+  const professionQuestions = data.profession
+    ? (PROFESSION_QUESTIONS[data.profession] || DEFAULT_QUESTIONS)
+    : [];
+
   const canProceed = () => {
-    if (step === 0) return data.goal && data.business_name && data.business_desc;
-    if (step === 1) return data.avatar_desc && data.avatar_pain;
-    if (step === 2) return data.cta_action;
-    if (step === 3) return data.style;
+    if (step === 0) return !!data.profession;
+    if (step === 1) return !!data.business_name && !!data.cta_action;
+    if (step === 2) return !!data.style;
     return true;
   };
 
@@ -88,75 +191,84 @@ export default function AILandingWizard({ onComplete, onClose }) {
     setUploadingRef(false);
   };
 
+  const handleHeroUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingHero(true);
+    const { file_url } = await base44.integrations.Core.UploadFile({ file });
+    update('hero_image_url', file_url);
+    setUploadingHero(false);
+  };
+
   const handleGenerate = async () => {
     setGenerating(true);
     const styleObj = STYLE_OPTIONS.find(s => s.value === data.style);
-    const goalObj = GOAL_OPTIONS.find(g => g.value === data.goal);
 
     const styleGuide = {
-      dark_premium:  { mood: 'יוקרתי וכהה כמו Apple / Vercel. רקעים שחורים עמוקים (#050818, #0a0f1e), מבטא אחד זוהר חזק (violet/indigo/cyan)', colors: ['#050818','#0d1117','#6366f1'] },
-      bright_clean:  { mood: 'נקי ומינימלי כמו Linear / Notion. רקע לבן טהור, מבטא אחד חזק בכחול/אינדיגו, whitespace נדיב', colors: ['#ffffff','#f8fafc','#4f46e5'] },
-      bold_gradient: { mood: 'נועז ודרמטי כמו Stripe / Loom. גרדיאנט hero עז מ-deep purple ל-hot pink, מבטא ניאון', colors: ['#1a0533','#2d0b5a','#e879f9'] },
-      nature_calm:   { mood: 'אורגני ומרגיע כמו Calm / Headspace. ירוקים עמוקים, cream/beige לסקשנים, מבטא emerald', colors: ['#042f1e','#064e3b','#10b981'] },
-      corporate:     { mood: 'מקצועי ואמין כמו Salesforce / HubSpot. navy כהה, כחול-עסקי, לבן נקי', colors: ['#0c1445','#1e3a8a','#3b82f6'] },
-      luxury_gold:   { mood: 'יוקרה עילאית כמו Rolex / Louis Vuitton. שחור-שמפניה-זהב, serif אלגנטי, minimal ומרוסן', colors: ['#0a0804','#1c1408','#c9a84c'] },
+      dark_premium:  { mood: 'Deep dark premium like Apple/Vercel. Near-black backgrounds, single glowing accent', colors: ['#050818','#0d1117','#6366f1'] },
+      bright_clean:  { mood: 'Clean minimal like Linear/Notion. Pure white, generous whitespace, strong single accent', colors: ['#ffffff','#f8fafc','#4f46e5'] },
+      bold_gradient: { mood: 'Bold dramatic like Stripe/Loom. Deep purple to hot pink gradient, neon accent', colors: ['#1a0533','#2d0b5a','#e879f9'] },
+      nature_calm:   { mood: 'Organic calming like Calm/Headspace. Deep greens, cream sections, emerald accent', colors: ['#042f1e','#064e3b','#10b981'] },
+      corporate:     { mood: 'Professional trustworthy like Salesforce. Dark navy, business blue, clean white', colors: ['#0c1445','#1e3a8a','#3b82f6'] },
+      luxury_gold:   { mood: 'Ultra luxury like Rolex/LV. Black champagne gold, elegant minimal, restrained', colors: ['#0a0804','#1c1408','#c9a84c'] },
     };
 
     const guide = styleGuide[data.style] || styleGuide.dark_premium;
 
-    const prompt = `You are a world-class landing page designer at the level of the best agencies in Silicon Valley (the ones that charge $50,000+ per project). Your work is featured in Awwwards, CSS Design Awards, and FWA.
+    // Build details summary from filled fields
+    const details = professionQuestions
+      .filter(q => data[q.key])
+      .map(q => `${q.label}: ${data[q.key]}`)
+      .join('\n');
 
-## PROJECT BRIEF
-**Business:** ${data.business_name}
-**Description:** ${data.business_desc}
-**Goal:** ${goalObj?.label} — ${goalObj?.desc}
-**Target audience:** ${data.avatar_desc}
-**Their main pain:** ${data.avatar_pain}
-**Their dream outcome:** ${data.avatar_dream || 'not specified'}
-**CTA action:** ${data.cta_action}
-**Special offer:** ${data.cta_offer || 'none'}
-**Design mood:** ${styleObj?.label} — ${guide.mood}
-${data.custom_colors ? `**Brand colors:** ${data.custom_colors}` : ''}
-${data.extra_instructions ? `**Extra notes:** ${data.extra_instructions}` : ''}
-${data.ref_image_url ? '**Reference image provided — extract the color palette, mood and layout direction from it.**' : ''}
+    const prompt = `You are a world-class landing page designer and copywriter charging $10,000+ per project. You specialize in local Israeli service businesses.
 
-## YOUR TASK
-Design a premium landing page that would cost $10,000+ on the market. Every decision must be intentional.
+## PROFESSION: ${currentProfession?.label} (${currentProfession?.desc})
 
-### COPYWRITING RULES (follow strictly):
-- Headline: Emotionally resonant, speaks DIRECTLY to the pain/dream. Max 8 words. Power words. NO generic phrases like "הפתרון שלך" or "אנחנו כאן בשבילך"
-- Subheadline: 1-2 sentences. Explain the transformation. Be specific with numbers/timeframes where possible
-- Stats: Use REALISTIC, SPECIFIC numbers relevant to this exact business (not generic 500+/98%/10+)
-- Features: Each feature title = benefit, not feature name. Each desc = 1 concrete sentence explaining HOW it helps
-- Bullets: Specific, tangible deliverables. Start each with a strong verb
-- Testimonial: Sound like a real person. Include a specific result ("חסכתי 3 שעות ביום", "הכנסות גדלו ב-40%"). Include realistic name
+## BUSINESS DETAILS PROVIDED BY THE OWNER:
+${details}
+${data.extra_instructions ? `\nExtra notes: ${data.extra_instructions}` : ''}
+${data.ref_url ? `\nReference site: ${data.ref_url}` : ''}
+${data.ref_image_url ? '\nReference image provided — extract color palette and mood from it.' : ''}
 
-### DESIGN RULES (non-negotiable):
-- bgColor: Deep, rich dark base — must be from this palette direction: ${guide.colors[0]}
-- bgColor2: Slightly different dark tone for gradient depth: ${guide.colors[1]}  
-- accentColor: ONE bold accent color, use it sparingly for maximum impact: ${guide.colors[2]}
-- The accent color MUST feel intentional — not random. It should create contrast and draw the eye
-- lightBg: For light sections — slightly tinted (not pure white), like #f0f2ff or #fafafa or #f5f0ff
-- darkText: #0f172a or similar very dark for readability on light sections
-- headingSize: Always "6xl" or "7xl" — go BIG on hero
-- fontWeight: Always "black" — 900 weight for headings
-- borderRadius: "2xl" or "3xl" for modern premium feel
-- btnStyle: Always "gradient" — never flat
+## DESIGN STYLE: ${styleObj?.label} — ${guide.mood}
+${data.custom_colors ? `Brand colors: ${data.custom_colors}` : ''}
 
-### CONTENT LANGUAGE: Everything in fluent Hebrew (עברית)
+## YOUR TASK:
+Create a complete premium landing page specifically designed for a ${currentProfession?.desc} in Israel.
 
-Return ONLY this JSON structure, no markdown, no explanation:
+### COPYWRITING RULES:
+- Headline: Speaks DIRECTLY to the customer's immediate need. Max 8 words. Powerful, specific, no fluff
+- Subheadline: 1-2 sentences. Explain what they get + why this ${currentProfession?.label} specifically
+- Stats: Use the EXACT numbers from the business details above where available. Invent realistic ones where not (e.g. response time, years experience, jobs completed)
+- Features: 4 cards. Each = a specific benefit this profession offers. Use the business details
+- Bullets: 6 specific deliverables/promises this business offers
+- Testimonial: Write a realistic Israeli customer review mentioning a specific result related to this profession
+- CTA: Use the cta_action provided: "${data.cta_action || 'השאר פרטים'}"
+- Contact info from details: "${data.contact || ''}"
+- Hours from details: "${data.hours || ''}"
+
+### DESIGN RULES:
+- bgColor: ${guide.colors[0]}
+- bgColor2: ${guide.colors[1]}
+- accentColor: ${guide.colors[2]}
+- Keep design consistent with the ${currentProfession?.label} profession — conservative for lawyer/accountant, vibrant for cosmetics/nails, trustworthy for electrician/plumber
+- headingSize: "6xl", fontWeight: "black", borderRadius: "2xl", btnStyle: "gradient"
+
+### LANGUAGE: Everything in fluent natural Hebrew
+
+Return ONLY valid JSON (no markdown):
 {
-  "name": "short internal page name",
-  "headline": "powerful Hebrew headline max 8 words",
-  "subheadline": "1-2 sentences Hebrew subheadline with specific value prop",
-  "cta_text": "short action-oriented Hebrew CTA",
+  "name": "short page name",
+  "headline": "powerful Hebrew headline",
+  "subheadline": "1-2 sentences Hebrew subheadline",
+  "cta_text": "short action CTA in Hebrew",
   "design": {
     "bgColor": "hex",
     "bgColor2": "hex",
     "accentColor": "hex",
     "textColor": "#ffffff",
-    "lightBg": "hex — slightly tinted light color",
+    "lightBg": "slightly tinted light hex",
     "darkText": "#0f172a",
     "fontFamily": "Heebo",
     "headingSize": "6xl",
@@ -165,41 +277,19 @@ Return ONLY this JSON structure, no markdown, no explanation:
     "btnStyle": "gradient"
   },
   "blocks": [
-    {
-      "id": "stats",
-      "type": "stats",
-      "items": [
-        {"value": "SPECIFIC number relevant to THIS business", "label": "short uppercase label"},
-        {"value": "SPECIFIC number", "label": "short uppercase label"},
-        {"value": "SPECIFIC number", "label": "short uppercase label"}
-      ]
-    },
-    {
-      "id": "features",
-      "type": "features",
-      "title": "compelling section title",
-      "items": [
-        {"icon": "check", "title": "benefit-focused title", "desc": "1 concrete sentence"},
-        {"icon": "star", "title": "benefit-focused title", "desc": "1 concrete sentence"},
-        {"icon": "shield", "title": "benefit-focused title", "desc": "1 concrete sentence"},
-        {"icon": "zap", "title": "benefit-focused title", "desc": "1 concrete sentence"}
-      ]
-    },
-    {
-      "id": "bullets",
-      "type": "bullet",
-      "title": "what they get section title",
-      "items": "verb + specific deliverable 1\nverb + specific deliverable 2\nverb + specific deliverable 3\nverb + specific deliverable 4\nverb + specific deliverable 5\nverb + specific deliverable 6",
-      "icon": "check"
-    },
-    {
-      "id": "testimonial",
-      "type": "testimonial",
-      "content": "Specific result-focused testimonial that sounds like a real person. Include a concrete outcome.",
-      "author": "realistic Israeli full name",
-      "role": "specific job title / industry",
-      "stars": 5
-    }
+    { "id": "stats", "type": "stats", "items": [
+      {"value": "specific number", "label": "LABEL"},
+      {"value": "specific number", "label": "LABEL"},
+      {"value": "specific number", "label": "LABEL"}
+    ]},
+    { "id": "features", "type": "features", "title": "section title", "items": [
+      {"icon": "check", "title": "benefit title", "desc": "1 concrete sentence"},
+      {"icon": "star", "title": "benefit title", "desc": "1 concrete sentence"},
+      {"icon": "shield", "title": "benefit title", "desc": "1 concrete sentence"},
+      {"icon": "zap", "title": "benefit title", "desc": "1 concrete sentence"}
+    ]},
+    { "id": "bullets", "type": "bullet", "title": "section title", "items": "item 1\nitem 2\nitem 3\nitem 4\nitem 5\nitem 6", "icon": "check" },
+    { "id": "testimonial", "type": "testimonial", "content": "realistic Hebrew testimonial with specific result", "author": "realistic Israeli name", "role": "profession/area", "stars": 5 }
   ]
 }`;
 
@@ -220,7 +310,6 @@ Return ONLY this JSON structure, no markdown, no explanation:
       ...(data.ref_image_url ? { file_urls: [data.ref_image_url] } : {}),
     });
 
-    // If ref_image_url, add it as first image block
     const blocks = result.blocks || [];
     if (data.ref_image_url) {
       blocks.unshift({ id: 'ref-img', type: 'image', src: data.ref_image_url, caption: '' });
@@ -228,7 +317,7 @@ Return ONLY this JSON structure, no markdown, no explanation:
 
     const pageData = {
       name: result.name || data.business_name,
-      template: data.goal === 'video_leads' ? 'vsl' : 'hero',
+      template: 'hero',
       headline: result.headline,
       subheadline: result.subheadline,
       cta_text: result.cta_text,
@@ -244,39 +333,35 @@ Return ONLY this JSON structure, no markdown, no explanation:
     onComplete(created);
   };
 
-  const progress = ((step) / (STEPS.length)) * 100;
+  const progress = (step / STEPS.length) * 100 + 25;
   const currentStep = STEPS[step];
-  const Icon = currentStep.icon;
+  const StepIcon = currentStep.icon;
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" dir="rtl">
-      <div className="bg-card rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col" style={{ maxHeight: '90vh' }}>
+      <div className="bg-card rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col" style={{ maxHeight: '92vh' }}>
 
         {/* Header */}
-        <div className="relative px-8 pt-8 pb-6 border-b border-border">
+        <div className="relative px-8 pt-7 pb-5 border-b border-border shrink-0">
           <button onClick={onClose} className="absolute left-5 top-5 p-1.5 rounded-lg hover:bg-muted text-muted-foreground transition-colors">
             <X className="w-4 h-4" />
           </button>
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-2xl flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #6366f1, #a855f7)' }}>
+            <div className="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0" style={{ background: 'linear-gradient(135deg, #6366f1, #a855f7)' }}>
               <Wand2 className="w-5 h-5 text-white" />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-foreground">בנה דף נחיתה עם AI</h2>
+              <h2 className="text-lg font-bold text-foreground">בנה דף נחיתה עם AI</h2>
               <p className="text-sm text-muted-foreground">{currentStep.subtitle}</p>
             </div>
           </div>
-
-          {/* Progress */}
           <div className="space-y-2">
-            <div className="flex justify-between items-center text-xs text-muted-foreground">
+            <div className="flex justify-between text-xs text-muted-foreground">
               <span className="font-semibold text-foreground">{currentStep.title}</span>
               <span>{step + 1} / {STEPS.length}</span>
             </div>
-            <Progress value={progress + 20} className="h-1.5" />
+            <Progress value={progress} className="h-1.5" />
           </div>
-
-          {/* Step dots */}
           <div className="flex gap-2 mt-3 justify-center">
             {STEPS.map((s, i) => {
               const S = s.icon;
@@ -292,55 +377,74 @@ Return ONLY this JSON structure, no markdown, no explanation:
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto px-8 py-6 space-y-5">
+        <div className="flex-1 overflow-y-auto px-8 py-6 space-y-4">
 
-          {/* Step 0 — Goal */}
+          {/* Step 0 — Profession picker */}
           {step === 0 && (
             <>
-              <div>
-                <Label className="text-sm font-semibold mb-3 block">מה מטרת הדף?</Label>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                  {GOAL_OPTIONS.map(g => (
-                    <button
-                      key={g.value}
-                      onClick={() => update('goal', g.value)}
-                      className={`p-3 rounded-xl border-2 text-right transition-all duration-150 ${
-                        data.goal === g.value ? 'border-primary bg-primary/8 shadow-glow-sm' : 'border-border hover:border-primary/40 hover:bg-muted/50'
-                      }`}
-                    >
-                      <div className="text-sm font-bold text-foreground leading-tight">{g.label}</div>
-                      <div className="text-xs text-muted-foreground mt-0.5">{g.desc}</div>
-                    </button>
-                  ))}
+              <p className="text-sm text-muted-foreground">בחר את המקצוע שלך — ה-AI יתאים את השאלות והעיצוב בהתאם</p>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {PROFESSIONS.map(p => (
+                  <button
+                    key={p.value}
+                    onClick={() => update('profession', p.value)}
+                    className={`p-3 rounded-xl border-2 text-right transition-all duration-150 ${
+                      data.profession === p.value
+                        ? 'border-primary bg-primary/8 shadow-glow-sm'
+                        : 'border-border hover:border-primary/40 hover:bg-muted/50'
+                    }`}
+                  >
+                    <div className="text-sm font-bold text-foreground leading-tight">{p.label}</div>
+                    <div className="text-xs text-muted-foreground mt-0.5">{p.desc}</div>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+
+          {/* Step 1 — Dynamic profession questions */}
+          {step === 1 && (
+            <>
+              <div className="flex items-center gap-2 bg-primary/5 border border-primary/15 rounded-xl px-4 py-2.5">
+                <span className="text-lg">{currentProfession?.label.split(' ')[0]}</span>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{currentProfession?.label}</p>
+                  <p className="text-xs text-muted-foreground">מלא את הפרטים ו-AI ייצור דף מותאם אישית</p>
                 </div>
               </div>
-              <div>
-                <Label className="text-sm font-semibold mb-1.5 block">שם העסק / המוצר *</Label>
-                <Input value={data.business_name} onChange={e => update('business_name', e.target.value)} placeholder="לדוגמה: סטודיו יוגה שירה, קורס Dropshipping Pro..." />
-              </div>
-              <div>
-                <Label className="text-sm font-semibold mb-1.5 block">תאר את העסק / השירות בכמה משפטים *</Label>
-                <Textarea
-                  value={data.business_desc}
-                  onChange={e => update('business_desc', e.target.value)}
-                  placeholder="מה אתה מוכר? מה הייחוד שלך? מה הלקוחות מקבלים?"
-                  rows={3}
-                  className="resize-none"
-                />
-              </div>
+
+              {professionQuestions.map((q) => (
+                <div key={q.key}>
+                  <Label className="text-sm font-semibold mb-1.5 block">{q.label}</Label>
+                  {q.key === 'specialty' || q.key === 'experience' || q.key === 'audience' ? (
+                    <Textarea
+                      value={data[q.key] || ''}
+                      onChange={e => update(q.key, e.target.value)}
+                      placeholder={q.placeholder}
+                      rows={2}
+                      className="resize-none"
+                    />
+                  ) : (
+                    <Input
+                      value={data[q.key] || ''}
+                      onChange={e => update(q.key, e.target.value)}
+                      placeholder={q.placeholder}
+                    />
+                  )}
+                </div>
+              ))}
+
+              {/* Hero image upload */}
               <div>
                 <Label className="text-sm font-semibold mb-1.5 block">
                   <Upload className="inline w-3.5 h-3.5 ml-1 -mt-0.5" />
-                  תמונת Hero לדף (אופציונלי)
+                  תמונה לרקע ה-Hero (אופציונלי)
                 </Label>
                 <input ref={heroInputRef} type="file" accept="image/*" className="hidden" onChange={handleHeroUpload} />
                 {data.hero_image_url ? (
                   <div className="relative rounded-xl overflow-hidden border border-border">
-                    <img src={data.hero_image_url} alt="hero" className="w-full h-32 object-cover" />
-                    <button
-                      onClick={() => update('hero_image_url', '')}
-                      className="absolute top-2 left-2 p-1 bg-black/60 rounded-lg text-white hover:bg-black/80 transition-colors"
-                    >
+                    <img src={data.hero_image_url} alt="hero" className="w-full h-28 object-cover" />
+                    <button onClick={() => update('hero_image_url', '')} className="absolute top-2 left-2 p-1 bg-black/60 rounded-lg text-white hover:bg-black/80">
                       <X className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -348,88 +452,17 @@ Return ONLY this JSON structure, no markdown, no explanation:
                   <button
                     onClick={() => heroInputRef.current?.click()}
                     disabled={uploadingHero}
-                    className="w-full h-24 border-2 border-dashed border-border hover:border-primary/50 rounded-xl flex flex-col items-center justify-center gap-1.5 text-muted-foreground hover:text-primary transition-all"
+                    className="w-full h-20 border-2 border-dashed border-border hover:border-primary/50 rounded-xl flex items-center justify-center gap-2 text-muted-foreground hover:text-primary transition-all text-xs font-medium"
                   >
-                    {uploadingHero ? (
-                      <div className="w-5 h-5 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-                    ) : (
-                      <>
-                        <Upload className="w-4 h-4" />
-                        <span className="text-xs font-medium">לחץ להעלאה</span>
-                      </>
-                    )}
+                    {uploadingHero ? <div className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" /> : <><Upload className="w-4 h-4" /> לחץ להעלאה</>}
                   </button>
                 )}
-                <p className="text-xs text-muted-foreground mt-1.5">גודל נדרש: 1920×1080 פיקסלים (יחס 16:9)</p>
               </div>
             </>
           )}
 
-          {/* Step 1 — Avatar */}
-          {step === 1 && (
-            <>
-              <div className="bg-primary/5 border border-primary/15 rounded-xl px-4 py-3 text-sm text-primary font-medium">
-                💡 ככל שתתאר את הלקוח שלך טוב יותר — כך ה-AI יכתוב קופי שפוגע ישר בלב
-              </div>
-              <div>
-                <Label className="text-sm font-semibold mb-1.5 block">מי הלקוח האידיאלי שלך? *</Label>
-                <Textarea
-                  value={data.avatar_desc}
-                  onChange={e => update('avatar_desc', e.target.value)}
-                  placeholder="גיל, מין, מצב משפחתי, תחום עיסוק, מה הוא עושה ביום-יום..."
-                  rows={2}
-                  className="resize-none"
-                />
-              </div>
-              <div>
-                <Label className="text-sm font-semibold mb-1.5 block">מה הכאב / האתגר הגדול ביותר שלו? *</Label>
-                <Textarea
-                  value={data.avatar_pain}
-                  onChange={e => update('avatar_pain', e.target.value)}
-                  placeholder="מה מציק לו? מה מונע ממנו להתקדם? מה הוא מנסה לפתור?"
-                  rows={2}
-                  className="resize-none"
-                />
-              </div>
-              <div>
-                <Label className="text-sm font-semibold mb-1.5 block">מה החלום / התוצאה שהוא רוצה?</Label>
-                <Textarea
-                  value={data.avatar_dream}
-                  onChange={e => update('avatar_dream', e.target.value)}
-                  placeholder="לאן הוא רוצה להגיע? מה ישנה לו את החיים?"
-                  rows={2}
-                  className="resize-none"
-                />
-              </div>
-            </>
-          )}
-
-          {/* Step 2 — CTA */}
+          {/* Step 2 — Design */}
           {step === 2 && (
-            <>
-              <div>
-                <Label className="text-sm font-semibold mb-1.5 block">מה הפעולה שאתה רוצה שהמבקר יעשה? *</Label>
-                <Input
-                  value={data.cta_action}
-                  onChange={e => update('cta_action', e.target.value)}
-                  placeholder="לדוגמה: להשאיר פרטים לשיחת ייעוץ חינם, להירשם לוובינר..."
-                />
-              </div>
-              <div>
-                <Label className="text-sm font-semibold mb-1.5 block">יש הצעה מיוחדת? בונוס? דחיפות?</Label>
-                <Textarea
-                  value={data.cta_offer}
-                  onChange={e => update('cta_offer', e.target.value)}
-                  placeholder="לדוגמה: ייעוץ ראשוני חינם (שווי 500₪), 10 מקומות בלבד, הנחה עד סוף החודש..."
-                  rows={2}
-                  className="resize-none"
-                />
-              </div>
-            </>
-          )}
-
-          {/* Step 3 — Design */}
-          {step === 3 && (
             <>
               <div>
                 <Label className="text-sm font-semibold mb-3 block">בחר סגנון עיצובי *</Label>
@@ -442,10 +475,9 @@ Return ONLY this JSON structure, no markdown, no explanation:
                         data.style === s.value ? 'border-primary shadow-glow-sm' : 'border-border hover:border-primary/40'
                       }`}
                     >
-                      {/* Color preview */}
                       <div className="flex gap-1 mb-2">
                         {s.colors.map((c, i) => (
-                          <div key={i} className="w-4 h-4 rounded-full" style={{ background: c }} />
+                          <div key={i} className="w-4 h-4 rounded-full border border-border/40" style={{ background: c }} />
                         ))}
                       </div>
                       <div className="text-sm font-semibold text-foreground">{s.label}</div>
@@ -454,58 +486,39 @@ Return ONLY this JSON structure, no markdown, no explanation:
                 </div>
               </div>
               <div>
-                <Label className="text-sm font-semibold mb-1.5 block">צבעים מותאמים? (אופציונלי)</Label>
-                <Input
-                  value={data.custom_colors}
-                  onChange={e => update('custom_colors', e.target.value)}
-                  placeholder="לדוגמה: כחול #1e40af, זהב #d97706 — צבעי המותג שלך"
-                />
+                <Label className="text-sm font-semibold mb-1.5 block">צבעי מותג (אופציונלי)</Label>
+                <Input value={data.custom_colors} onChange={e => update('custom_colors', e.target.value)} placeholder="לדוגמה: כחול #1e40af, זהב #d97706" />
               </div>
               <div>
-                <Label className="text-sm font-semibold mb-1.5 block">הוראות עיצוב נוספות (אופציונלי)</Label>
-                <Textarea
-                  value={data.extra_instructions}
-                  onChange={e => update('extra_instructions', e.target.value)}
-                  placeholder="סגנון כתיבה, טון, מה לכלול / לא לכלול..."
-                  rows={2}
-                  className="resize-none"
-                />
+                <Label className="text-sm font-semibold mb-1.5 block">הוראות נוספות (אופציונלי)</Label>
+                <Textarea value={data.extra_instructions} onChange={e => update('extra_instructions', e.target.value)} placeholder="סגנון כתיבה, טון, מה לכלול / לא לכלול..." rows={2} className="resize-none" />
               </div>
             </>
           )}
 
-          {/* Step 4 — Reference */}
-          {step === 4 && (
+          {/* Step 3 — Reference */}
+          {step === 3 && (
             <>
               <div className="bg-muted/60 rounded-xl px-4 py-3 text-sm text-muted-foreground">
-                שני השדות אופציונליים — ניתן לדלג ולהתחיל לייצר
+                שני השדות אופציונליים — ניתן לדלג ולייצר מיד
               </div>
               <div>
                 <Label className="text-sm font-semibold mb-1.5 block">
                   <Link2 className="inline w-3.5 h-3.5 ml-1 -mt-0.5" />
-                  קישור לאתר / דף לרפרנס
+                  קישור לאתר רפרנס
                 </Label>
-                <Input
-                  value={data.ref_url}
-                  onChange={e => update('ref_url', e.target.value)}
-                  placeholder="https://example.com"
-                  dir="ltr"
-                />
+                <Input value={data.ref_url} onChange={e => update('ref_url', e.target.value)} placeholder="https://example.com" dir="ltr" />
               </div>
-
               <div>
                 <Label className="text-sm font-semibold mb-1.5 block">
                   <Upload className="inline w-3.5 h-3.5 ml-1 -mt-0.5" />
-                  העלה תמונת רפרנס (screenshot, מוקאפ, עיצוב...)
+                  תמונת רפרנס (screenshot, עיצוב...)
                 </Label>
                 <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileUpload} />
                 {data.ref_image_url ? (
                   <div className="relative rounded-xl overflow-hidden border border-border">
-                    <img src={data.ref_image_url} alt="reference" className="w-full h-40 object-cover" />
-                    <button
-                      onClick={() => update('ref_image_url', '')}
-                      className="absolute top-2 left-2 p-1 bg-black/60 rounded-lg text-white hover:bg-black/80 transition-colors"
-                    >
+                    <img src={data.ref_image_url} alt="reference" className="w-full h-36 object-cover" />
+                    <button onClick={() => update('ref_image_url', '')} className="absolute top-2 left-2 p-1 bg-black/60 rounded-lg text-white hover:bg-black/80">
                       <X className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -513,42 +526,28 @@ Return ONLY this JSON structure, no markdown, no explanation:
                   <button
                     onClick={() => fileInputRef.current?.click()}
                     disabled={uploadingRef}
-                    className="w-full h-28 border-2 border-dashed border-border hover:border-primary/50 rounded-xl flex flex-col items-center justify-center gap-2 text-muted-foreground hover:text-primary transition-all"
+                    className="w-full h-24 border-2 border-dashed border-border hover:border-primary/50 rounded-xl flex flex-col items-center justify-center gap-2 text-muted-foreground hover:text-primary transition-all"
                   >
-                    {uploadingRef ? (
-                      <div className="w-5 h-5 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-                    ) : (
-                      <>
-                        <Upload className="w-5 h-5" />
-                        <span className="text-sm font-medium">לחץ להעלאה</span>
-                        <span className="text-xs">PNG, JPG, WEBP</span>
-                      </>
-                    )}
+                    {uploadingRef
+                      ? <div className="w-5 h-5 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+                      : <><Upload className="w-5 h-5" /><span className="text-sm font-medium">לחץ להעלאה</span></>
+                    }
                   </button>
                 )}
-                <p className="text-xs text-muted-foreground mt-1.5">גודל נדרש: 1920×1080 פיקסלים (יחס 16:9)</p>
               </div>
             </>
           )}
         </div>
 
         {/* Footer */}
-        <div className="px-8 py-5 border-t border-border flex items-center justify-between gap-3">
-          <Button
-            variant="ghost"
-            onClick={() => step === 0 ? onClose() : setStep(s => s - 1)}
-            className="gap-2 text-muted-foreground"
-          >
+        <div className="px-8 py-5 border-t border-border flex items-center justify-between gap-3 shrink-0 bg-card">
+          <Button variant="ghost" onClick={() => step === 0 ? onClose() : setStep(s => s - 1)} className="gap-2 text-muted-foreground">
             <ChevronRight className="w-4 h-4" />
             {step === 0 ? 'ביטול' : 'חזור'}
           </Button>
 
           {step < STEPS.length - 1 ? (
-            <Button
-              onClick={() => setStep(s => s + 1)}
-              disabled={!canProceed()}
-              className="gap-2 px-6"
-            >
+            <Button onClick={() => setStep(s => s + 1)} disabled={!canProceed()} className="gap-2 px-6">
               המשך
               <ChevronLeft className="w-4 h-4" />
             </Button>
@@ -560,15 +559,9 @@ Return ONLY this JSON structure, no markdown, no explanation:
               style={{ background: 'linear-gradient(135deg, #6366f1, #a855f7)' }}
             >
               {generating ? (
-                <>
-                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  הAI יוצר את הדף...
-                </>
+                <><div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />יוצר דף פרימיום...</>
               ) : (
-                <>
-                  <Wand2 className="w-4 h-4" />
-                  צור דף נחיתה עם AI
-                </>
+                <><Wand2 className="w-4 h-4" />צור דף נחיתה עם AI</>
               )}
             </Button>
           )}
