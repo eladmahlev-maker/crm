@@ -54,13 +54,15 @@ export default function NavbarBlock({ block, design }) {
   );
 
   return (
+    <>
+    <style>{`.navbar-desktop-links{display:flex}@media(max-width:640px){.navbar-desktop-links{display:none!important}.navbar-mobile-ham{display:flex!important}}.navbar-mobile-ham{display:none}`}</style>
     <nav style={{
       background: v.bg,
       backdropFilter: v.backdropFilter,
       WebkitBackdropFilter: v.backdropFilter,
       borderBottom: `1px solid ${v.border}`,
       fontFamily: `'${font}', sans-serif`,
-      position: 'sticky', top: 0, zIndex: 50,
+      position: 'relative', zIndex: 10,
     }}>
       {/* Main bar */}
       <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 20px', height: 64, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -70,8 +72,7 @@ export default function NavbarBlock({ block, design }) {
         </div>
 
         {/* Desktop links */}
-        <div style={{ display: 'flex', gap: '1.75rem', alignItems: 'center' }} className="hidden-mobile">
-          <style>{`@media(max-width:640px){.hidden-mobile{display:none!important}.show-mobile{display:flex!important}}.show-mobile{display:none}`}</style>
+        <div style={{ display: 'flex', gap: '1.75rem', alignItems: 'center' }} className="navbar-desktop-links">
           {links.map((l, i) => (
             <a key={i} href={l.href} style={{ color: v.linkColor, fontSize: '0.9rem', fontWeight: 600, textDecoration: 'none', transition: 'color 0.2s' }}
               onMouseOver={e => e.target.style.color = v.linkHover}
@@ -86,7 +87,7 @@ export default function NavbarBlock({ block, design }) {
         </div>
 
         {/* Mobile hamburger */}
-        <div className="show-mobile">
+        <div className="navbar-mobile-ham">
           {hamLines(v.brandColor)}
         </div>
       </div>
@@ -109,5 +110,6 @@ export default function NavbarBlock({ block, design }) {
         </div>
       )}
     </nav>
+    </>
   );
 }

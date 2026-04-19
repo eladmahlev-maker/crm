@@ -20,6 +20,8 @@ function BlockThumbnail({ template }) {
     video: { bg: 'from-gray-900 to-black', accent: '#f87171', lines: false },
     steps: { bg: 'from-teal-900 to-cyan-900', accent: '#2dd4bf', lines: false },
     about: { bg: 'from-slate-800 to-slate-700', accent: '#93c5fd', lines: false },
+    navbar: { bg: 'from-gray-800 to-gray-900', accent: '#e2e8f0', lines: false },
+    footer: { bg: 'from-gray-900 to-black', accent: '#64748b', lines: false },
   };
 
   const c = colors[template.category] || colors.hero;
@@ -251,6 +253,63 @@ function BlockThumbnail({ template }) {
         </div>
       </div>
     ),
+    // Navbar
+    navbar_light: () => (
+      <div className="w-full h-full bg-white flex items-center justify-between px-3">
+        <div className="w-8 h-2 rounded" style={{ background: '#0f172a', opacity: 0.7 }} />
+        <div className="flex gap-2">
+          {[0,1,2,3].map(i => <div key={i} className="w-4 h-1 rounded-full" style={{ background: '#64748b', opacity: 0.5 }} />)}
+        </div>
+        <div className="w-6 h-3 rounded" style={{ background: '#6366f1' }} />
+      </div>
+    ),
+    navbar_dark: () => (
+      <div className="w-full h-full bg-gray-950 flex items-center justify-between px-3">
+        <div className="w-8 h-2 rounded" style={{ background: '#fff', opacity: 0.8 }} />
+        <div className="flex gap-2">
+          {[0,1,2,3].map(i => <div key={i} className="w-4 h-1 rounded-full" style={{ background: '#fff', opacity: 0.4 }} />)}
+        </div>
+        <div className="w-6 h-3 rounded" style={{ background: '#6366f1' }} />
+      </div>
+    ),
+    navbar_transparent: () => (
+      <div className="w-full h-full flex items-center justify-between px-3" style={{ background: 'rgba(255,255,255,0.15)', backdropFilter: 'blur(8px)' }}>
+        <div className="w-8 h-2 rounded" style={{ background: '#0f172a', opacity: 0.7 }} />
+        <div className="flex gap-2">
+          {[0,1,2,3].map(i => <div key={i} className="w-4 h-1 rounded-full" style={{ background: '#475569', opacity: 0.6 }} />)}
+        </div>
+        <div className="w-6 h-3 rounded" style={{ background: '#6366f1' }} />
+      </div>
+    ),
+    // Footer
+    footer_columns: () => (
+      <div className="w-full h-full bg-gray-900 p-2 flex flex-col justify-between">
+        <div className="flex gap-3">
+          {[0,1,2].map(i => (
+            <div key={i} className="flex-1 flex flex-col gap-1">
+              <div className="h-1 rounded-full" style={{ background: '#e2e8f0', opacity: 0.3 }} />
+              {[0,1,2].map(j => <div key={j} className="h-0.5 rounded-full" style={{ background: '#94a3b8', opacity: 0.2 }} />)}
+            </div>
+          ))}
+        </div>
+        <div className="h-px bg-white/10 my-1" />
+        <div className="w-12 h-0.5 rounded-full mx-auto" style={{ background: '#64748b', opacity: 0.4 }} />
+      </div>
+    ),
+    footer_dark: () => (
+      <div className="w-full h-full bg-black p-2 flex flex-col justify-between">
+        <div className="flex gap-2">
+          {[0,1,2].map(i => <div key={i} className="flex-1 flex flex-col gap-1">{[0,1,2].map(j => <div key={j} className="h-0.5 rounded-full bg-white/15" />)}</div>)}
+        </div>
+        <div className="w-10 h-0.5 rounded-full mx-auto bg-white/10 mt-1" />
+      </div>
+    ),
+    footer_minimal: () => (
+      <div className="w-full h-full bg-gray-100 flex flex-col items-center justify-center gap-1.5">
+        <div className="flex gap-3">{[0,1,2,3].map(i => <div key={i} className="w-5 h-0.5 rounded-full bg-gray-400" />)}</div>
+        <div className="w-8 h-0.5 rounded-full bg-gray-300" />
+      </div>
+    ),
     // Video
     video_centered: () => (
       <div className="w-full h-full bg-gray-950 flex flex-col items-center justify-center gap-1.5 p-3">
@@ -351,7 +410,7 @@ export default function BlockLibraryPanel({ onAddBlock }) {
               <div className="h-[72px] w-full overflow-hidden relative">
                 <BlockThumbnail template={template} />
                 {/* Hover overlay with add button */}
-                <div className={`absolute inset-0 flex items-center justify-center transition-all duration-200 ${
+                <div className={`absolute inset-0 flex items-center justify-center transition-all duration-200 pointer-events-none ${
                   hoveredId === template.id ? 'opacity-100' : 'opacity-0'
                 }`} style={{ background: 'rgba(99,102,241,0.35)', backdropFilter: 'blur(2px)' }}>
                   <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-xl">
