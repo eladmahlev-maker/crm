@@ -54,7 +54,7 @@ export default function WebsitePreview() {
   const hasFooterBlock = (activePage.blocks || []).some(b => b.type === 'footer');
 
   return (
-    <div dir="rtl" style={{ fontFamily: `'${font}', sans-serif`, background: design.lightBg || '#fff', minHeight: '100vh' }}>
+    <div dir="rtl" style={{ fontFamily: `'${font}', sans-serif`, background: design.lightBg || '#fff', minHeight: '100vh', overflowX: 'hidden', maxWidth: '100vw' }}>
       <link rel="stylesheet" href={fontUrl} />
 
       {/* Navbar — only show fallback if no navbar block exists */}
