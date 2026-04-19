@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
-import { Plus, Eye, Save, Settings, Layout, Globe, ChevronLeft, FileText, Smartphone, Monitor, Tablet, BookOpen, Search, BarChart2, MessageCircle, ShoppingCart } from 'lucide-react';
+import { Plus, Eye, Save, Settings, Layout, Globe, ChevronLeft, FileText, Smartphone, Monitor, Tablet, BookOpen, Search, BarChart2, MessageCircle, ShoppingCart, Code, Map, MapPin, Bot } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -16,6 +16,10 @@ import NavMenuPanel from '@/components/website-builder/NavMenuPanel';
 import SEOPanel from '@/components/website-builder/SEOPanel';
 import AnalyticsPanel from '@/components/website-builder/AnalyticsPanel';
 import LeadSettingsPanel from '@/components/website-builder/LeadSettingsPanel';
+import SchemaGeneratorPanel from '@/components/website-builder/SchemaGeneratorPanel';
+import SitemapPanel from '@/components/website-builder/SitemapPanel';
+import CityPagesPanel from '@/components/website-builder/CityPagesPanel';
+import LLMsTxtPanel from '@/components/website-builder/LLMsTxtPanel';
 
 const DEFAULT_DESIGN = {
   bgColor: '#050818', bgColor2: '#1e1b4b', accentColor: '#6366f1',
@@ -37,7 +41,7 @@ export default function WebsiteBuilder() {
   const [selectedBlockId, setSelectedBlockId] = useState(null);
   const [editingBlock, setEditingBlock] = useState(null);
   const [viewMode, setViewMode] = useState('desktop'); // desktop | tablet | mobile
-  const [leftPanel, setLeftPanel] = useState('blocks'); // blocks | pages | blog | seo | analytics | leads | settings
+  const [leftPanel, setLeftPanel] = useState('blocks'); // blocks | pages | blog | seo | analytics | leads | schema | sitemap | cities | llms | settings
   const { toast } = useToast();
 
   useEffect(() => {
@@ -192,6 +196,10 @@ export default function WebsiteBuilder() {
               { id: 'seo', label: 'SEO', icon: Search },
               { id: 'analytics', label: 'אנליטיקס', icon: BarChart2 },
               { id: 'leads', label: 'לידים', icon: MessageCircle },
+              { id: 'schema', label: 'Schema', icon: Code },
+              { id: 'sitemap', label: 'Sitemap', icon: Map },
+              { id: 'cities', label: 'ערים', icon: MapPin },
+              { id: 'llms', label: 'LLMs', icon: Bot },
               { id: 'settings', label: 'עיצוב', icon: Settings },
             ].map(({ id, label, icon: PanelIcon }) => (
               <button
@@ -242,6 +250,28 @@ export default function WebsiteBuilder() {
                 website={website}
                 onSaved={(data) => setWebsite(w => ({ ...w, lead_settings: data }))}
               />
+            )}
+
+            {leftPanel === 'schema' && (
+              <SchemaGeneratorPanel website={website} pages={pages} />
+            )}
+
+            {leftPanel === 'sitemap' && (
+              <SitemapPanel website={website} pages={pages} />
+            )}
+
+            {leftPanel === 'cities' && (
+              <CityPagesPanel
+                websiteId={websiteId}
+                website={website}
+                pages={pages}
+                setPages={setPages}
+                onSelectPage={selectPage}
+              />
+            )}
+
+            {leftPanel === 'llms' && (
+              <LLMsTxtPanel website={website} pages={pages} />
             )}
 
             {leftPanel === 'settings' && (
