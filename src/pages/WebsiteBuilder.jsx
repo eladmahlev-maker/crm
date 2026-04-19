@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
-import { Plus, Eye, Save, Settings, Layout, Globe, ChevronLeft, FileText, Smartphone, Monitor, Tablet, BookOpen } from 'lucide-react';
+import { Plus, Eye, Save, Settings, Layout, Globe, ChevronLeft, FileText, Smartphone, Monitor, Tablet, BookOpen, Search, BarChart2, MessageCircle, ShoppingCart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -13,6 +13,9 @@ import { BlockToolbar, BlockContentEditor } from '@/components/website-builder/B
 import DesignPanel from '@/components/landing-builder/DesignPanel';
 import BlogManagerPanel from '@/components/website-builder/BlogManagerPanel';
 import NavMenuPanel from '@/components/website-builder/NavMenuPanel';
+import SEOPanel from '@/components/website-builder/SEOPanel';
+import AnalyticsPanel from '@/components/website-builder/AnalyticsPanel';
+import LeadSettingsPanel from '@/components/website-builder/LeadSettingsPanel';
 
 const DEFAULT_DESIGN = {
   bgColor: '#050818', bgColor2: '#1e1b4b', accentColor: '#6366f1',
@@ -34,7 +37,7 @@ export default function WebsiteBuilder() {
   const [selectedBlockId, setSelectedBlockId] = useState(null);
   const [editingBlock, setEditingBlock] = useState(null);
   const [viewMode, setViewMode] = useState('desktop'); // desktop | tablet | mobile
-  const [leftPanel, setLeftPanel] = useState('blocks'); // blocks | pages | settings
+  const [leftPanel, setLeftPanel] = useState('blocks'); // blocks | pages | blog | seo | analytics | leads | settings
   const { toast } = useToast();
 
   useEffect(() => {
@@ -186,6 +189,9 @@ export default function WebsiteBuilder() {
               { id: 'blocks', label: 'בלוקים', icon: Layout },
               { id: 'pages', label: 'עמודים', icon: FileText },
               { id: 'blog', label: 'בלוג', icon: BookOpen },
+              { id: 'seo', label: 'SEO', icon: Search },
+              { id: 'analytics', label: 'אנליטיקס', icon: BarChart2 },
+              { id: 'leads', label: 'לידים', icon: MessageCircle },
               { id: 'settings', label: 'עיצוב', icon: Settings },
             ].map(({ id, label, icon: PanelIcon }) => (
               <button
@@ -216,6 +222,26 @@ export default function WebsiteBuilder() {
 
             {leftPanel === 'blog' && (
               <BlogManagerPanel websiteId={websiteId} />
+            )}
+
+            {leftPanel === 'seo' && activePage && (
+              <SEOPanel
+                activePage={activePage}
+                website={website}
+                onSaved={(data) => setActivePage(p => ({ ...p, ...data }))}
+              />
+            )}
+
+            {leftPanel === 'analytics' && (
+              <AnalyticsPanel websiteId={websiteId} pages={pages} />
+            )}
+
+            {leftPanel === 'leads' && (
+              <LeadSettingsPanel
+                websiteId={websiteId}
+                website={website}
+                onSaved={(data) => setWebsite(w => ({ ...w, lead_settings: data }))}
+              />
             )}
 
             {leftPanel === 'settings' && (

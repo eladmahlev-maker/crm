@@ -310,6 +310,24 @@ function BlockThumbnail({ template }) {
         <div className="w-8 h-0.5 rounded-full bg-gray-300" />
       </div>
     ),
+    // Ecommerce
+    ecommerce_grid: () => (
+      <div className="w-full h-full bg-gray-50 p-2">
+        <div className="w-6 h-1.5 rounded-full mx-auto mb-1.5" style={{ background: '#6366f1' }} />
+        <div className="grid grid-cols-3 gap-1">
+          {[0,1,2].map(i => (
+            <div key={i} className="rounded-md overflow-hidden" style={{ background: '#fff', border: '1px solid #e2e8f0' }}>
+              <div className="h-4" style={{ background: '#f1f5f9' }} />
+              <div className="p-0.5">
+                <div className="h-0.5 rounded-full" style={{ background: '#6366f1', opacity: 0.6 }} />
+                <div className="h-1.5 rounded mt-0.5" style={{ background: '#6366f1', opacity: 0.8 }} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    ),
+
     // Video
     video_centered: () => (
       <div className="w-full h-full bg-gray-950 flex flex-col items-center justify-center gap-1.5 p-3">

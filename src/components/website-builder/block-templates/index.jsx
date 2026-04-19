@@ -20,6 +20,7 @@ export const BLOCK_CATEGORIES = [
   { id: 'video',       label: '🎬 וידאו',            icon: 'Play' },
   { id: 'steps',       label: '📋 שלבים',            icon: 'List' },
   { id: 'footer',      label: '🔻 פוטר',             icon: 'AlignBottom' },
+  { id: 'ecommerce',   label: '🛍️ חנות',            icon: 'ShoppingCart' },
 ];
 
 export const BLOCK_TEMPLATES = [
@@ -770,6 +771,28 @@ export const BLOCK_TEMPLATES = [
         { number: '01', title: 'נרשמים', desc: 'הרשמה מהירה ופשוטה תוך דקות' },
         { number: '02', title: 'מגדירים', desc: 'מגדירים את המערכת לפי הצרכים שלך' },
         { number: '03', title: 'מצליחים', desc: 'רואים תוצאות מיידיות ומשמעותיות' },
+      ]
+    }
+  },
+  // ═══════════════════════════════════════════
+  // ECOMMERCE
+  // ═══════════════════════════════════════════
+  {
+    id: 'ecommerce_grid',
+    category: 'ecommerce',
+    variant: 1,
+    label: 'חנות מוצרים',
+    thumbnail: '🛍️',
+    defaultData: {
+      type: 'ecommerce',
+      variant: 'grid',
+      title: 'החנות שלנו',
+      subtitle: 'מוצרים איכותיים במחירים הוגנים',
+      currency: '₪',
+      products: [
+        { name: 'מוצר לדוגמה 1', desc: 'תיאור קצר של המוצר', price: '99', original_price: '149', image: '', badge: 'מבצע', id: 'p1' },
+        { name: 'מוצר לדוגמה 2', desc: 'תיאור קצר של המוצר', price: '149', original_price: '', image: '', badge: '', id: 'p2' },
+        { name: 'מוצר לדוגמה 3', desc: 'תיאור קצר של המוצר', price: '199', original_price: '', image: '', badge: 'חדש', id: 'p3' },
       ]
     }
   },

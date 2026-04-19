@@ -46,16 +46,37 @@ export default function WebsitePreview() {
   }
 
   const design = website.global_design || {};
+  const leadSettings = website.lead_settings || {};
   const font = design.fontFamily || 'Heebo';
   const accent = design.accentColor || '#6366f1';
   const navPages = pages.filter(p => p.show_in_nav !== false);
   const fontUrl = `https://fonts.googleapis.com/css2?family=${font.replace(/ /g, '+')}:wght@300;400;500;600;700;800;900&display=swap`;
   const hasNavbarBlock = (activePage.blocks || []).some(b => b.type === 'navbar');
   const hasFooterBlock = (activePage.blocks || []).some(b => b.type === 'footer');
+  const whatsappUrl = leadSettings.whatsapp_number
+    ? `https://wa.me/${leadSettings.whatsapp_number.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(leadSettings.whatsapp_message || '')}`
+    : null;
 
   return (
     <div dir="rtl" style={{ fontFamily: `'${font}', sans-serif`, background: design.lightBg || '#fff', minHeight: '100vh', overflowX: 'hidden', maxWidth: '100vw' }}>
       <link rel="stylesheet" href={fontUrl} />
+
+      {/* Tracking pixels */}
+      {leadSettings.facebook_pixel && (
+        <script dangerouslySetInnerHTML={{ __html: `
+          !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+          fbq('init', '${leadSettings.facebook_pixel}');fbq('track', 'PageView');
+        ` }} />
+      )}
+      {leadSettings.google_analytics_id && (
+        <>
+          <script async src={`https://www.googletagmanager.com/gtag/js?id=${leadSettings.google_analytics_id}`} />
+          <script dangerouslySetInnerHTML={{ __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${leadSettings.google_analytics_id}');` }} />
+        </>
+      )}
+      {leadSettings.custom_head_code && (
+        <div dangerouslySetInnerHTML={{ __html: leadSettings.custom_head_code }} />
+      )}
 
       {/* Navbar — only show fallback if no navbar block exists */}
       {!hasNavbarBlock && navPages.length > 1 && (
@@ -127,6 +148,29 @@ export default function WebsitePreview() {
         <footer style={{ background: '#020617', padding: '40px', textAlign: 'center', borderTop: '1px solid rgba(255,255,255,0.04)' }}>
           <p style={{ fontSize: '0.8rem', color: '#1e293b' }}>© {new Date().getFullYear()} {website.name} — כל הזכויות שמורות</p>
         </footer>
+      )}
+
+      {/* WhatsApp floating button */}
+      {whatsappUrl && (
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{
+            position: 'fixed', bottom: 24, left: 24, zIndex: 9999,
+            width: 56, height: 56, borderRadius: '50%',
+            background: '#25D366',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            boxShadow: '0 4px 20px rgba(37,211,102,0.5)',
+            textDecoration: 'none', fontSize: '1.6rem',
+            transition: 'transform 0.2s',
+          }}
+          onMouseOver={e => e.currentTarget.style.transform = 'scale(1.1)'}
+          onMouseOut={e => e.currentTarget.style.transform = 'scale(1)'}
+          title="שלח הודעה בוואטסאפ"
+        >
+          💬
+        </a>
       )}
     </div>
   );

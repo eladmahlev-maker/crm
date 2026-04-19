@@ -8,6 +8,7 @@ import { AboutBlock, FAQBlock, TeamBlock, CTABlock, GalleryBlock, StepsBlock, Lo
 import BlogBlock from './block-renderers/BlogBlock';
 import NavbarBlock from './block-renderers/NavbarBlock';
 import FooterBlock from './block-renderers/FooterBlock';
+import EcommerceBlock from './block-renderers/EcommerceBlock';
 
 export default function BlockRenderer({ block, design, pageId, isEditing }) {
   const props = { block, design, pageId, isEditing };
@@ -32,6 +33,7 @@ export default function BlockRenderer({ block, design, pageId, isEditing }) {
     case 'blog':         return <BlogBlock {...props} />;
     case 'navbar':       return <NavbarBlock {...props} />;
     case 'footer':       return <FooterBlock {...props} />;
+    case 'ecommerce':    return <EcommerceBlock {...props} />;
     default:             return null;
   }
 }
