@@ -21,6 +21,7 @@ import LandingPagePreview from '@/pages/LandingPagePreview';
 import Websites from '@/pages/Websites';
 import WebsiteBuilder from '@/pages/WebsiteBuilder';
 import WebsitePreview from '@/pages/WebsitePreview';
+import BlogPostPreview from '@/pages/BlogPostPreview';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -62,6 +63,7 @@ const AuthenticatedApp = () => {
       <Route path="/landing-page-preview" element={<LandingPagePreview />} />
       <Route path="/website-builder" element={<WebsiteBuilder />} />
       <Route path="/website-preview" element={<WebsitePreview />} />
+      <Route path="/blog-post-preview" element={<BlogPostPreview />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );
