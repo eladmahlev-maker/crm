@@ -248,6 +248,71 @@ export default function AILandingWizard({ onComplete, onClose }) {
       .map(q => `${q.label}: ${data[q.key]}`)
       .join('\n');
 
+    // ── Step 1: if ref_url provided, fetch it first to extract design tokens ──
+    let refAnalysis = '';
+    if (data.ref_url) {
+      try {
+        const refResult = await base44.integrations.Core.InvokeLLM({
+          prompt: `You are an expert UI/UX analyst. Analyze this website: ${data.ref_url}
+          
+Extract PRECISELY:
+1. COLOR PALETTE: exact hex codes for background(s), text, accent/CTA button, secondary elements
+2. TYPOGRAPHY: font family names, heading sizes (in rem/px), font weights, letter-spacing values
+3. LAYOUT STRUCTURE: section order (hero → stats → features → testimonial etc.), grid columns, spacing density (compact/airy)
+4. VISUAL MOOD: dark/light, glassmorphism, gradients, shadows, border styles
+5. CTA BUTTON STYLE: shape (rounded/pill/square), gradient/solid/outline, size
+
+Return as JSON:
+{
+  "bgColor": "hex",
+  "bgColor2": "hex or null",
+  "accentColor": "hex",
+  "textColor": "hex",
+  "lightBg": "hex",
+  "darkText": "hex",
+  "fontFamily": "font name",
+  "headingSize": "5xl or 6xl or 7xl",
+  "fontWeight": "black or bold",
+  "borderRadius": "none or md or xl or 2xl or 3xl",
+  "btnStyle": "gradient or solid or outline",
+  "mood": "one sentence description",
+  "sectionOrder": ["hero","stats","features","bullets","testimonial"]
+}`,
+          add_context_from_internet: true,
+          model: 'gemini_3_flash',
+          response_json_schema: {
+            type: 'object',
+            properties: {
+              bgColor: { type: 'string' }, bgColor2: { type: 'string' },
+              accentColor: { type: 'string' }, textColor: { type: 'string' },
+              lightBg: { type: 'string' }, darkText: { type: 'string' },
+              fontFamily: { type: 'string' }, headingSize: { type: 'string' },
+              fontWeight: { type: 'string' }, borderRadius: { type: 'string' },
+              btnStyle: { type: 'string' }, mood: { type: 'string' },
+              sectionOrder: { type: 'array', items: { type: 'string' } },
+            }
+          }
+        });
+        refAnalysis = `
+## REFERENCE SITE ANALYSIS (${data.ref_url}):
+YOU MUST replicate this exact design language:
+- Background: ${refResult.bgColor} → ${refResult.bgColor2 || 'solid'}
+- Accent/CTA color: ${refResult.accentColor}
+- Text color: ${refResult.textColor}
+- Light sections bg: ${refResult.lightBg}
+- Font: ${refResult.fontFamily}, heading size: ${refResult.headingSize}, weight: ${refResult.fontWeight}
+- Border radius style: ${refResult.borderRadius}
+- Button style: ${refResult.btnStyle}
+- Visual mood: ${refResult.mood}
+- Section order to follow: ${(refResult.sectionOrder || []).join(' → ')}
+
+OVERRIDE the default style guide below with these reference values. The reference site's design is the PRIMARY source of truth.
+Use bgColor="${refResult.bgColor}", bgColor2="${refResult.bgColor2 || refResult.bgColor}", accentColor="${refResult.accentColor}", textColor="${refResult.textColor}", fontFamily="${refResult.fontFamily}", headingSize="${refResult.headingSize}", fontWeight="${refResult.fontWeight}", borderRadius="${refResult.borderRadius}", btnStyle="${refResult.btnStyle}" in the design JSON.`;
+      } catch(e) {
+        refAnalysis = `\nReference URL provided: ${data.ref_url} — use its visual style as inspiration.`;
+      }
+    }
+
     const prompt = `You are a world-class landing page designer and copywriter charging $10,000+ per project. You specialize in local Israeli service businesses.
 
 ## PROFESSION: ${currentProfession?.label} (${currentProfession?.desc})
@@ -255,68 +320,61 @@ export default function AILandingWizard({ onComplete, onClose }) {
 ## BUSINESS DETAILS PROVIDED BY THE OWNER:
 ${details}
 ${data.extra_instructions ? `\nExtra notes: ${data.extra_instructions}` : ''}
-${data.ref_url ? `\nReference site: ${data.ref_url}` : ''}
-${data.ref_image_url ? '\nReference image provided — extract color palette and mood from it.' : ''}
+${data.ref_image_url ? '\nREFERENCE IMAGE PROVIDED: Analyze it carefully — extract its exact color palette, typography hierarchy, layout density, spacing, and visual mood. Mirror these in the output design JSON.' : ''}
+${refAnalysis}
 
-## DESIGN STYLE: ${styleObj?.label} — ${guide.mood}
-${data.custom_colors ? `Brand colors: ${data.custom_colors}` : ''}
+## DEFAULT STYLE GUIDE (use ONLY if no reference was provided): ${styleObj?.label} — ${guide.mood}
+${data.custom_colors ? `Brand colors override: ${data.custom_colors}` : ''}
 
 ## YOUR TASK:
 Create a complete premium landing page specifically designed for a ${currentProfession?.desc} in Israel.
 
-### COPYWRITING RULES:
-- Headline: Speaks DIRECTLY to the customer's immediate need. Max 8 words. Powerful, specific, no fluff
-- Subheadline: 1-2 sentences. Explain what they get + why this ${currentProfession?.label} specifically
-- Stats: Use the EXACT numbers from the business details above where available. Invent realistic ones where not (e.g. response time, years experience, jobs completed)
-- Features: 4 cards. Each = a specific benefit this profession offers. Use the business details
-- Bullets: 6 specific deliverables/promises this business offers
-- Testimonial: Write a realistic Israeli customer review mentioning a specific result related to this profession
-- CTA: Use the cta_action provided: "${data.cta_action || 'השאר פרטים'}"
-- Contact info from details: "${data.contact || ''}"
-- Hours from details: "${data.hours || ''}"
-
-### DESIGN RULES:
-- bgColor: ${guide.colors[0]}
-- bgColor2: ${guide.colors[1]}
-- accentColor: ${guide.colors[2]}
-- Keep design consistent with the ${currentProfession?.label} profession — conservative for lawyer/accountant, vibrant for cosmetics/nails, trustworthy for electrician/plumber
-- headingSize: "6xl", fontWeight: "black", borderRadius: "2xl", btnStyle: "gradient"
+### COPYWRITING RULES — USE THE BUSINESS DETAILS ABOVE, DO NOT INVENT:
+- Headline: Use the business name "${data.business_name}" and specialty. Speaks DIRECTLY to customer pain. Max 8 words. POWERFUL.
+- Subheadline: 1-2 sentences using the exact specialty and experience fields above
+- Stats: Extract EXACT numbers from experience/specialty fields. Never use generic "500+" unless specified
+- Features: 4 cards, each directly referencing a specific service from the specialty field above
+- Bullets: 6 specific promises drawn from cta_action, specialty, and experience fields
+- Testimonial: Realistic Israeli review mentioning the SPECIFIC profession and services listed above
+- CTA button text: EXACTLY "${data.cta_action || 'השאר פרטים'}"
+${data.hours ? `- Show hours: "${data.hours}" in the page` : ''}
+${data.contact ? `- Show contact: "${data.contact}" in the page` : ''}
 
 ### LANGUAGE: Everything in fluent natural Hebrew
 
 Return ONLY valid JSON (no markdown):
 {
   "name": "short page name",
-  "headline": "powerful Hebrew headline",
-  "subheadline": "1-2 sentences Hebrew subheadline",
-  "cta_text": "short action CTA in Hebrew",
+  "headline": "powerful Hebrew headline using business name and specialty",
+  "subheadline": "1-2 sentences using actual business details",
+  "cta_text": "${data.cta_action || 'השאר פרטים'}",
   "design": {
-    "bgColor": "hex",
-    "bgColor2": "hex",
-    "accentColor": "hex",
+    "bgColor": "${refAnalysis ? 'USE VALUE FROM REFERENCE ANALYSIS ABOVE' : guide.colors[0]}",
+    "bgColor2": "${refAnalysis ? 'USE VALUE FROM REFERENCE ANALYSIS ABOVE' : guide.colors[1]}",
+    "accentColor": "${refAnalysis ? 'USE VALUE FROM REFERENCE ANALYSIS ABOVE' : guide.colors[2]}",
     "textColor": "#ffffff",
-    "lightBg": "slightly tinted light hex",
+    "lightBg": "slightly tinted light hex for white sections",
     "darkText": "#0f172a",
-    "fontFamily": "Heebo",
-    "headingSize": "6xl",
-    "fontWeight": "black",
-    "borderRadius": "2xl",
-    "btnStyle": "gradient"
+    "fontFamily": "${refAnalysis ? 'USE FONT FROM REFERENCE ANALYSIS ABOVE' : 'Heebo'}",
+    "headingSize": "${refAnalysis ? 'USE SIZE FROM REFERENCE ANALYSIS ABOVE' : '6xl'}",
+    "fontWeight": "${refAnalysis ? 'USE WEIGHT FROM REFERENCE ANALYSIS ABOVE' : 'black'}",
+    "borderRadius": "${refAnalysis ? 'USE RADIUS FROM REFERENCE ANALYSIS ABOVE' : '2xl'}",
+    "btnStyle": "${refAnalysis ? 'USE STYLE FROM REFERENCE ANALYSIS ABOVE' : 'gradient'}"
   },
   "blocks": [
     { "id": "stats", "type": "stats", "items": [
-      {"value": "specific number", "label": "LABEL"},
-      {"value": "specific number", "label": "LABEL"},
-      {"value": "specific number", "label": "LABEL"}
+      {"value": "REAL number from business details", "label": "LABEL IN HEBREW"},
+      {"value": "REAL number from business details", "label": "LABEL IN HEBREW"},
+      {"value": "REAL number from business details", "label": "LABEL IN HEBREW"}
     ]},
-    { "id": "features", "type": "features", "title": "section title", "items": [
-      {"icon": "check", "title": "benefit title", "desc": "1 concrete sentence"},
-      {"icon": "star", "title": "benefit title", "desc": "1 concrete sentence"},
-      {"icon": "shield", "title": "benefit title", "desc": "1 concrete sentence"},
-      {"icon": "zap", "title": "benefit title", "desc": "1 concrete sentence"}
+    { "id": "features", "type": "features", "title": "section title in Hebrew", "items": [
+      {"icon": "check", "title": "specific service from specialty", "desc": "1 concrete sentence about THIS business"},
+      {"icon": "star", "title": "specific service from specialty", "desc": "1 concrete sentence about THIS business"},
+      {"icon": "shield", "title": "specific service from specialty", "desc": "1 concrete sentence about THIS business"},
+      {"icon": "zap", "title": "specific service from specialty", "desc": "1 concrete sentence about THIS business"}
     ]},
-    { "id": "bullets", "type": "bullet", "title": "section title", "items": "item 1\nitem 2\nitem 3\nitem 4\nitem 5\nitem 6", "icon": "check" },
-    { "id": "testimonial", "type": "testimonial", "content": "realistic Hebrew testimonial with specific result", "author": "realistic Israeli name", "role": "profession/area", "stars": 5 }
+    { "id": "bullets", "type": "bullet", "title": "section title in Hebrew", "items": "specific promise 1\nspecific promise 2\nspecific promise 3\nspecific promise 4\nspecific promise 5\nspecific promise 6", "icon": "check" },
+    { "id": "testimonial", "type": "testimonial", "content": "realistic Hebrew testimonial mentioning specific service from this business", "author": "realistic Israeli name", "role": "profession/city", "stars": 5 }
   ]
 }`;
 
