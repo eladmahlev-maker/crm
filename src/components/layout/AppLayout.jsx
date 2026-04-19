@@ -5,8 +5,9 @@ export default function AppLayout() {
   return (
     <div className="min-h-screen bg-background flex" dir="rtl">
       <Sidebar />
-      <main className="flex-1 mr-64 min-h-screen overflow-auto">
-        <div className="p-7 max-w-screen-xl mx-auto animate-fade-in">
+      {/* Desktop: offset for sidebar. Mobile: offset for top bar */}
+      <main className="flex-1 md:mr-64 min-h-screen overflow-auto pt-14 md:pt-0">
+        <div className="p-4 md:p-7 max-w-screen-xl mx-auto animate-fade-in">
           <Outlet />
         </div>
       </main>
