@@ -1,11 +1,11 @@
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { Plus, Trash2, GripVertical, ChevronDown, ChevronUp, Code2, Type, Image, Star, CheckCircle, Video, Upload, X } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { base44 } from '@/api/base44Client';
+import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 
 const ICON_OPTIONS = [
   { value: 'check', label: '✓ וי' },
@@ -91,7 +91,7 @@ const BLOCK_TYPES = [
   { type: 'code', label: 'בלוק קוד/HTML', icon: Code2 },
 ];
 
-function BlockEditor({ block, onChange, onDelete, index }) {
+function BlockEditor({ block, onChange, onDelete, dragHandleProps }) {
   const [open, setOpen] = useState(true);
   const [uploadingIdx, setUploadingIdx] = useState(null);
   const update = (key, value) => onChange({ ...block, [key]: value });
@@ -126,7 +126,9 @@ function BlockEditor({ block, onChange, onDelete, index }) {
   return (
     <div className="border border-border rounded-xl overflow-hidden bg-card">
       <div className="flex items-center gap-2 px-3 py-2.5 bg-muted/30">
-        <GripVertical className="w-4 h-4 text-muted-foreground/40 cursor-grab" />
+        <span {...dragHandleProps} className="cursor-grab active:cursor-grabbing touch-none">
+          <GripVertical className="w-4 h-4 text-muted-foreground/40 hover:text-muted-foreground transition-colors" />
+        </span>
         <Icon className="w-3.5 h-3.5 text-primary" />
         <span className="text-xs font-semibold flex-1 text-foreground">
           {BLOCK_TYPES.find(b => b.type === block.type)?.label || block.type}
@@ -288,7 +290,7 @@ export default function BlocksPanel({ blocks, onChange }) {
     const defaults = type === 'features'
       ? { items: [{ icon: 'check', title: 'יתרון 1', desc: 'תיאור קצר', align: 'right' }, { icon: 'star', title: 'יתרון 2', desc: 'תיאור קצר', align: 'right' }] }
       : {};
-    onChange([...blocks, { id: Date.now(), type, content: '', title: '', ...defaults }]);
+    onChange([...blocks, { id: String(Date.now()), type, content: '', title: '', ...defaults }]);
   };
 
   const updateBlock = (id, updated) => {
@@ -299,19 +301,51 @@ export default function BlocksPanel({ blocks, onChange }) {
     onChange(blocks.filter(b => b.id !== id));
   };
 
+  const handleDragEnd = (result) => {
+    if (!result.destination) return;
+    const reordered = Array.from(blocks);
+    const [moved] = reordered.splice(result.source.index, 1);
+    reordered.splice(result.destination.index, 0, moved);
+    onChange(reordered);
+  };
+
   return (
     <div className="space-y-3" dir="rtl">
-      <div className="space-y-2">
-        {blocks.map((block, i) => (
-          <BlockEditor
-            key={block.id}
-            block={block}
-            index={i}
-            onChange={(updated) => updateBlock(block.id, updated)}
-            onDelete={() => deleteBlock(block.id)}
-          />
-        ))}
-      </div>
+      <DragDropContext onDragEnd={handleDragEnd}>
+        <Droppable droppableId="blocks-list">
+          {(provided, snapshot) => (
+            <div
+              ref={provided.innerRef}
+              {...provided.droppableProps}
+              className={`space-y-2 rounded-xl transition-colors ${snapshot.isDraggingOver ? 'bg-primary/5 ring-2 ring-primary/20' : ''}`}
+            >
+              {blocks.map((block, i) => (
+                <Draggable key={String(block.id)} draggableId={String(block.id)} index={i}>
+                  {(provided, snapshot) => (
+                    <div
+                      ref={provided.innerRef}
+                      {...provided.draggableProps}
+                      style={{
+                        ...provided.draggableProps.style,
+                        opacity: snapshot.isDragging ? 0.85 : 1,
+                      }}
+                      className={`rounded-xl transition-shadow ${snapshot.isDragging ? 'shadow-glow' : ''}`}
+                    >
+                      <BlockEditor
+                        block={block}
+                        onChange={(updated) => updateBlock(block.id, updated)}
+                        onDelete={() => deleteBlock(block.id)}
+                        dragHandleProps={provided.dragHandleProps}
+                      />
+                    </div>
+                  )}
+                </Draggable>
+              ))}
+              {provided.placeholder}
+            </div>
+          )}
+        </Droppable>
+      </DragDropContext>
 
       {blocks.length === 0 && (
         <div className="text-center py-6 text-muted-foreground text-sm">
