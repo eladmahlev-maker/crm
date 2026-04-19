@@ -73,7 +73,11 @@ export default function WebsiteBuilder() {
   };
 
   const addBlock = (blockData) => {
-    setBlocks(prev => [...prev, blockData]);
+    if (blockData.type === 'navbar') {
+      setBlocks(prev => [blockData, ...prev]);
+    } else {
+      setBlocks(prev => [...prev, blockData]);
+    }
   };
 
   const updateBlock = (id, updated) => {
