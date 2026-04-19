@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
-import { Plus, Eye, Save, Settings, Layout, Globe, ChevronLeft, FileText, Smartphone, Monitor, Tablet } from 'lucide-react';
+import { Plus, Eye, Save, Settings, Layout, Globe, ChevronLeft, FileText, Smartphone, Monitor, Tablet, BookOpen } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -11,6 +11,7 @@ import BlockRenderer from '@/components/website-builder/BlockRenderer';
 import BlockLibraryPanel from '@/components/website-builder/BlockLibraryPanel';
 import { BlockToolbar, BlockContentEditor } from '@/components/website-builder/BlockEditorOverlay';
 import DesignPanel from '@/components/landing-builder/DesignPanel';
+import BlogManagerPanel from '@/components/website-builder/BlogManagerPanel';
 
 const DEFAULT_DESIGN = {
   bgColor: '#050818', bgColor2: '#1e1b4b', accentColor: '#6366f1',
@@ -192,6 +193,7 @@ export default function WebsiteBuilder() {
             {[
               { id: 'blocks', label: 'בלוקים', icon: Layout },
               { id: 'pages', label: 'עמודים', icon: FileText },
+              { id: 'blog', label: 'בלוג', icon: BookOpen },
               { id: 'settings', label: 'עיצוב', icon: Settings },
             ].map(({ id, label, icon: PanelIcon }) => (
               <button
@@ -231,6 +233,10 @@ export default function WebsiteBuilder() {
                   </button>
                 ))}
               </div>
+            )}
+
+            {leftPanel === 'blog' && (
+              <BlogManagerPanel websiteId={websiteId} />
             )}
 
             {leftPanel === 'settings' && (
