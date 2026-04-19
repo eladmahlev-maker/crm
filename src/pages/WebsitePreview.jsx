@@ -92,10 +92,26 @@ export default function WebsitePreview() {
         </nav>
       )}
 
+      {/* Responsive CSS for hide_on */}
+      <style>{`
+        .hide-desktop { display: none !important; }
+        .hide-tablet  { display: none !important; }
+        .hide-mobile  { display: none !important; }
+        @media (min-width: 1024px) { .hide-desktop { display: none !important; } .hide-tablet { display: block !important; } .hide-mobile { display: block !important; } }
+        @media (min-width: 768px) and (max-width: 1023px) { .hide-tablet { display: none !important; } .hide-desktop { display: block !important; } .hide-mobile { display: block !important; } }
+        @media (max-width: 767px) { .hide-mobile { display: none !important; } .hide-desktop { display: block !important; } .hide-tablet { display: block !important; } }
+      `}</style>
+
       {/* Page blocks */}
-      {(activePage.blocks || []).map(block => (
-        <BlockRenderer key={block.id} block={block} design={design} pageId={activePage.id} />
-      ))}
+      {(activePage.blocks || []).map(block => {
+        const hideOn = block.hide_on || [];
+        const cls = hideOn.map(d => `hide-${d}`).join(' ');
+        return (
+          <div key={block.id} className={cls || undefined}>
+            <BlockRenderer block={block} design={design} pageId={activePage.id} />
+          </div>
+        );
+      })}
 
       {(activePage.blocks || []).length === 0 && (
         <div style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#94a3b8', flexDirection: 'column', gap: '1rem' }}>

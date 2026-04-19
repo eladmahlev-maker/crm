@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X, GripVertical, Trash2, ChevronUp, ChevronDown, Settings, Plus } from 'lucide-react';
+import { X, GripVertical, Trash2, ChevronUp, ChevronDown, Settings, Plus, Monitor, Tablet, Smartphone } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -121,7 +121,45 @@ const DEFAULT_ITEMS = {
 };
 
 // Fields to skip entirely
-const SKIP_FIELDS = new Set(['id', 'type', 'variant', 'templateId', 'bg_style']);
+const SKIP_FIELDS = new Set(['id', 'type', 'variant', 'templateId', 'bg_style', 'hide_on']);
+
+// Device visibility selector
+function DeviceVisibilityEditor({ value = [], onChange }) {
+  const devices = [
+    { id: 'desktop', label: 'דסקטופ', icon: Monitor },
+    { id: 'tablet',  label: 'טאבלט',  icon: Tablet },
+    { id: 'mobile',  label: 'מובייל', icon: Smartphone },
+  ];
+  const toggle = (id) => {
+    const next = value.includes(id) ? value.filter(d => d !== id) : [...value, id];
+    onChange(next);
+  };
+  return (
+    <div className="rounded-xl border border-border bg-muted/20 p-3">
+      <Label className="text-xs font-semibold text-muted-foreground mb-2 block">הסתר בלוק על:</Label>
+      <div className="flex gap-2">
+        {devices.map(({ id, label, icon: Icon }) => {
+          const hidden = value.includes(id);
+          return (
+            <button
+              key={id}
+              onClick={() => toggle(id)}
+              className={`flex-1 flex flex-col items-center gap-1 py-2 px-1 rounded-lg border text-xs font-semibold transition-all ${
+                hidden
+                  ? 'border-red-400 bg-red-50 text-red-500'
+                  : 'border-border bg-card text-muted-foreground hover:border-primary/50'
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              {label}
+              <span className="text-[10px] font-medium">{hidden ? 'מוסתר' : 'מוצג'}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 export function BlockContentEditor({ block, onChange, onClose }) {
   const [data, setData] = useState({ ...block });
@@ -151,6 +189,14 @@ export function BlockContentEditor({ block, onChange, onClose }) {
 
       {/* Fields */}
       <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+        {/* Device visibility — always shown at top */}
+        <DeviceVisibilityEditor
+          value={data.hide_on || []}
+          onChange={v => update('hide_on', v)}
+        />
+
+        <div className="border-t border-border pt-3" />
+
         {Object.entries(data).map(([key, val]) => {
           if (SKIP_FIELDS.has(key)) return null;
 

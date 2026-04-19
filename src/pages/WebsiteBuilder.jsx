@@ -262,7 +262,9 @@ export default function WebsiteBuilder() {
               <Droppable droppableId="canvas">
                 {(provided) => (
                   <div ref={provided.innerRef} {...provided.droppableProps}>
-                    {blocks.map((block, index) => (
+                    {blocks.map((block, index) => {
+                      const isHiddenOnCurrent = (block.hide_on || []).includes(viewMode);
+                      return (
                       <Draggable key={block.id} draggableId={block.id} index={index}>
                         {(provided, snapshot) => (
                           <div
@@ -282,11 +284,20 @@ export default function WebsiteBuilder() {
                                 dragHandleProps={provided.dragHandleProps}
                               />
                             </div>
+                            {/* Hidden-on-device overlay */}
+                            {isHiddenOnCurrent && (
+                              <div className="absolute inset-0 z-10 bg-gray-900/60 backdrop-blur-sm flex items-center justify-center pointer-events-none">
+                                <div className="bg-gray-800 text-gray-300 text-xs font-semibold px-3 py-1.5 rounded-full border border-white/10 flex items-center gap-1.5">
+                                  <span>👁</span> מוסתר ב-{viewMode === 'desktop' ? 'דסקטופ' : viewMode === 'tablet' ? 'טאבלט' : 'מובייל'}
+                                </div>
+                              </div>
+                            )}
                             <BlockRenderer block={block} design={design} />
                           </div>
                         )}
                       </Draggable>
-                    ))}
+                      );
+                    })}
                     {provided.placeholder}
                   </div>
                 )}
