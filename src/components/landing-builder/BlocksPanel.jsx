@@ -153,6 +153,14 @@ function BlockEditor({ block, onChange, onDelete, dragHandleProps }) {
                 <Label className="text-xs text-muted-foreground">תוכן</Label>
                 <Textarea value={block.content || ''} onChange={e => update('content', e.target.value)} placeholder="הטקסט שיופיע..." className="mt-1 text-sm h-24 resize-none" />
               </div>
+              <div>
+                <Label className="text-xs text-muted-foreground">טקסט כפתור CTA (אופציונלי)</Label>
+                <Input value={block.cta || ''} onChange={e => update('cta', e.target.value)} placeholder="לדוגמה: לפרטים נוספים" className="mt-1 h-8 text-sm" />
+              </div>
+              <div>
+                <Label className="text-xs text-muted-foreground">URL תמונה צדדית (אופציונלי)</Label>
+                <Input value={block.src || ''} onChange={e => update('src', e.target.value)} placeholder="https://..." className="mt-1 h-8 text-sm" dir="ltr" />
+              </div>
             </>
           )}
 

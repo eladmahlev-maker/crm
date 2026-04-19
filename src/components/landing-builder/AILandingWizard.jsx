@@ -204,7 +204,7 @@ export default function AILandingWizard({ onComplete, onClose }) {
 
   const canProceed = () => {
     if (step === 0) return !!data.profession;
-    if (step === 1) return !!data.business_name && !!data.cta_action;
+    if (step === 1) return true; // all fields optional — AI generates from profession alone
     if (step === 2) return !!data.style;
     return true;
   };
@@ -313,68 +313,120 @@ Use bgColor="${refResult.bgColor}", bgColor2="${refResult.bgColor2 || refResult.
       }
     }
 
-    const prompt = `You are a world-class landing page designer and copywriter charging $10,000+ per project. You specialize in local Israeli service businesses.
+    const profLabel = currentProfession?.label || 'עסק';
+    const profDesc  = currentProfession?.desc  || 'עסק בישראל';
 
-## PROFESSION: ${currentProfession?.label} (${currentProfession?.desc})
+    const prompt = `You are a world-class landing page designer and copywriter. You specialize in high-converting Israeli service business landing pages.
 
-## BUSINESS DETAILS PROVIDED BY THE OWNER:
-${details}
-${data.extra_instructions ? `\nExtra notes: ${data.extra_instructions}` : ''}
-${data.ref_image_url ? '\nREFERENCE IMAGE PROVIDED: Analyze it carefully — extract its exact color palette, typography hierarchy, layout density, spacing, and visual mood. Mirror these in the output design JSON.' : ''}
+## PROFESSION: ${profLabel} (${profDesc})
+
+## BUSINESS DETAILS (use everything provided; if a field is empty, invent a realistic professional example for this profession):
+${details || `Profession: ${profDesc} — generate a compelling, realistic example page for this type of business in Israel.`}
+${data.extra_instructions ? `\nExtra instructions: ${data.extra_instructions}` : ''}
+${data.ref_image_url ? '\nREFERENCE IMAGE PROVIDED: Extract its exact color palette, typography, layout density and visual mood — apply to design JSON.' : ''}
 ${refAnalysis}
 
-## DEFAULT STYLE GUIDE (use ONLY if no reference was provided): ${styleObj?.label} — ${guide.mood}
+## STYLE: ${styleObj?.label || 'פרימיום כהה'} — ${guide.mood}
 ${data.custom_colors ? `Brand colors override: ${data.custom_colors}` : ''}
 
-## YOUR TASK:
-Create a complete premium landing page specifically designed for a ${currentProfession?.desc} in Israel.
+## LAYOUT STRUCTURE — FOLLOW THIS EXACT SECTION ORDER:
+The page must follow this wireframe layout precisely:
 
-### COPYWRITING RULES — USE THE BUSINESS DETAILS ABOVE, DO NOT INVENT:
-- Headline: Use the business name "${data.business_name}" and specialty. Speaks DIRECTLY to customer pain. Max 8 words. POWERFUL.
-- Subheadline: 1-2 sentences using the exact specialty and experience fields above
-- Stats: Extract EXACT numbers from experience/specialty fields. Never use generic "500+" unless specified
-- Features: 4 cards, each directly referencing a specific service from the specialty field above
-- Bullets: 6 specific promises drawn from cta_action, specialty, and experience fields
-- Testimonial: Realistic Israeli review mentioning the SPECIFIC profession and services listed above
-- CTA button text: EXACTLY "${data.cta_action || 'השאר פרטים'}"
-${data.hours ? `- Show hours: "${data.hours}" in the page` : ''}
-${data.contact ? `- Show contact: "${data.contact}" in the page` : ''}
+1. **HERO** (already rendered separately) — headline + subheadline + CTA button + trust badges
+2. **SHORT BENEFITS** — 3 icon cards in a row (stats-style), each with a short title and 1-line description
+3. **FEATURE DEEP-DIVE #1** — text on LEFT, image placeholder on RIGHT. H3 title + 2-3 paragraph body + CTA button
+4. **FEATURE DEEP-DIVE #2** — image placeholder on LEFT, text on RIGHT. H3 title + 2-3 paragraph body + CTA button  
+5. **FEATURE DEEP-DIVE #3** — text on LEFT, image placeholder on RIGHT. H3 title + 2-3 paragraph body + CTA button
+6. **SOCIAL PROOF / LOGOS** — H2 intro + row of 6-8 trust badges / client logos (use text labels)
+7. **TESTIMONIAL** — dark background, star rating, long quote, author name + role
+8. **BULLET LIST** — H2 title + 6 specific promises with check icons
+${data.hours ? `9. **HOURS & CONTACT** — dedicated text block showing: hours "${data.hours}"${data.contact ? ` and contact "${data.contact}"` : ''}` : ''}
 
-### LANGUAGE: Everything in fluent natural Hebrew
+## COPYWRITING RULES:
+- ALL TEXT IN FLUENT NATURAL HEBREW
+- Headline: powerful, speaks to customer pain. Uses business name if provided, otherwise craft one for ${profDesc}. Max 8 words.
+- Subheadline: 1-2 sentences. Specific value proposition for this profession.
+- Every section must reference REAL details from the business fields above (or realistic invented examples for this profession)
+- CTA text everywhere: "${data.cta_action || 'השאר פרטים'}"
+- Stats/numbers: use REAL numbers from the business details if provided, else realistic professional numbers
+- Testimonial: realistic Israeli name, mentions specific service
 
-Return ONLY valid JSON (no markdown):
+## OUTPUT — Return ONLY valid JSON:
 {
-  "name": "short page name",
-  "headline": "powerful Hebrew headline using business name and specialty",
-  "subheadline": "1-2 sentences using actual business details",
+  "name": "short internal page name in Hebrew",
+  "headline": "powerful Hebrew headline max 8 words",
+  "subheadline": "1-2 sentences value proposition in Hebrew",
   "cta_text": "${data.cta_action || 'השאר פרטים'}",
   "design": {
-    "bgColor": "${refAnalysis ? 'USE VALUE FROM REFERENCE ANALYSIS ABOVE' : guide.colors[0]}",
-    "bgColor2": "${refAnalysis ? 'USE VALUE FROM REFERENCE ANALYSIS ABOVE' : guide.colors[1]}",
-    "accentColor": "${refAnalysis ? 'USE VALUE FROM REFERENCE ANALYSIS ABOVE' : guide.colors[2]}",
+    "bgColor": "${refAnalysis ? 'FROM REFERENCE ABOVE' : guide.colors[0]}",
+    "bgColor2": "${refAnalysis ? 'FROM REFERENCE ABOVE' : guide.colors[1]}",
+    "accentColor": "${refAnalysis ? 'FROM REFERENCE ABOVE' : guide.colors[2]}",
     "textColor": "#ffffff",
-    "lightBg": "slightly tinted light hex for white sections",
+    "lightBg": "very light tinted hex for alternating white sections",
     "darkText": "#0f172a",
-    "fontFamily": "${refAnalysis ? 'USE FONT FROM REFERENCE ANALYSIS ABOVE' : 'Heebo'}",
-    "headingSize": "${refAnalysis ? 'USE SIZE FROM REFERENCE ANALYSIS ABOVE' : '6xl'}",
-    "fontWeight": "${refAnalysis ? 'USE WEIGHT FROM REFERENCE ANALYSIS ABOVE' : 'black'}",
-    "borderRadius": "${refAnalysis ? 'USE RADIUS FROM REFERENCE ANALYSIS ABOVE' : '2xl'}",
-    "btnStyle": "${refAnalysis ? 'USE STYLE FROM REFERENCE ANALYSIS ABOVE' : 'gradient'}"
+    "fontFamily": "${refAnalysis ? 'FROM REFERENCE ABOVE' : 'Heebo'}",
+    "headingSize": "${refAnalysis ? 'FROM REFERENCE ABOVE' : '6xl'}",
+    "fontWeight": "${refAnalysis ? 'FROM REFERENCE ABOVE' : 'black'}",
+    "borderRadius": "${refAnalysis ? 'FROM REFERENCE ABOVE' : '2xl'}",
+    "btnStyle": "${refAnalysis ? 'FROM REFERENCE ABOVE' : 'gradient'}"
   },
   "blocks": [
-    { "id": "stats", "type": "stats", "items": [
-      {"value": "REAL number from business details", "label": "LABEL IN HEBREW"},
-      {"value": "REAL number from business details", "label": "LABEL IN HEBREW"},
-      {"value": "REAL number from business details", "label": "LABEL IN HEBREW"}
-    ]},
-    { "id": "features", "type": "features", "title": "section title in Hebrew", "items": [
-      {"icon": "check", "title": "specific service from specialty", "desc": "1 concrete sentence about THIS business"},
-      {"icon": "star", "title": "specific service from specialty", "desc": "1 concrete sentence about THIS business"},
-      {"icon": "shield", "title": "specific service from specialty", "desc": "1 concrete sentence about THIS business"},
-      {"icon": "zap", "title": "specific service from specialty", "desc": "1 concrete sentence about THIS business"}
-    ]},
-    { "id": "bullets", "type": "bullet", "title": "section title in Hebrew", "items": "specific promise 1\nspecific promise 2\nspecific promise 3\nspecific promise 4\nspecific promise 5\nspecific promise 6", "icon": "check" },
-    { "id": "testimonial", "type": "testimonial", "content": "realistic Hebrew testimonial mentioning specific service from this business", "author": "realistic Israeli name", "role": "profession/city", "stars": 5 }
+    {
+      "id": "benefits",
+      "type": "features",
+      "title": "H2 short benefits section title in Hebrew",
+      "items": [
+        {"icon": "check", "title": "Short benefit 1", "desc": "One line description specific to this business"},
+        {"icon": "star",  "title": "Short benefit 2", "desc": "One line description specific to this business"},
+        {"icon": "zap",   "title": "Short benefit 3", "desc": "One line description specific to this business"}
+      ]
+    },
+    {
+      "id": "feature1",
+      "type": "text",
+      "title": "H3 core benefit / value prop title #1",
+      "content": "2-3 paragraphs in Hebrew. Specific to this profession. Explain the service, the benefit to the customer, why choose this business. Include a CTA hint at the end."
+    },
+    {
+      "id": "feature2",
+      "type": "text",
+      "title": "H3 core benefit / value prop title #2",
+      "content": "2-3 paragraphs in Hebrew. Different angle — focus on process, trust, or results. Specific and compelling."
+    },
+    {
+      "id": "feature3",
+      "type": "text",
+      "title": "H3 core benefit / value prop title #3",
+      "content": "2-3 paragraphs in Hebrew. Third unique selling point. Could focus on guarantee, speed, pricing transparency, or unique method."
+    },
+    {
+      "id": "logos",
+      "type": "bullet",
+      "title": "H2 social proof intro — e.g. לקוחות שכבר סמכו עלינו",
+      "items": "לקוח / שותף 1\nלקוח / שותף 2\nלקוח / שותף 3\nלקוח / שותף 4\nלקוח / שותף 5\nלקוח / שותף 6",
+      "icon": "star"
+    },
+    {
+      "id": "testimonial",
+      "type": "testimonial",
+      "content": "Long realistic Hebrew testimonial (3-4 sentences) mentioning specific services of this business. Very specific and believable.",
+      "author": "Realistic Israeli full name",
+      "role": "profession or city — e.g. בעל עסק, תל אביב",
+      "stars": 5
+    },
+    {
+      "id": "bullets",
+      "type": "bullet",
+      "title": "H2 action-oriented section title — e.g. למה לבחור בנו?",
+      "items": "Promise 1 specific to this business\nPromise 2\nPromise 3\nPromise 4\nPromise 5\nPromise 6",
+      "icon": "check"
+    }${data.hours || data.contact ? `,
+    {
+      "id": "contact_hours",
+      "type": "text",
+      "title": "שעות פעילות ויצירת קשר",
+      "content": "${data.hours ? `שעות עבודה: ${data.hours}` : ''}${data.hours && data.contact ? ' | ' : ''}${data.contact ? `צרו קשר: ${data.contact}` : ''}"
+    }` : ''}
   ]
 }`;
 

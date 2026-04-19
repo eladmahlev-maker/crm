@@ -290,20 +290,80 @@ function TestimonialSection({ block, accent, darkText }) {
   );
 }
 
-// ─── Text Section ────────────────────────────────────────────────────────────
-function TextSection({ block, accent, darkText, lightBg, isEven }) {
+// ─── Text Section (alternating image+text layout like wireframe) ─────────────
+function TextSection({ block, accent, darkText, lightBg, isEven, sectionIdx, btnCss, radius }) {
+  // contact_hours block — centered simple layout
+  if (block.id === 'contact_hours') {
+    return (
+      <section style={{ background: isEven ? '#fff' : lightBg, padding: '64px 40px' }}>
+        <div style={{ maxWidth: 740, margin: '0 auto', textAlign: 'center' }}>
+          <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: darkText, marginBottom: '1rem', letterSpacing: '-0.025em' }}>{block.title}</h2>
+          <p style={{ fontSize: '1.05rem', color: '#475569', lineHeight: 2, fontWeight: 500 }}>{block.content}</p>
+        </div>
+      </section>
+    );
+  }
+
+  // Feature deep-dive: alternate text-left / image-right and image-left / text-right
+  const textOnRight = sectionIdx % 2 !== 0; // odd index → image left, text right
   return (
-    <section style={{ background: isEven ? '#fff' : lightBg, padding: '96px 40px' }}>
-      <div style={{ maxWidth: 740, margin: '0 auto', textAlign: 'center' }}>
-        {block.title && (
-          <>
-            <h2 style={{ fontSize: '2rem', fontWeight: 800, color: darkText, marginBottom: '0.75rem', letterSpacing: '-0.025em' }}>
-              {block.title}
-            </h2>
-            <div style={{ width: 44, height: 3, borderRadius: 2, background: `linear-gradient(90deg, ${accent}, ${accent}55)`, margin: '0 auto 1.75rem' }} />
-          </>
-        )}
-        <p style={{ fontSize: '1.08rem', color: '#475569', lineHeight: 1.9, fontWeight: 400 }}>{block.content}</p>
+    <section style={{ background: isEven ? '#fff' : lightBg, padding: '100px 40px' }}>
+      <div style={{
+        maxWidth: 1080, margin: '0 auto',
+        display: 'flex', alignItems: 'center', gap: '5rem',
+        flexDirection: textOnRight ? 'row' : 'row-reverse',
+      }}>
+        {/* Text side */}
+        <div style={{ flex: 1, minWidth: 0 }}>
+          {block.title && (
+            <>
+              <h3 style={{ fontSize: '2rem', fontWeight: 800, color: darkText, marginBottom: '0.75rem', letterSpacing: '-0.025em', lineHeight: 1.2 }}>
+                {block.title}
+              </h3>
+              <div style={{ width: 44, height: 3, borderRadius: 2, background: `linear-gradient(90deg, ${accent}, ${accent}55)`, marginBottom: '1.5rem' }} />
+            </>
+          )}
+          {block.content && block.content.split('\n').filter(Boolean).map((para, i) => (
+            <p key={i} style={{ fontSize: '1.05rem', color: '#475569', lineHeight: 1.85, fontWeight: 400, marginBottom: '1rem' }}>{para}</p>
+          ))}
+          <a
+            href="#lead-form"
+            style={{
+              display: 'inline-flex', alignItems: 'center', gap: 8,
+              marginTop: '1.5rem',
+              ...btnCss,
+              borderRadius: radius,
+              padding: '0.85rem 2rem',
+              fontSize: '0.95rem', fontWeight: 700,
+              textDecoration: 'none', cursor: 'pointer',
+              boxShadow: `0 6px 24px ${accent}44`,
+            }}
+          >
+            {block.cta || 'לפרטים נוספים'} ←
+          </a>
+        </div>
+
+        {/* Image placeholder side */}
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{
+            width: '100%', aspectRatio: '4/3',
+            borderRadius: radius,
+            background: `linear-gradient(135deg, ${accent}18 0%, ${accent}08 100%)`,
+            border: `1px solid ${accent}20`,
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            boxShadow: '0 20px 60px rgba(0,0,0,0.08)',
+            overflow: 'hidden',
+          }}>
+            {block.src ? (
+              <img src={block.src} alt={block.title || ''} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            ) : (
+              <div style={{ textAlign: 'center', color: accent, opacity: 0.4 }}>
+                <div style={{ fontSize: '3rem', marginBottom: '0.5rem' }}>🖼️</div>
+                <div style={{ fontSize: '0.8rem', fontWeight: 600 }}>IMAGE</div>
+              </div>
+            )}
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -633,7 +693,7 @@ export default function LandingPagePreview() {
         if (block.type === 'features') return <FeaturesSection key={block.id} block={block} accent={accent} darkText={darkText} lightBg={lightBg} radius={radius} isEven={isEven} />;
         if (block.type === 'bullet') return <BulletSection key={block.id} block={block} accent={accent} darkText={darkText} lightBg={lightBg} radius={radius} isEven={isEven} />;
         if (block.type === 'testimonial') return <TestimonialSection key={block.id} block={block} accent={accent} darkText={darkText} />;
-        if (block.type === 'text') return <TextSection key={block.id} block={block} accent={accent} darkText={darkText} lightBg={lightBg} isEven={isEven} />;
+        if (block.type === 'text') return <TextSection key={block.id} block={block} accent={accent} darkText={darkText} lightBg={lightBg} isEven={isEven} sectionIdx={sectionIndex - 1} btnCss={btnCss} radius={radius} />;
 
         if (block.type === 'image' && block.src) return (
           <section key={block.id} style={{ background: isEven ? '#fff' : lightBg, padding: '80px 40px' }}>
