@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { X, GripVertical, Trash2, ChevronUp, ChevronDown, Settings } from 'lucide-react';
+import { X, GripVertical, Trash2, ChevronUp, ChevronDown, Settings, Plus } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 
-// Renders a small floating toolbar over a selected block
+// Floating toolbar above a block
 export function BlockToolbar({ onMoveUp, onMoveDown, onDelete, onEdit, dragHandleProps }) {
   return (
     <div
@@ -33,72 +33,158 @@ export function BlockToolbar({ onMoveUp, onMoveDown, onDelete, onEdit, dragHandl
   );
 }
 
-// Deep editor panel for editing block content fields
+// Field labels in Hebrew
+const FIELD_LABELS = {
+  title: 'כותרת', subtitle: 'כותרת משנה', content: 'תוכן', description: 'תיאור',
+  cta_primary: 'כפתור ראשי', cta_secondary: 'כפתור משני', phone: 'טלפון',
+  image: 'תמונה (URL)', video_url: 'קישור וידאו', badge: 'תג', heading: 'כותרת',
+  subheading: 'כותרת משנה', button_text: 'טקסט כפתור', button_url: 'קישור כפתור',
+  name: 'שם', role: 'תפקיד', bio: 'ביוגרפיה', q: 'שאלה', a: 'תשובה',
+  value: 'ערך / מספר', label: 'תווית', icon: 'אייקון', desc: 'תיאור קצר',
+  src: 'קישור תמונה', alt: 'טקסט חלופי',
+};
+
+const label = (key) => FIELD_LABELS[key] || key;
+
+// Generic single string field
+function StrField({ fieldKey, value, onChange }) {
+  const isLong = typeof value === 'string' && (value.length > 80 || ['content', 'description', 'bio', 'subtitle'].includes(fieldKey));
+  return (
+    <div>
+      <Label className="text-xs text-muted-foreground mb-1 block">{label(fieldKey)}</Label>
+      {isLong ? (
+        <Textarea value={value || ''} onChange={e => onChange(e.target.value)} className="text-sm resize-none h-20" />
+      ) : (
+        <Input value={value || ''} onChange={e => onChange(e.target.value)} className="h-8 text-sm" />
+      )}
+    </div>
+  );
+}
+
+// Array-of-objects editor (items, values, members, stats, logos, images, etc.)
+function ArrayEditor({ fieldKey, items, onChange, defaultItem }) {
+  const addItem = () => onChange([...items, { ...defaultItem }]);
+  const removeItem = (i) => onChange(items.filter((_, idx) => idx !== i));
+  const updateItem = (i, k, v) => {
+    const next = [...items];
+    next[i] = { ...next[i], [k]: v };
+    onChange(next);
+  };
+
+  return (
+    <div>
+      <div className="flex items-center justify-between mb-2">
+        <Label className="text-xs font-semibold text-muted-foreground">{label(fieldKey)} ({items.length})</Label>
+        <button onClick={addItem} className="flex items-center gap-1 text-xs text-primary hover:text-primary/80 font-medium transition-colors">
+          <Plus className="w-3 h-3" /> הוסף
+        </button>
+      </div>
+      <div className="space-y-2">
+        {items.map((item, i) => (
+          <div key={i} className="border border-border rounded-xl p-3 bg-muted/20 space-y-2 relative">
+            <div className="flex items-center justify-between mb-1">
+              <span className="text-xs font-semibold text-muted-foreground">פריט {i + 1}</span>
+              <button onClick={() => removeItem(i)} className="text-muted-foreground hover:text-red-500 transition-colors">
+                <X className="w-3 h-3" />
+              </button>
+            </div>
+            {Object.entries(item)
+              .filter(([k, v]) => typeof v === 'string' || typeof v === 'number')
+              .map(([k, v]) => (
+                <div key={k}>
+                  <Label className="text-xs text-muted-foreground">{label(k)}</Label>
+                  <Input value={v || ''} onChange={e => updateItem(i, k, e.target.value)} className="h-7 text-xs mt-0.5" />
+                </div>
+              ))}
+          </div>
+        ))}
+        {items.length === 0 && (
+          <div className="text-center py-4 text-muted-foreground text-xs border border-dashed border-border rounded-xl">
+            אין פריטים — לחץ הוסף
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// Default items for each array field
+const DEFAULT_ITEMS = {
+  items:   { title: 'כותרת', desc: 'תיאור', icon: '✓' },
+  values:  { icon: '✨', title: 'כותרת', desc: 'תיאור' },
+  members: { name: 'שם', role: 'תפקיד', bio: '', image: '' },
+  stats:   { value: '0', label: 'תווית' },
+  logos:   { name: 'לוגו', image: '' },
+  images:  { src: '', alt: '' },
+  plans:   { name: 'פלאן', price: '0', features: '' },
+  faq:     { q: 'שאלה?', a: 'תשובה' },
+};
+
+// Fields to skip entirely
+const SKIP_FIELDS = new Set(['id', 'type', 'variant', 'templateId', 'bg_style']);
+
 export function BlockContentEditor({ block, onChange, onClose }) {
   const [data, setData] = useState({ ...block });
+
   const update = (key, val) => setData(d => ({ ...d, [key]: val }));
   const save = () => { onChange(data); onClose(); };
 
-  const renderField = (key, label, value) => {
-    const isLong = typeof value === 'string' && value.length > 60;
-    return (
-      <div key={key}>
-        <Label className="text-xs text-muted-foreground mb-1 block">{label}</Label>
-        {isLong ? (
-          <Textarea value={value || ''} onChange={e => update(key, e.target.value)} className="text-sm resize-none h-20" />
-        ) : (
-          <Input value={value || ''} onChange={e => update(key, e.target.value)} className="h-8 text-sm" />
-        )}
-      </div>
-    );
-  };
-
-  // Generic string fields
-  const stringFields = Object.entries(data).filter(([k, v]) =>
-    typeof v === 'string' && !['id', 'type', 'variant', 'templateId', 'bg_style', 'bg'].includes(k)
-  );
+  const blockTypeName = {
+    about: 'אודות', hero: 'Hero', features: 'יתרונות', testimonials: 'המלצות',
+    contact: 'צור קשר', pricing: 'תמחור', stats: 'סטטיסטיקות', faq: 'שאלות נפוצות',
+    team: 'צוות', cta: 'קריאה לפעולה', gallery: 'גלריה', steps: 'שלבים',
+    logo_bar: 'לוגואים', video: 'וידאו',
+  }[block.type] || block.type;
 
   return (
-    <div className="fixed inset-y-0 left-0 w-80 bg-card border-r border-border shadow-2xl z-50 flex flex-col" dir="rtl">
-      <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0">
-        <h3 className="font-bold text-sm text-foreground">עריכת בלוק</h3>
-        <button onClick={onClose} className="text-muted-foreground hover:text-foreground">
+    <div className="fixed inset-y-0 left-0 w-[340px] bg-card border-r border-border shadow-2xl z-50 flex flex-col" dir="rtl">
+      {/* Header */}
+      <div className="flex items-center justify-between px-4 py-3 border-b border-border shrink-0 bg-muted/30">
+        <div>
+          <h3 className="font-bold text-sm text-foreground">עריכת בלוק</h3>
+          <p className="text-xs text-muted-foreground mt-0.5">{blockTypeName}</p>
+        </div>
+        <button onClick={onClose} className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
           <X className="w-4 h-4" />
         </button>
       </div>
-      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-3">
-        {stringFields.map(([key, val]) => renderField(key, key, val))}
 
-        {/* Array items editing */}
-        {Array.isArray(data.items) && typeof data.items[0] === 'object' && (
-          <div>
-            <Label className="text-xs font-semibold text-muted-foreground mb-2 block">פריטים</Label>
-            {data.items.map((item, i) => (
-              <div key={i} className="border border-border rounded-lg p-3 mb-2 space-y-1.5 bg-muted/20">
-                <p className="text-xs font-semibold text-muted-foreground">פריט {i + 1}</p>
-                {Object.entries(item).filter(([k, v]) => typeof v === 'string').map(([k, v]) => (
-                  <div key={k}>
-                    <Label className="text-xs text-muted-foreground">{k}</Label>
-                    <Input value={v} onChange={e => {
-                      const newItems = [...data.items];
-                      newItems[i] = { ...newItems[i], [k]: e.target.value };
-                      update('items', newItems);
-                    }} className="h-7 text-xs mt-0.5" />
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
+      {/* Fields */}
+      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+        {Object.entries(data).map(([key, val]) => {
+          if (SKIP_FIELDS.has(key)) return null;
 
-        {/* String items list */}
-        {Array.isArray(data.items) && typeof data.items[0] === 'string' && (
-          <div>
-            <Label className="text-xs font-semibold text-muted-foreground mb-1 block">פריטים (שורה = פריט)</Label>
-            <Textarea value={data.items.join('\n')} onChange={e => update('items', e.target.value.split('\n'))} className="text-sm resize-none h-32" />
-          </div>
-        )}
+          // Array of objects
+          if (Array.isArray(val) && (val.length === 0 || typeof val[0] === 'object')) {
+            const defItem = DEFAULT_ITEMS[key] || DEFAULT_ITEMS.items;
+            return (
+              <ArrayEditor
+                key={key}
+                fieldKey={key}
+                items={val}
+                onChange={v => update(key, v)}
+                defaultItem={defItem}
+              />
+            );
+          }
+
+          // String or number
+          if (typeof val === 'string' || typeof val === 'number') {
+            return (
+              <StrField
+                key={key}
+                fieldKey={key}
+                value={val}
+                onChange={v => update(key, v)}
+              />
+            );
+          }
+
+          return null;
+        })}
       </div>
+
+      {/* Footer */}
       <div className="px-4 py-3 border-t border-border shrink-0 flex gap-2">
         <Button onClick={save} size="sm" className="flex-1">שמור שינויים</Button>
         <Button onClick={onClose} variant="outline" size="sm">ביטול</Button>
