@@ -93,66 +93,119 @@ export default function AILandingWizard({ onComplete, onClose }) {
     const styleObj = STYLE_OPTIONS.find(s => s.value === data.style);
     const goalObj = GOAL_OPTIONS.find(g => g.value === data.goal);
 
-    const prompt = `אתה מעצב דפי נחיתה ברמה של סוכנויות פרימיום בינלאומיות (Webflow, Linear, Stripe). צור תוכן ועיצוב מרשים, מודרני ויוקרתי לדף נחיתה חדש לפי הפרטים הבאים:
+    const styleGuide = {
+      dark_premium:  { mood: 'יוקרתי וכהה כמו Apple / Vercel. רקעים שחורים עמוקים (#050818, #0a0f1e), מבטא אחד זוהר חזק (violet/indigo/cyan)', colors: ['#050818','#0d1117','#6366f1'] },
+      bright_clean:  { mood: 'נקי ומינימלי כמו Linear / Notion. רקע לבן טהור, מבטא אחד חזק בכחול/אינדיגו, whitespace נדיב', colors: ['#ffffff','#f8fafc','#4f46e5'] },
+      bold_gradient: { mood: 'נועז ודרמטי כמו Stripe / Loom. גרדיאנט hero עז מ-deep purple ל-hot pink, מבטא ניאון', colors: ['#1a0533','#2d0b5a','#e879f9'] },
+      nature_calm:   { mood: 'אורגני ומרגיע כמו Calm / Headspace. ירוקים עמוקים, cream/beige לסקשנים, מבטא emerald', colors: ['#042f1e','#064e3b','#10b981'] },
+      corporate:     { mood: 'מקצועי ואמין כמו Salesforce / HubSpot. navy כהה, כחול-עסקי, לבן נקי', colors: ['#0c1445','#1e3a8a','#3b82f6'] },
+      luxury_gold:   { mood: 'יוקרה עילאית כמו Rolex / Louis Vuitton. שחור-שמפניה-זהב, serif אלגנטי, minimal ומרוסן', colors: ['#0a0804','#1c1408','#c9a84c'] },
+    };
 
-**עסק:** ${data.business_name}
-**תיאור:** ${data.business_desc}
-**מטרת הדף:** ${goalObj?.label} — ${goalObj?.desc}
+    const guide = styleGuide[data.style] || styleGuide.dark_premium;
 
-**אווטר לקוח:**
-- תיאור: ${data.avatar_desc}
-- נקודת כאב מרכזית: ${data.avatar_pain}
-- חלום / תוצאה רצויה: ${data.avatar_dream || 'לא צוין'}
+    const prompt = `You are a world-class landing page designer at the level of the best agencies in Silicon Valley (the ones that charge $50,000+ per project). Your work is featured in Awwwards, CSS Design Awards, and FWA.
 
-**קריאה לפעולה:**
-- פעולה: ${data.cta_action}
-- הצעה מיוחדת: ${data.cta_offer || 'לא צוינה'}
+## PROJECT BRIEF
+**Business:** ${data.business_name}
+**Description:** ${data.business_desc}
+**Goal:** ${goalObj?.label} — ${goalObj?.desc}
+**Target audience:** ${data.avatar_desc}
+**Their main pain:** ${data.avatar_pain}
+**Their dream outcome:** ${data.avatar_dream || 'not specified'}
+**CTA action:** ${data.cta_action}
+**Special offer:** ${data.cta_offer || 'none'}
+**Design mood:** ${styleObj?.label} — ${guide.mood}
+${data.custom_colors ? `**Brand colors:** ${data.custom_colors}` : ''}
+${data.extra_instructions ? `**Extra notes:** ${data.extra_instructions}` : ''}
+${data.ref_image_url ? '**Reference image provided — extract the color palette, mood and layout direction from it.**' : ''}
 
-**סגנון עיצובי:** ${styleObj?.label}
-${data.custom_colors ? `**צבעים מותאמים:** ${data.custom_colors}` : ''}
-${data.ref_url ? `**אתר רפרנס:** ${data.ref_url}` : ''}
-${data.extra_instructions ? `**הוראות נוספות:** ${data.extra_instructions}` : ''}
+## YOUR TASK
+Design a premium landing page that would cost $10,000+ on the market. Every decision must be intentional.
 
-${data.ref_image_url ? '**הערה:** ניתנה תמונת רפרנס — שמור על רוח העיצוב שלה.' : ''}
+### COPYWRITING RULES (follow strictly):
+- Headline: Emotionally resonant, speaks DIRECTLY to the pain/dream. Max 8 words. Power words. NO generic phrases like "הפתרון שלך" or "אנחנו כאן בשבילך"
+- Subheadline: 1-2 sentences. Explain the transformation. Be specific with numbers/timeframes where possible
+- Stats: Use REALISTIC, SPECIFIC numbers relevant to this exact business (not generic 500+/98%/10+)
+- Features: Each feature title = benefit, not feature name. Each desc = 1 concrete sentence explaining HOW it helps
+- Bullets: Specific, tangible deliverables. Start each with a strong verb
+- Testimonial: Sound like a real person. Include a specific result ("חסכתי 3 שעות ביום", "הכנסות גדלו ב-40%"). Include realistic name
 
-צור JSON עם המבנה הבא (הכל בעברית):
+### DESIGN RULES (non-negotiable):
+- bgColor: Deep, rich dark base — must be from this palette direction: ${guide.colors[0]}
+- bgColor2: Slightly different dark tone for gradient depth: ${guide.colors[1]}  
+- accentColor: ONE bold accent color, use it sparingly for maximum impact: ${guide.colors[2]}
+- The accent color MUST feel intentional — not random. It should create contrast and draw the eye
+- lightBg: For light sections — slightly tinted (not pure white), like #f0f2ff or #fafafa or #f5f0ff
+- darkText: #0f172a or similar very dark for readability on light sections
+- headingSize: Always "6xl" or "7xl" — go BIG on hero
+- fontWeight: Always "black" — 900 weight for headings
+- borderRadius: "2xl" or "3xl" for modern premium feel
+- btnStyle: Always "gradient" — never flat
+
+### CONTENT LANGUAGE: Everything in fluent Hebrew (עברית)
+
+Return ONLY this JSON structure, no markdown, no explanation:
 {
-  "headline": "כותרת ראשית חזקה ומושכת (עד 10 מילים)",
-  "subheadline": "כותרת משנה שמסבירה ומעצימה (1-2 משפטים)",
-  "cta_text": "טקסט כפתור CTA קצר ומניע לפעולה",
-  "blocks": [
-    { "id": "1", "type": "stats", "items": [{"value": "500+", "label": "לקוחות מרוצים"}, {"value": "98%", "label": "שביעות רצון"}, {"value": "10+", "label": "שנות ניסיון"}] },
-    { "id": "2", "type": "features", "title": "למה לבחור בנו?", "items": [{"icon": "check", "title": "יתרון 1", "desc": "תיאור קצר"}, {"icon": "star", "title": "יתרון 2", "desc": "תיאור קצר"}, {"icon": "shield", "title": "יתרון 3", "desc": "תיאור קצר"}] },
-    { "id": "3", "type": "bullet", "title": "מה תקבל?", "items": "פרט 1\nפרט 2\nפרט 3\nפרט 4\nפרט 5", "icon": "check" },
-    { "id": "4", "type": "testimonial", "content": "המלצה אמינה ומפורטת", "author": "שם לקוח לדוגמה", "role": "תפקיד/תחום", "stars": 5 }
-  ],
+  "name": "short internal page name",
+  "headline": "powerful Hebrew headline max 8 words",
+  "subheadline": "1-2 sentences Hebrew subheadline with specific value prop",
+  "cta_text": "short action-oriented Hebrew CTA",
   "design": {
-    "bgColor": "${styleObj?.colors?.[0] || '#0f0c29'}",
-    "bgColor2": "${styleObj?.colors?.[1] || '#302b63'}",
-    "accentColor": "${styleObj?.colors?.[2] || '#6366f1'}",
+    "bgColor": "hex",
+    "bgColor2": "hex",
+    "accentColor": "hex",
     "textColor": "#ffffff",
-    "lightBg": "#f1f5f9",
+    "lightBg": "hex — slightly tinted light color",
     "darkText": "#0f172a",
+    "fontFamily": "Heebo",
     "headingSize": "6xl",
     "fontWeight": "black",
     "borderRadius": "2xl",
-    "btnStyle": "gradient",
-    "fontFamily": "Heebo"
+    "btnStyle": "gradient"
   },
-  "name": "שם קצר לדף (לזיהוי פנימי)"
-}
-
-עקרונות עיצוב חובה:
-1. גרדיאנטים עמוקים ועשירים — לא צבעים שטוחים
-2. כותרת hero ענקית עם letter-spacing שלילי, הבדל מוחשי בין כותרות לגוף
-3. stats bar בצבע מבטא עם ערכים גדולים ו-uppercase labels
-4. כרטיסי features עם גבול צבעוני צדדי ואייקון בעיגול
-5. bullet items עם אייקון עגול בצבע מבטא
-6. testimonial על רקע כהה עם ציטוט גדול ואיטלי
-הכל בעברית תקינה. השתמש ב-AIDA (תשומת לב → עניין → רצון → פעולה).`;
+  "blocks": [
+    {
+      "id": "stats",
+      "type": "stats",
+      "items": [
+        {"value": "SPECIFIC number relevant to THIS business", "label": "short uppercase label"},
+        {"value": "SPECIFIC number", "label": "short uppercase label"},
+        {"value": "SPECIFIC number", "label": "short uppercase label"}
+      ]
+    },
+    {
+      "id": "features",
+      "type": "features",
+      "title": "compelling section title",
+      "items": [
+        {"icon": "check", "title": "benefit-focused title", "desc": "1 concrete sentence"},
+        {"icon": "star", "title": "benefit-focused title", "desc": "1 concrete sentence"},
+        {"icon": "shield", "title": "benefit-focused title", "desc": "1 concrete sentence"},
+        {"icon": "zap", "title": "benefit-focused title", "desc": "1 concrete sentence"}
+      ]
+    },
+    {
+      "id": "bullets",
+      "type": "bullet",
+      "title": "what they get section title",
+      "items": "verb + specific deliverable 1\nverb + specific deliverable 2\nverb + specific deliverable 3\nverb + specific deliverable 4\nverb + specific deliverable 5\nverb + specific deliverable 6",
+      "icon": "check"
+    },
+    {
+      "id": "testimonial",
+      "type": "testimonial",
+      "content": "Specific result-focused testimonial that sounds like a real person. Include a concrete outcome.",
+      "author": "realistic Israeli full name",
+      "role": "specific job title / industry",
+      "stars": 5
+    }
+  ]
+}`;
 
     const result = await base44.integrations.Core.InvokeLLM({
       prompt,
+      model: 'claude_sonnet_4_6',
       response_json_schema: {
         type: 'object',
         properties: {
