@@ -15,10 +15,7 @@ export default function StatsBlock({ block, design }) {
         flex: 0 0 50%;
         padding: 1.25rem 1rem;
         border-right: none !important;
-        border-bottom: 1px solid rgba(255,255,255,0.15);
       }
-      .stats-row-item:nth-child(odd) { border-left: 1px solid rgba(255,255,255,0.15); }
-      .stats-row-item:nth-last-child(-n+2) { border-bottom: none; }
     }
   `;
 
