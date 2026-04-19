@@ -31,7 +31,10 @@ const PROFESSIONS = [
   { value: 'moving',        label: '📦 הובלות',           desc: 'חברת הובלות' },
   { value: 'realestate',    label: '🏠 מתווך נדל"ן',    desc: 'תיווך ונדל"ן' },
   { value: 'psychologist',  label: '🧠 פסיכולוג / מטפל', desc: 'קליניקת טיפול' },
-  { value: 'other',         label: '✨ אחר',              desc: 'כל עסק אחר' },
+  { value: 'webdesigner',   label: '🎨 מעצב אתרים',      desc: 'עיצוב ובניית אתרים' },
+  { value: 'seo',          label: '📈 מקדם אתרים (SEO)', desc: 'קידום אורגני ופרסום' },
+  { value: 'developer',    label: '💻 מתכנת',             desc: 'פיתוח תוכנה ואפליקציות' },
+  { value: 'other',        label: '✨ אחר',               desc: 'כל עסק אחר' },
 ];
 
 // Questions per profession
@@ -107,6 +110,30 @@ const PROFESSION_QUESTIONS = {
     { key: 'experience', label: 'ניסיון והתמחות', placeholder: 'לדוגמה: 15 שנה, מומחה בהשתלות, קורסים בחו"ל' },
     { key: 'contact', label: 'טלפון לתיאום', placeholder: 'טלפון, וואטסאפ...' },
     { key: 'cta_action', label: 'מה הפעולה שרוצים מהמבקר?', placeholder: 'לדוגמה: קבע תור לאבחון חינם' },
+  ],
+  webdesigner: [
+    { key: 'business_name', label: 'שם / שם הסטודיו', placeholder: 'לדוגמה: סטודיו וב — עיצוב אתרים' },
+    { key: 'specialty', label: 'אילו שירותים מציעים?', placeholder: 'לדוגמה: אתרי תדמית, חנויות, דפי נחיתה, עיצוב UI/UX...' },
+    { key: 'experience', label: 'ניסיון ותיק עבודות', placeholder: 'לדוגמה: 8 שנות ניסיון, 150+ אתרים, לקוחות מובילים...' },
+    { key: 'audience', label: 'למי מיועד השירות?', placeholder: 'לדוגמה: עסקים קטנים, סטארטאפים, מסחר אלקטרוני...' },
+    { key: 'contact', label: 'דרכי התקשרות', placeholder: 'טלפון, אימייל, פורטפוליו...' },
+    { key: 'cta_action', label: 'מה הפעולה שרוצים מהמבקר?', placeholder: 'לדוגמה: קבל הצעת מחיר חינם' },
+  ],
+  seo: [
+    { key: 'business_name', label: 'שם / שם הסוכנות', placeholder: 'לדוגמה: ראנק פרו — קידום אתרים' },
+    { key: 'specialty', label: 'אילו שירותים מציעים?', placeholder: 'לדוגמה: SEO, Google Ads, פרסום ברשתות חברתיות, קידום מקומי...' },
+    { key: 'experience', label: 'ניסיון ותוצאות מוכחות', placeholder: 'לדוגמה: 10 שנות ניסיון, הגדלתי תנועה ב-300%, 200+ לקוחות' },
+    { key: 'audience', label: 'למי מיועד השירות?', placeholder: 'לדוגמה: עסקים מקומיים, חנויות אונליין, סטארטאפים...' },
+    { key: 'contact', label: 'דרכי התקשרות', placeholder: 'טלפון, אימייל, לינקדאין...' },
+    { key: 'cta_action', label: 'מה הפעולה שרוצים מהמבקר?', placeholder: 'לדוגמה: קבל אבחון SEO חינם' },
+  ],
+  developer: [
+    { key: 'business_name', label: 'שם / שם החברה', placeholder: 'לדוגמה: דב דב — פיתוח תוכנה' },
+    { key: 'specialty', label: 'במה מתמחים?', placeholder: 'לדוגמה: אפליקציות מובייל, מערכות ניהול, API, אוטומציות...' },
+    { key: 'experience', label: 'ניסיון וטכנולוגיות', placeholder: 'לדוגמה: React, Node, Python, 10 שנות ניסיון, 80+ פרויקטים' },
+    { key: 'audience', label: 'למי מיועד השירות?', placeholder: 'לדוגמה: סטארטאפים, עסקים שרוצים דיגיטציה, יזמים...' },
+    { key: 'contact', label: 'דרכי התקשרות', placeholder: 'טלפון, אימייל, GitHub, לינקדאין...' },
+    { key: 'cta_action', label: 'מה הפעולה שרוצים מהמבקר?', placeholder: 'לדוגמה: קבע שיחת היכרות חינם' },
   ],
   other: [
     { key: 'business_name', label: 'שם העסק', placeholder: 'שם העסק שלך' },
