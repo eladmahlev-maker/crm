@@ -8,17 +8,22 @@ export default function FooterBlock({ block, design }) {
     { title: 'תמיכה', links: [{ label: 'צור קשר', href: '#' }, { label: 'מדריכים', href: '#' }, { label: 'שאלות נפוצות', href: '#' }] },
   ];
 
-  const responsiveCss = `
-    .footer-grid { display: grid; gap: 2.5rem; margin-bottom: 3rem; }
-    .footer-grid-cols { grid-template-columns: 2fr repeat(${columns.length}, 1fr); }
-    .footer-bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
-    .footer-bottom-links { display: flex; gap: 1.25rem; flex-wrap: wrap; }
-    .footer-minimal-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+  const css = `
+    .fb-wrap { max-width: 1200px; margin: 0 auto; }
+    .fb-grid { display: grid; gap: 2rem; margin-bottom: 2.5rem; }
+    .fb-cols { grid-template-columns: 2fr repeat(${columns.length}, 1fr); }
+    .fb-cols-dark { grid-template-columns: 2fr repeat(${columns.length}, 1fr); }
+    .fb-bottom { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; }
+    .fb-bottom-links { display: flex; gap: 1.25rem; flex-wrap: wrap; }
+    .fb-minimal { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+    .fb-minimal-links { display: flex; gap: 1.5rem; flex-wrap: wrap; justify-content: center; }
     @media (max-width: 767px) {
-      .footer-grid-cols { grid-template-columns: 1fr 1fr !important; }
-      .footer-brand-col { grid-column: 1 / -1; }
-      .footer-bottom { flex-direction: column; text-align: center; align-items: center; }
-      .footer-minimal-inner { flex-direction: column; text-align: center; align-items: center; }
+      .fb-cols, .fb-cols-dark {
+        grid-template-columns: 1fr 1fr !important;
+      }
+      .fb-brand-col { grid-column: 1 / -1; }
+      .fb-bottom { flex-direction: column; text-align: center; align-items: center; }
+      .fb-minimal { flex-direction: column; text-align: center; align-items: center; }
     }
   `;
 
@@ -26,11 +31,11 @@ export default function FooterBlock({ block, design }) {
   if (block.variant === 'minimal') {
     return (
       <footer style={{ background: '#f8fafc', borderTop: '1px solid #e2e8f0', padding: '2.5rem 20px', fontFamily: `'${font}', sans-serif` }}>
-        <style>{responsiveCss}</style>
-        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
-          <div className="footer-minimal-inner">
+        <style>{css}</style>
+        <div className="fb-wrap">
+          <div className="fb-minimal">
             <div style={{ fontWeight: 900, fontSize: '1.1rem', color: '#0f172a' }}>{block.brand || 'המותג שלך'}</div>
-            <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+            <div className="fb-minimal-links">
               {(block.links || [{ label: 'ראשי' }, { label: 'אודות' }, { label: 'צור קשר' }, { label: 'מדיניות פרטיות' }]).map((l, i) => (
                 <a key={i} href={l.href || '#'} style={{ color: '#64748b', fontSize: '0.88rem', textDecoration: 'none', fontWeight: 500 }}>{l.label}</a>
               ))}
@@ -45,24 +50,22 @@ export default function FooterBlock({ block, design }) {
   // Dark
   if (block.variant === 'dark') {
     return (
-      <footer style={{ background: '#09090b', borderTop: '1px solid rgba(255,255,255,0.06)', padding: '4rem 20px 2.5rem', fontFamily: `'${font}', sans-serif` }}>
-        <style>{responsiveCss}</style>
-        <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-          <div className="footer-grid footer-grid-cols">
-            {/* Brand col */}
-            <div className="footer-brand-col">
-              <div style={{ fontWeight: 900, fontSize: '1.25rem', color: '#fff', marginBottom: '1rem' }}>{block.brand || 'המותג שלך'}</div>
-              <p style={{ color: '#64748b', fontSize: '0.88rem', lineHeight: 1.75, marginBottom: '1.5rem', maxWidth: 280 }}>
-                {block.description || 'תיאור קצר של החברה ומה שהיא מציעה ללקוחות.'}
+      <footer style={{ background: '#09090b', borderTop: '1px solid rgba(255,255,255,0.06)', padding: '3.5rem 20px 2rem', fontFamily: `'${font}', sans-serif` }}>
+        <style>{css}</style>
+        <div className="fb-wrap">
+          <div className="fb-grid fb-cols-dark">
+            <div className="fb-brand-col">
+              <div style={{ fontWeight: 900, fontSize: '1.2rem', color: '#fff', marginBottom: '0.875rem' }}>{block.brand || 'המותג שלך'}</div>
+              <p style={{ color: '#64748b', fontSize: '0.88rem', lineHeight: 1.75, marginBottom: '1.25rem', maxWidth: 260 }}>
+                {block.description || 'תיאור קצר של החברה.'}
               </p>
-              {block.email && <p style={{ color: '#475569', fontSize: '0.85rem' }}>✉ {block.email}</p>}
-              {block.phone && <p style={{ color: '#475569', fontSize: '0.85rem', marginTop: '0.25rem' }}>📞 {block.phone}</p>}
+              {block.email && <p style={{ color: '#475569', fontSize: '0.85rem', marginBottom: '0.25rem' }}>✉ {block.email}</p>}
+              {block.phone && <p style={{ color: '#475569', fontSize: '0.85rem' }}>📞 {block.phone}</p>}
             </div>
-            {/* Link cols */}
             {columns.map((col, i) => (
               <div key={i}>
-                <h4 style={{ color: '#fff', fontWeight: 700, fontSize: '0.85rem', marginBottom: '1.25rem', letterSpacing: '0.05em', textTransform: 'uppercase' }}>{col.title}</h4>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                <h4 style={{ color: '#fff', fontWeight: 700, fontSize: '0.82rem', marginBottom: '1rem', letterSpacing: '0.06em', textTransform: 'uppercase' }}>{col.title}</h4>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
                   {col.links.map((l, j) => (
                     <a key={j} href={l.href || '#'}
                       style={{ color: '#64748b', fontSize: '0.88rem', textDecoration: 'none', transition: 'color 0.2s' }}
@@ -74,10 +77,10 @@ export default function FooterBlock({ block, design }) {
               </div>
             ))}
           </div>
-          <div style={{ borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: '2rem' }}>
-            <div className="footer-bottom">
+          <div style={{ borderTop: '1px solid rgba(255,255,255,0.06)', paddingTop: '1.5rem' }}>
+            <div className="fb-bottom">
               <p style={{ color: '#334155', fontSize: '0.8rem' }}>© {new Date().getFullYear()} {block.brand || 'המותג שלך'}. כל הזכויות שמורות.</p>
-              <div className="footer-bottom-links">
+              <div className="fb-bottom-links">
                 {['מדיניות פרטיות', 'תנאי שימוש'].map((t, i) => (
                   <a key={i} href="#" style={{ color: '#334155', fontSize: '0.8rem', textDecoration: 'none' }}>{t}</a>
                 ))}
@@ -91,22 +94,22 @@ export default function FooterBlock({ block, design }) {
 
   // Default: columns (light)
   return (
-    <footer style={{ background: '#f8fafc', borderTop: '1px solid #e2e8f0', padding: '4rem 20px 2.5rem', fontFamily: `'${font}', sans-serif` }}>
-      <style>{responsiveCss}</style>
-      <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-        <div className="footer-grid footer-grid-cols">
-          <div className="footer-brand-col">
-            <div style={{ fontWeight: 900, fontSize: '1.2rem', color: '#0f172a', marginBottom: '1rem' }}>{block.brand || 'המותג שלך'}</div>
-            <p style={{ color: '#64748b', fontSize: '0.88rem', lineHeight: 1.75, marginBottom: '1.5rem', maxWidth: 280 }}>
-              {block.description || 'תיאור קצר של החברה ומה שהיא מציעה ללקוחות.'}
+    <footer style={{ background: '#f8fafc', borderTop: '1px solid #e2e8f0', padding: '3.5rem 20px 2rem', fontFamily: `'${font}', sans-serif` }}>
+      <style>{css}</style>
+      <div className="fb-wrap">
+        <div className="fb-grid fb-cols">
+          <div className="fb-brand-col">
+            <div style={{ fontWeight: 900, fontSize: '1.2rem', color: '#0f172a', marginBottom: '0.875rem' }}>{block.brand || 'המותג שלך'}</div>
+            <p style={{ color: '#64748b', fontSize: '0.88rem', lineHeight: 1.75, marginBottom: '1.25rem', maxWidth: 260 }}>
+              {block.description || 'תיאור קצר של החברה.'}
             </p>
-            {block.email && <p style={{ color: '#94a3b8', fontSize: '0.85rem' }}>✉ {block.email}</p>}
-            {block.phone && <p style={{ color: '#94a3b8', fontSize: '0.85rem', marginTop: '0.25rem' }}>📞 {block.phone}</p>}
+            {block.email && <p style={{ color: '#94a3b8', fontSize: '0.85rem', marginBottom: '0.25rem' }}>✉ {block.email}</p>}
+            {block.phone && <p style={{ color: '#94a3b8', fontSize: '0.85rem' }}>📞 {block.phone}</p>}
           </div>
           {columns.map((col, i) => (
             <div key={i}>
-              <h4 style={{ color: '#0f172a', fontWeight: 700, fontSize: '0.85rem', marginBottom: '1.25rem', letterSpacing: '0.03em' }}>{col.title}</h4>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+              <h4 style={{ color: '#0f172a', fontWeight: 700, fontSize: '0.82rem', marginBottom: '1rem', letterSpacing: '0.04em', textTransform: 'uppercase' }}>{col.title}</h4>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.55rem' }}>
                 {col.links.map((l, j) => (
                   <a key={j} href={l.href || '#'}
                     style={{ color: '#64748b', fontSize: '0.88rem', textDecoration: 'none', transition: 'color 0.2s' }}
@@ -119,9 +122,9 @@ export default function FooterBlock({ block, design }) {
           ))}
         </div>
         <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: '1.5rem' }}>
-          <div className="footer-bottom">
+          <div className="fb-bottom">
             <p style={{ color: '#94a3b8', fontSize: '0.8rem' }}>© {new Date().getFullYear()} {block.brand || 'המותג שלך'}. כל הזכויות שמורות.</p>
-            <div className="footer-bottom-links">
+            <div className="fb-bottom-links">
               {['מדיניות פרטיות', 'תנאי שימוש', 'נגישות'].map((t, i) => (
                 <a key={i} href="#" style={{ color: '#94a3b8', fontSize: '0.8rem', textDecoration: 'none' }}>{t}</a>
               ))}

@@ -1,4 +1,5 @@
 // About, FAQ, Team, CTA, Gallery, Steps, LogoBar, Video blocks
+import { useState } from 'react';
 
 export function AboutBlock({ block, design }) {
   const accent = design?.accentColor || '#6366f1';
@@ -199,17 +200,44 @@ export function GalleryBlock({ block, design }) {
   const font = design?.fontFamily || 'Heebo';
   const darkText = design?.darkText || '#0f172a';
   const lightBg = design?.lightBg || '#f8fafc';
-  const radius = '16px';
+  const [lightboxIdx, setLightboxIdx] = useState(null);
+  const images = block.images || [];
+
+  const galleryCss = `
+    .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+    @media (max-width: 767px) {
+      .gallery-grid { grid-template-columns: 1fr 1fr !important; gap: 0.5rem; }
+    }
+    .gallery-item { border-radius: 14px; overflow: hidden; aspect-ratio: 4/3; background: #e2e8f0; cursor: pointer; position: relative; }
+    .gallery-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.35s ease; }
+    .gallery-item:hover img { transform: scale(1.06); }
+    .gallery-item-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0); transition: background 0.3s; display: flex; align-items: center; justify-content: center; }
+    .gallery-item:hover .gallery-item-overlay { background: rgba(0,0,0,0.25); }
+    .gallery-zoom-icon { opacity: 0; transition: opacity 0.3s; color: #fff; font-size: 1.5rem; }
+    .gallery-item:hover .gallery-zoom-icon { opacity: 1; }
+    .gallery-lightbox { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.92); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .gallery-lightbox img { max-width: 100%; max-height: 90vh; border-radius: 12px; object-fit: contain; }
+    .gallery-lb-close { position: absolute; top: 1rem; right: 1rem; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.15); border: none; cursor: pointer; color: #fff; font-size: 1.25rem; display: flex; align-items: center; justify-content: center; }
+    .gallery-lb-prev, .gallery-lb-next { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; background: rgba(255,255,255,0.15); border: none; cursor: pointer; color: #fff; font-size: 1.25rem; display: flex; align-items: center; justify-content: center; }
+    .gallery-lb-prev { right: 1rem; }
+    .gallery-lb-next { left: 1rem; }
+  `;
 
   return (
-    <section style={{ background: lightBg, padding: '96px 40px', fontFamily: `'${font}', sans-serif` }}>
+    <section style={{ background: lightBg, padding: '4rem 20px', fontFamily: `'${font}', sans-serif` }}>
+      <style>{galleryCss}</style>
       <div style={{ maxWidth: 1100, margin: '0 auto' }}>
-        {block.title && <h2 style={{ fontSize: '2.25rem', fontWeight: 800, color: darkText, textAlign: 'center', marginBottom: '2.5rem', letterSpacing: '-0.025em' }}>{block.title}</h2>}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem' }}>
-          {(block.images || []).map((img, i) => (
-            <div key={i} style={{ borderRadius: radius, overflow: 'hidden', aspectRatio: '4/3', background: '#e2e8f0' }}>
+        {block.title && <h2 style={{ fontSize: '2.25rem', fontWeight: 800, color: darkText, textAlign: 'center', marginBottom: '2rem', letterSpacing: '-0.025em' }}>{block.title}</h2>}
+        <div className="gallery-grid">
+          {images.map((img, i) => (
+            <div key={i} className="gallery-item" onClick={() => img.src && setLightboxIdx(i)}>
               {img.src ? (
-                <img src={img.src} alt={img.alt || ''} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', transition: 'transform 0.3s' }} />
+                <>
+                  <img src={img.src} alt={img.alt || ''} loading="lazy" />
+                  <div className="gallery-item-overlay">
+                    <span className="gallery-zoom-icon">🔍</span>
+                  </div>
+                </>
               ) : (
                 <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#94a3b8', fontSize: '2rem' }}>🖼️</div>
               )}
@@ -217,6 +245,20 @@ export function GalleryBlock({ block, design }) {
           ))}
         </div>
       </div>
+
+      {/* Lightbox */}
+      {lightboxIdx !== null && (
+        <div className="gallery-lightbox" onClick={() => setLightboxIdx(null)}>
+          <button className="gallery-lb-close" onClick={() => setLightboxIdx(null)}>✕</button>
+          {lightboxIdx > 0 && (
+            <button className="gallery-lb-prev" onClick={e => { e.stopPropagation(); setLightboxIdx(i => i - 1); }}>‹</button>
+          )}
+          {lightboxIdx < images.length - 1 && (
+            <button className="gallery-lb-next" onClick={e => { e.stopPropagation(); setLightboxIdx(i => i + 1); }}>›</button>
+          )}
+          <img src={images[lightboxIdx]?.src} alt={images[lightboxIdx]?.alt || ''} onClick={e => e.stopPropagation()} />
+        </div>
+      )}
     </section>
   );
 }
