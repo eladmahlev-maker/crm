@@ -3,6 +3,7 @@
 // Each block has: id, type, label, category, variant, defaultData
 
 export const BLOCK_CATEGORIES = [
+  { id: 'navbar',      label: '🧭 תפריט',           icon: 'Menu' },
   { id: 'hero',        label: '🦸 Hero',           icon: 'Sparkles' },
   { id: 'about',       label: '👤 אודות',           icon: 'User' },
   { id: 'features',    label: '⚡ יתרונות',         icon: 'Zap' },
@@ -18,9 +19,74 @@ export const BLOCK_CATEGORIES = [
   { id: 'logo_bar',    label: '🏆 לוגואים',         icon: 'Award' },
   { id: 'video',       label: '🎬 וידאו',            icon: 'Play' },
   { id: 'steps',       label: '📋 שלבים',            icon: 'List' },
+  { id: 'footer',      label: '🔻 פוטר',             icon: 'AlignBottom' },
 ];
 
 export const BLOCK_TEMPLATES = [
+
+  // ═══════════════════════════════════════════
+  // NAVBAR
+  // ═══════════════════════════════════════════
+  {
+    id: 'navbar_light',
+    category: 'navbar',
+    variant: 1,
+    label: 'תפריט בהיר',
+    thumbnail: '🧭',
+    defaultData: {
+      type: 'navbar',
+      variant: 'light',
+      brand: 'המותג שלך',
+      logo: '',
+      links: [
+        { label: 'ראשי', href: '#' },
+        { label: 'אודות', href: '#' },
+        { label: 'שירותים', href: '#' },
+        { label: 'צור קשר', href: '#' },
+      ],
+      cta: 'התחל עכשיו',
+    }
+  },
+  {
+    id: 'navbar_dark',
+    category: 'navbar',
+    variant: 2,
+    label: 'תפריט כהה',
+    thumbnail: '🌑',
+    defaultData: {
+      type: 'navbar',
+      variant: 'dark',
+      brand: 'המותג שלך',
+      logo: '',
+      links: [
+        { label: 'ראשי', href: '#' },
+        { label: 'אודות', href: '#' },
+        { label: 'שירותים', href: '#' },
+        { label: 'צור קשר', href: '#' },
+      ],
+      cta: 'התחל עכשיו',
+    }
+  },
+  {
+    id: 'navbar_transparent',
+    category: 'navbar',
+    variant: 3,
+    label: 'תפריט שקוף',
+    thumbnail: '💎',
+    defaultData: {
+      type: 'navbar',
+      variant: 'transparent',
+      brand: 'המותג שלך',
+      logo: '',
+      links: [
+        { label: 'ראשי', href: '#' },
+        { label: 'אודות', href: '#' },
+        { label: 'שירותים', href: '#' },
+        { label: 'צור קשר', href: '#' },
+      ],
+      cta: 'צור קשר',
+    }
+  },
 
   // ═══════════════════════════════════════════
   // HERO
@@ -627,6 +693,68 @@ export const BLOCK_TEMPLATES = [
   // ═══════════════════════════════════════════
   // STEPS
   // ═══════════════════════════════════════════
+  // ═══════════════════════════════════════════
+  // FOOTER
+  // ═══════════════════════════════════════════
+  {
+    id: 'footer_columns',
+    category: 'footer',
+    variant: 1,
+    label: 'פוטר עמודות',
+    thumbnail: '🔻',
+    defaultData: {
+      type: 'footer',
+      variant: 'columns',
+      brand: 'המותג שלך',
+      description: 'תיאור קצר של החברה ומה שאנחנו מציעים ללקוחותינו.',
+      email: 'info@example.com',
+      phone: '050-0000000',
+      columns: [
+        { title: 'המוצר', links: [{ label: 'תכונות', href: '#' }, { label: 'מחירים', href: '#' }, { label: 'בלוג', href: '#' }] },
+        { title: 'חברה', links: [{ label: 'אודות', href: '#' }, { label: 'צוות', href: '#' }, { label: 'קריירה', href: '#' }] },
+        { title: 'תמיכה', links: [{ label: 'צור קשר', href: '#' }, { label: 'מדריכים', href: '#' }, { label: 'שאלות נפוצות', href: '#' }] },
+      ],
+    }
+  },
+  {
+    id: 'footer_dark',
+    category: 'footer',
+    variant: 2,
+    label: 'פוטר כהה',
+    thumbnail: '🌑',
+    defaultData: {
+      type: 'footer',
+      variant: 'dark',
+      brand: 'המותג שלך',
+      description: 'תיאור קצר של החברה ומה שאנחנו מציעים ללקוחותינו.',
+      email: 'info@example.com',
+      phone: '050-0000000',
+      columns: [
+        { title: 'מוצר', links: [{ label: 'תכונות', href: '#' }, { label: 'מחירים', href: '#' }] },
+        { title: 'חברה', links: [{ label: 'אודות', href: '#' }, { label: 'צוות', href: '#' }] },
+        { title: 'משפטי', links: [{ label: 'פרטיות', href: '#' }, { label: 'תנאי שימוש', href: '#' }] },
+      ],
+    }
+  },
+  {
+    id: 'footer_minimal',
+    category: 'footer',
+    variant: 3,
+    label: 'פוטר מינימלי',
+    thumbnail: '➖',
+    defaultData: {
+      type: 'footer',
+      variant: 'minimal',
+      brand: 'המותג שלך',
+      links: [
+        { label: 'ראשי', href: '#' },
+        { label: 'אודות', href: '#' },
+        { label: 'צור קשר', href: '#' },
+        { label: 'מדיניות פרטיות', href: '#' },
+      ],
+    }
+  },
+
   {
     id: 'steps_numbered',
     category: 'steps',
