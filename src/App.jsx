@@ -22,6 +22,7 @@ import Websites from '@/pages/Websites';
 import WebsiteBuilder from '@/pages/WebsiteBuilder';
 import WebsitePreview from '@/pages/WebsitePreview';
 import BlogPostPreview from '@/pages/BlogPostPreview';
+import AdminDashboard from '@/pages/AdminDashboard';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -59,6 +60,7 @@ const AuthenticatedApp = () => {
         <Route path="/reports" element={<Reports />} />
         <Route path="/automation" element={<Automation />} />
         <Route path="/settings" element={<Settings />} />
+        <Route path="/admin" element={<AdminDashboard />} />
       </Route>
       <Route path="/landing-page-preview" element={<LandingPagePreview />} />
       <Route path="/website-builder" element={<WebsiteBuilder />} />

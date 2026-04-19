@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { Search, Globe, Share2 } from 'lucide-react';
+import { Search, Globe, Share2, Upload, ImageIcon } from 'lucide-react';
 
 export default function SEOPanel({ activePage, website, onSaved }) {
   const [data, setData] = useState({
@@ -15,6 +15,18 @@ export default function SEOPanel({ activePage, website, onSaved }) {
     og_image: activePage?.og_image || '',
   });
   const [saving, setSaving] = useState(false);
+  const [faviconUrl, setFaviconUrl] = useState(website?.favicon_url || '');
+  const [uploadingFavicon, setUploadingFavicon] = useState(false);
+
+  const uploadFavicon = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingFavicon(true);
+    const { file_url } = await base44.integrations.Core.UploadFile({ file });
+    setFaviconUrl(file_url);
+    await base44.entities.Website.update(website.id, { favicon_url: file_url });
+    setUploadingFavicon(false);
+  };
 
   const save = async () => {
     setSaving(true);
@@ -102,6 +114,38 @@ export default function SEOPanel({ activePage, website, onSaved }) {
           />
           {data.og_image && (
             <img src={data.og_image} alt="" className="mt-1.5 rounded-lg w-full h-20 object-cover" />
+          )}
+        </div>
+
+        {/* Favicon */}
+        <div className="border-t border-gray-100 pt-3">
+          <p className="text-[10px] font-bold text-gray-400 uppercase mb-2 flex items-center gap-1">
+            <ImageIcon className="w-3 h-3" /> Favicon האתר
+          </p>
+          <div className="flex items-center gap-2">
+            {faviconUrl ? (
+              <img src={faviconUrl} alt="favicon" className="w-8 h-8 rounded object-contain border border-gray-200 bg-white p-0.5" />
+            ) : (
+              <div className="w-8 h-8 rounded border border-dashed border-gray-300 flex items-center justify-center">
+                <Globe className="w-4 h-4 text-gray-400" />
+              </div>
+            )}
+            <label className="flex-1">
+              <div className={`h-7 text-xs flex items-center justify-center gap-1 rounded-lg border cursor-pointer transition-colors ${uploadingFavicon ? 'border-gray-300 text-gray-400' : 'border-indigo-400/50 text-indigo-400 hover:bg-indigo-50'}`}>
+                <Upload className="w-3 h-3" />
+                {uploadingFavicon ? 'מעלה...' : 'העלה Favicon (32×32)'}
+              </div>
+              <input type="file" accept="image/*,.ico" className="hidden" onChange={uploadFavicon} disabled={uploadingFavicon} />
+            </label>
+          </div>
+          {faviconUrl && (
+            <Input
+              value={faviconUrl}
+              onChange={e => setFaviconUrl(e.target.value)}
+              className="h-7 text-xs mt-1.5"
+              dir="ltr"
+              placeholder="URL של ה-Favicon"
+            />
           )}
         </div>
 

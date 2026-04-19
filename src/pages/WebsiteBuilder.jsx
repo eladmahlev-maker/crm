@@ -187,14 +187,14 @@ export default function WebsiteBuilder() {
       <div className="flex flex-1 overflow-hidden">
         {/* Left Panel */}
         <div className="w-64 bg-gray-900 border-l border-gray-800 flex flex-col shrink-0 overflow-hidden">
-          {/* Panel tabs */}
-          <div className="flex border-b border-gray-800">
+          {/* Panel tabs - 2-row grid */}
+          <div className="grid grid-cols-6 border-b border-gray-800 shrink-0">
             {[
               { id: 'blocks', label: 'בלוקים', icon: Layout },
               { id: 'pages', label: 'עמודים', icon: FileText },
               { id: 'blog', label: 'בלוג', icon: BookOpen },
               { id: 'seo', label: 'SEO', icon: Search },
-              { id: 'analytics', label: 'אנליטיקס', icon: BarChart2 },
+              { id: 'analytics', label: 'סטטיסטיקה', icon: BarChart2 },
               { id: 'leads', label: 'לידים', icon: MessageCircle },
               { id: 'schema', label: 'Schema', icon: Code },
               { id: 'sitemap', label: 'Sitemap', icon: Map },
@@ -205,10 +205,11 @@ export default function WebsiteBuilder() {
               <button
                 key={id}
                 onClick={() => setLeftPanel(id)}
-                className={`flex-1 flex flex-col items-center gap-0.5 py-2.5 text-xs font-semibold transition-colors ${leftPanel === id ? 'text-primary border-b-2 border-primary bg-primary/5' : 'text-gray-500 hover:text-gray-300'}`}
+                title={label}
+                className={`flex flex-col items-center gap-0.5 py-2 px-1 text-[9px] font-semibold transition-colors border-b border-gray-800/50 ${leftPanel === id ? 'text-primary bg-primary/10' : 'text-gray-500 hover:text-gray-300 hover:bg-white/5'}`}
               >
-                <PanelIcon className="w-3.5 h-3.5" />
-                {label}
+                <PanelIcon className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate w-full text-center">{label}</span>
               </button>
             ))}
           </div>

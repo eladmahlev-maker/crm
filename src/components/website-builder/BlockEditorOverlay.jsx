@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { X, GripVertical, Trash2, ChevronUp, ChevronDown, Settings, Plus, Monitor, Tablet, Smartphone } from 'lucide-react';
+import { X, GripVertical, Trash2, ChevronUp, ChevronDown, Settings, Plus, Monitor, Tablet, Smartphone, Tag } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
@@ -120,8 +120,31 @@ const DEFAULT_ITEMS = {
   faq:     { q: 'שאלה?', a: 'תשובה' },
 };
 
+// Heading tag selector for title/subtitle fields
+function HeadingTagSelector({ value = '', onChange }) {
+  const tags = ['h1', 'h2', 'h3', 'h4', 'p'];
+  return (
+    <div className="flex gap-1 mt-1">
+      {tags.map(tag => (
+        <button
+          key={tag}
+          onClick={() => onChange(value === tag ? '' : tag)}
+          className={`px-2 py-0.5 text-[10px] font-bold rounded border transition-all ${
+            value === tag
+              ? 'border-indigo-500 bg-indigo-500/20 text-indigo-300'
+              : 'border-gray-700 text-gray-600 hover:border-gray-500 hover:text-gray-400'
+          }`}
+        >
+          {tag.toUpperCase()}
+        </button>
+      ))}
+      <span className="text-[9px] text-gray-600 self-center mr-1">תייג כ-heading לגוגל</span>
+    </div>
+  );
+}
+
 // Fields to skip entirely
-const SKIP_FIELDS = new Set(['id', 'type', 'variant', 'templateId', 'bg_style', 'hide_on']);
+const SKIP_FIELDS = new Set(['id', 'type', 'variant', 'templateId', 'bg_style', 'hide_on', 'heading_tags']);
 
 // Device visibility selector
 function DeviceVisibilityEditor({ value = [], onChange }) {
@@ -216,13 +239,21 @@ export function BlockContentEditor({ block, onChange, onClose }) {
 
           // String or number
           if (typeof val === 'string' || typeof val === 'number') {
+            const isHeadingField = ['title', 'subtitle', 'heading', 'subheading'].includes(key);
             return (
-              <StrField
-                key={key}
-                fieldKey={key}
-                value={val}
-                onChange={v => update(key, v)}
-              />
+              <div key={key}>
+                <StrField
+                  fieldKey={key}
+                  value={val}
+                  onChange={v => update(key, v)}
+                />
+                {isHeadingField && (
+                  <HeadingTagSelector
+                    value={(data.heading_tags || {})[key] || ''}
+                    onChange={tag => update('heading_tags', { ...(data.heading_tags || {}), [key]: tag })}
+                  />
+                )}
+              </div>
             );
           }
 
