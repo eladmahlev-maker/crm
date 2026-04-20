@@ -21,6 +21,10 @@ Deno.serve(async (req) => {
     .map(line => line.trim() === '' ? '<br/>' : `<p style="margin:0 0 12px 0;line-height:1.7;">${line}</p>`)
     .join('');
 
+  const fromName = campaign.from_name || 'מערכת הדיוור';
+  const isEnglish = /^[\x00-\x7F\s]+$/.test(fromName);
+  const headerAlign = isEnglish ? 'center' : 'right';
+
   const htmlBody = `<!DOCTYPE html>
 <html dir="rtl" lang="he">
 <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
@@ -33,8 +37,8 @@ Deno.serve(async (req) => {
           <p style="margin:0;color:#fff;font-size:13px;font-weight:700;">⚗️ זהו מייל ניסיון בלבד — לא נשלח לרשימת התפוצה</p>
         </td></tr>
         <!-- Header -->
-        <tr><td style="background:linear-gradient(135deg,#6366f1,#a855f7);padding:32px 40px;text-align:right;">
-          <h1 style="margin:0;color:#ffffff;font-size:22px;font-weight:700;">${campaign.from_name || 'מערכת הדיוור'}</h1>
+        <tr><td style="background:linear-gradient(135deg,#6366f1,#a855f7);padding:32px 40px;text-align:${headerAlign};">
+          <h1 style="margin:0;color:#ffffff;font-size:22px;font-weight:700;">${fromName}</h1>
         </td></tr>
         <!-- Body -->
         <tr><td style="padding:36px 40px;color:#1e293b;font-size:15px;text-align:right;line-height:1.7;">
