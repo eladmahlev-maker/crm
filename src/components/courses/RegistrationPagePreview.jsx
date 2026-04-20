@@ -87,13 +87,13 @@ function VideoBlock({ block, design }) {
 
 function PainBlock({ block, design }) {
   return (
-    <div style={{ padding: '56px 32px', background: bg(design), textAlign: 'right' }}>
+    <div style={{ padding: '56px 32px', background: `linear-gradient(180deg, ${bg(design)}, ${bg2(design)})`, textAlign: 'right' }}>
       <h2 style={{ fontSize: 28, fontWeight: 900, color: '#fff', marginBottom: 32, textAlign: 'center', textShadow: `0 0 20px ${accent(design)}30` }}>{block.title}</h2>
       <div style={{ display: 'grid', gap: 16, maxWidth: 680, margin: '0 auto' }}>
         {(block.points || []).map((p, i) => (
-          <div key={i} style={{ display: 'flex', gap: 16, alignItems: 'flex-start', padding: '20px 24px', background: `linear-gradient(135deg, ${accentSecondary}08, ${accent(design)}08)`, borderRadius: 12, border: `1.5px solid ${accent(design)}40`, transition: 'all 0.3s' }}>
+          <div key={i} style={{ display: 'flex', gap: 16, alignItems: 'flex-start', padding: '20px 24px', background: `linear-gradient(135deg, ${accent(design)}08, ${accentSecondary}08)`, borderRadius: 12, border: `1.5px solid ${accent(design)}40`, boxShadow: `inset 0 0 20px ${accent(design)}05`, transition: 'all 0.3s' }}>
             <span style={{ fontSize: 28, flexShrink: 0, lineHeight: 1 }}>{p.icon}</span>
-            <p style={{ margin: 0, color: 'rgba(255,255,255,0.85)', fontSize: 15, lineHeight: 1.6, fontWeight: 500 }}>{p.text}</p>
+            <p style={{ margin: 0, color: 'rgba(255,255,255,0.9)', fontSize: 15, lineHeight: 1.6, fontWeight: 500 }}>{p.text}</p>
           </div>
         ))}
       </div>
