@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { Sparkles, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { Sparkles, ChevronLeft, ChevronRight, Loader2, Lightbulb } from 'lucide-react';
+import PromptGeneratorDialog from '@/components/courses/PromptGeneratorDialog';
 
 const STEPS = [
   {
@@ -61,6 +62,7 @@ export default function AIRegistrationWizard({ course, onGenerated, savedAnswers
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState(savedAnswers || {});
   const [generating, setGenerating] = useState(false);
+  const [showPromptGenerator, setShowPromptGenerator] = useState(false);
 
   const currentStep = STEPS[step];
   const isLast = step === STEPS.length - 1;
@@ -172,7 +174,13 @@ export default function AIRegistrationWizard({ course, onGenerated, savedAnswers
             <Sparkles className="w-4 h-4 text-primary" />
             <span className="text-sm font-semibold text-primary">יצירת דף הרשמה עם AI</span>
           </div>
-          <span className="text-xs text-muted-foreground">{step + 1} / {STEPS.length}</span>
+          <button
+            onClick={() => setShowPromptGenerator(true)}
+            className="text-xs text-primary hover:text-primary/80 flex items-center gap-1 transition-colors"
+            title="יוצר פרומפט מותאם עם ChatGPT"
+          >
+            <Lightbulb className="w-3.5 h-3.5" /> טיפ
+          </button>
         </div>
         <div className="w-full h-1.5 bg-border rounded-full overflow-hidden">
           <div
@@ -239,6 +247,8 @@ export default function AIRegistrationWizard({ course, onGenerated, savedAnswers
           )}
         </div>
       </div>
+
+      <PromptGeneratorDialog open={showPromptGenerator} onClose={() => setShowPromptGenerator(false)} />
     </div>
   );
 }
