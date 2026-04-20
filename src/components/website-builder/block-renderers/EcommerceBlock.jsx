@@ -72,7 +72,9 @@ export default function EcommerceBlock({ block, design }) {
                 <div style={{ width: '100%', aspectRatio: '4/3', background: `${accent}10`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2.5rem' }}>🛍️</div>
               )}
               <div style={{ padding: '1rem', display: 'flex', flexDirection: 'column', flex: 1 }}>
-                {product.badge && <span style={{ background: `${accent}15`, color: accent, fontSize: '0.72rem', fontWeight: 700, padding: '0.2rem 0.6rem', borderRadius: 6, marginBottom: '0.5rem', display: 'inline-block' }}>{product.badge}</span>}
+                <div style={{ height: '1.6rem', marginBottom: '0.5rem' }}>
+                  {product.badge && <span style={{ background: `${accent}15`, color: accent, fontSize: '0.72rem', fontWeight: 700, padding: '0.2rem 0.6rem', borderRadius: 6, display: 'inline-block' }}>{product.badge}</span>}
+                </div>
                 <div style={{ flex: 1 }}>
                   <h3 style={{ fontWeight: 700, color: darkText, fontSize: '0.95rem', marginBottom: '0.25rem' }}>{product.name}</h3>
                   {product.desc && <p style={{ color: '#94a3b8', fontSize: '0.8rem', lineHeight: 1.5, margin: 0 }}>{product.desc}</p>}
