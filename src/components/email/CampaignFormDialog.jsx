@@ -107,13 +107,14 @@ export default function CampaignFormDialog({ open, onClose, editing, onSaved }) 
                 value={form.html_content}
                 onChange={e => set('html_content', e.target.value)}
                 className="resize-none h-64 text-sm font-mono"
+              dir="rtl"
                 placeholder={`שלום {{name}},\n\nכאן תוכן המייל שלך...\n\nתודה!`}
               />
             </div>
             {form.html_content && (
               <div>
                 <Label className="text-xs text-muted-foreground mb-2 block">תצוגה מקדימה</Label>
-                <div className="border border-border rounded-xl p-4 bg-muted/20 text-sm whitespace-pre-wrap max-h-40 overflow-y-auto">
+                <div className="border border-border rounded-xl p-4 bg-muted/20 text-sm whitespace-pre-wrap max-h-40 overflow-y-auto" dir="rtl">
                   {form.html_content.replace(/\{\{name\}\}/g, 'ישראל ישראלי')}
                 </div>
               </div>
