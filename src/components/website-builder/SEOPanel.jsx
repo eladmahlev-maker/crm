@@ -4,7 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { Search, Globe, Share2, Upload, ImageIcon } from 'lucide-react';
+import { Search, Globe, Share2, Upload, ImageIcon, Tag, Shield, Link } from 'lucide-react';
 
 export default function SEOPanel({ activePage, website, onSaved }) {
   const [data, setData] = useState({
@@ -13,6 +13,10 @@ export default function SEOPanel({ activePage, website, onSaved }) {
     og_title: activePage?.og_title || '',
     og_description: activePage?.og_description || '',
     og_image: activePage?.og_image || '',
+    keywords: activePage?.keywords || '',
+    canonical_url: activePage?.canonical_url || '',
+    robots: activePage?.robots || 'index, follow',
+    schema_type: activePage?.schema_type || 'WebPage',
   });
   const [saving, setSaving] = useState(false);
   const [faviconUrl, setFaviconUrl] = useState(website?.favicon_url || '');
@@ -115,6 +119,63 @@ export default function SEOPanel({ activePage, website, onSaved }) {
           {data.og_image && (
             <img src={data.og_image} alt="" className="mt-1.5 rounded-lg w-full h-20 object-cover" />
           )}
+        </div>
+
+        {/* Keywords */}
+        <div className="border-t border-gray-100 pt-3">
+          <p className="text-[10px] font-bold text-gray-400 uppercase mb-2 flex items-center gap-1">
+            <Tag className="w-3 h-3" /> מילות מפתח וטכני
+          </p>
+        </div>
+        <div>
+          <Label className="text-xs text-gray-400 mb-1 block">מילות מפתח (keywords)</Label>
+          <Input
+            value={data.keywords}
+            onChange={e => setData(d => ({ ...d, keywords: e.target.value }))}
+            placeholder="שיווק, פרסום, לידים..."
+            className="h-8 text-xs"
+          />
+          <p className="text-[10px] text-gray-400 mt-0.5">הפרד במפסיק</p>
+        </div>
+        <div>
+          <Label className="text-xs text-gray-400 mb-1 block flex items-center gap-1"><Link className="w-3 h-3" /> Canonical URL</Label>
+          <Input
+            value={data.canonical_url}
+            onChange={e => setData(d => ({ ...d, canonical_url: e.target.value }))}
+            placeholder="https://yoursite.com/page"
+            className="h-8 text-xs"
+            dir="ltr"
+          />
+        </div>
+        <div className="flex gap-2">
+          <div className="flex-1">
+            <Label className="text-xs text-gray-400 mb-1 block flex items-center gap-1"><Shield className="w-3 h-3" /> Robots</Label>
+            <select
+              value={data.robots}
+              onChange={e => setData(d => ({ ...d, robots: e.target.value }))}
+              className="w-full h-8 text-xs bg-card border border-input rounded-xl px-2"
+            >
+              <option value="index, follow">index, follow (ברירת מחדל)</option>
+              <option value="noindex, follow">noindex, follow</option>
+              <option value="index, nofollow">index, nofollow</option>
+              <option value="noindex, nofollow">noindex, nofollow</option>
+            </select>
+          </div>
+          <div className="flex-1">
+            <Label className="text-xs text-gray-400 mb-1 block">סוג Schema</Label>
+            <select
+              value={data.schema_type}
+              onChange={e => setData(d => ({ ...d, schema_type: e.target.value }))}
+              className="w-full h-8 text-xs bg-card border border-input rounded-xl px-2"
+            >
+              <option value="WebPage">WebPage</option>
+              <option value="LocalBusiness">LocalBusiness</option>
+              <option value="Service">Service</option>
+              <option value="Product">Product</option>
+              <option value="Article">Article</option>
+              <option value="FAQPage">FAQPage</option>
+            </select>
+          </div>
         </div>
 
         {/* Favicon */}

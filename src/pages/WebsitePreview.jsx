@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
 import BlockRenderer from '@/components/website-builder/BlockRenderer';
 
@@ -11,6 +11,8 @@ export default function WebsitePreview() {
   const [pages, setPages] = useState([]);
   const [activePage, setActivePage] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [popup, setPopup] = useState({ visible: false, submitted: false, name: '', phone: '' });
+  const popupTimerRef = useRef(null);
 
   useEffect(() => {
     const load = async () => {
@@ -27,9 +29,17 @@ export default function WebsitePreview() {
       setActivePage(targetPage || null);
       if (site) base44.entities.Website.update(websiteId, { views: (site.views || 0) + 1 });
       setLoading(false);
+
+      // Popup timer
+      const ls = site?.lead_settings || {};
+      if (ls.popup_enabled) {
+        const delay = (ls.popup_delay || 5) * 1000;
+        popupTimerRef.current = setTimeout(() => setPopup(p => ({ ...p, visible: true })), delay);
+      }
     };
     if (websiteId) load();
     else setLoading(false);
+    return () => clearTimeout(popupTimerRef.current);
   }, [websiteId, pageId]);
 
   if (loading) {
@@ -57,9 +67,34 @@ export default function WebsitePreview() {
     ? `https://wa.me/${leadSettings.whatsapp_number.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(leadSettings.whatsapp_message || '')}`
     : null;
 
+  const submitPopup = async (e) => {
+    e.preventDefault();
+    await base44.entities.Lead.create({
+      name: popup.name, phone: popup.phone,
+      source: 'website', status: 'new',
+      notes: 'ליד מפופאפ',
+    });
+    setPopup(p => ({ ...p, submitted: true }));
+    setTimeout(() => setPopup(p => ({ ...p, visible: false })), 2000);
+  };
+
   return (
     <div dir="rtl" style={{ fontFamily: `'${font}', sans-serif`, background: design.lightBg || '#fff', minHeight: '100vh', overflowX: 'hidden', maxWidth: '100vw' }}>
+      {/* Performance: preconnect */}
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       <link rel="stylesheet" href={fontUrl} />
+
+      {/* SEO meta tags */}
+      {activePage?.headline && <title>{activePage.headline}</title>}
+      {activePage?.meta_description && <meta name="description" content={activePage.meta_description} />}
+      {activePage?.keywords && <meta name="keywords" content={activePage.keywords} />}
+      {activePage?.robots && <meta name="robots" content={activePage.robots} />}
+      {activePage?.canonical_url && <link rel="canonical" href={activePage.canonical_url} />}
+      {activePage?.og_title && <meta property="og:title" content={activePage.og_title} />}
+      {activePage?.og_description && <meta property="og:description" content={activePage.og_description} />}
+      {activePage?.og_image && <meta property="og:image" content={activePage.og_image} />}
+      {website?.favicon_url && <link rel="icon" href={website.favicon_url} />}
 
       {/* Tracking pixels */}
       {leadSettings.facebook_pixel && (
@@ -73,6 +108,18 @@ export default function WebsitePreview() {
           <script async src={`https://www.googletagmanager.com/gtag/js?id=${leadSettings.google_analytics_id}`} />
           <script dangerouslySetInnerHTML={{ __html: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${leadSettings.google_analytics_id}');` }} />
         </>
+      )}
+      {/* TikTok Pixel */}
+      {leadSettings.tiktok_pixel && (
+        <script dangerouslySetInnerHTML={{ __html: `
+          !function(w,d,t){w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=['page','track','identify','instances','debug','on','off','once','ready','alias','group','enableCookie','disableCookie'];ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e};ttq.load=function(e,n){var i='https://analytics.tiktok.com/i18n/pixel/events.js';ttq._i=ttq._i||{};ttq._i[e]=[];ttq._i[e]._u=i;ttq._t=ttq._t||{};ttq._t[e]=+new Date;ttq._o=ttq._o||{};ttq._o[e]=n||{};var o=document.createElement('script');o.type='text/javascript';o.async=!0;o.src=i+'?sdkid='+e+'&lib='+t;var a=document.getElementsByTagName('script')[0];a.parentNode.insertBefore(o,a)};ttq.load('${leadSettings.tiktok_pixel}');ttq.page();}(window,document,'ttq');
+        ` }} />
+      )}
+      {/* Hotjar */}
+      {leadSettings.hotjar_id && (
+        <script dangerouslySetInnerHTML={{ __html: `
+          (function(h,o,t,j,a,r){h.hj=h.hj||function(){(h.hj.q=h.hj.q||[]).push(arguments)};h._hjSettings={hjid:${leadSettings.hotjar_id},hjsv:6};a=o.getElementsByTagName('head')[0];r=o.createElement('script');r.async=1;r.src=t+h._hjSettings.hjid+j+h._hjSettings.hjsv;a.appendChild(r);})(window,document,'https://static.hotjar.com/c/hotjar-','.js?sv=');
+        ` }} />
       )}
       {leadSettings.custom_head_code && (
         <div dangerouslySetInnerHTML={{ __html: leadSettings.custom_head_code }} />
@@ -148,6 +195,33 @@ export default function WebsitePreview() {
         <footer style={{ background: '#020617', padding: '40px', textAlign: 'center', borderTop: '1px solid rgba(255,255,255,0.04)' }}>
           <p style={{ fontSize: '0.8rem', color: '#1e293b' }}>© {new Date().getFullYear()} {website.name} — כל הזכויות שמורות</p>
         </footer>
+      )}
+
+      {/* Lead Popup */}
+      {popup.visible && (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 9998, background: 'rgba(0,0,0,0.6)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }} onClick={() => setPopup(p => ({ ...p, visible: false }))}>
+          <div style={{ background: '#fff', borderRadius: 24, padding: '2rem', maxWidth: 400, width: '100%', fontFamily: `'${font}', sans-serif`, direction: 'rtl' }} onClick={e => e.stopPropagation()}>
+            {popup.submitted ? (
+              <div style={{ textAlign: 'center', padding: '1rem' }}>
+                <div style={{ fontSize: '2.5rem', marginBottom: '0.75rem' }}>🎉</div>
+                <p style={{ fontWeight: 700, color: '#0f172a' }}>תודה! נחזור אליך בקרוב</p>
+              </div>
+            ) : (
+              <>
+                <button onClick={() => setPopup(p => ({ ...p, visible: false }))} style={{ position: 'absolute', top: 12, left: 12, background: '#f1f5f9', border: 'none', borderRadius: 8, width: 28, height: 28, cursor: 'pointer', fontSize: '1rem' }}>✕</button>
+                <h3 style={{ fontWeight: 800, fontSize: '1.3rem', color: '#0f172a', marginBottom: '0.4rem' }}>{leadSettings.popup_title || 'רוצה לשמוע עוד?'}</h3>
+                <p style={{ color: '#64748b', fontSize: '0.9rem', marginBottom: '1.25rem' }}>{leadSettings.popup_subtitle || 'השאר פרטים ונחזור אליך'}</p>
+                <form onSubmit={submitPopup} style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+                  <input required value={popup.name} onChange={e => setPopup(p => ({ ...p, name: e.target.value }))} placeholder="שם מלא" style={{ height: 42, border: '1px solid #e2e8f0', borderRadius: 10, padding: '0 0.75rem', fontSize: '0.9rem', outline: 'none', fontFamily: `'${font}', sans-serif` }} />
+                  <input required value={popup.phone} onChange={e => setPopup(p => ({ ...p, phone: e.target.value }))} placeholder="טלפון" type="tel" style={{ height: 42, border: '1px solid #e2e8f0', borderRadius: 10, padding: '0 0.75rem', fontSize: '0.9rem', outline: 'none', fontFamily: `'${font}', sans-serif` }} />
+                  <button type="submit" style={{ background: `linear-gradient(135deg, ${accent}, ${accent}cc)`, color: '#fff', border: 'none', borderRadius: 12, padding: '0.85rem', fontWeight: 700, fontSize: '1rem', cursor: 'pointer', fontFamily: `'${font}', sans-serif` }}>
+                    {leadSettings.popup_cta || 'שלח פרטים'}
+                  </button>
+                </form>
+              </>
+            )}
+          </div>
+        </div>
       )}
 
       {/* WhatsApp floating button */}

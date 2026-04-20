@@ -3,16 +3,23 @@ import { base44 } from '@/api/base44Client';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { MessageCircle, Target, Code } from 'lucide-react';
+import { MessageCircle, Target, Code, Zap } from 'lucide-react';
 
 export default function LeadSettingsPanel({ websiteId, website, onSaved }) {
   const [settings, setSettings] = useState({
     whatsapp_number: '',
     whatsapp_message: 'שלום, הגעתי מהאתר ואשמח לקבל פרטים נוספים',
     facebook_pixel: '',
+    tiktok_pixel: '',
     google_ads_id: '',
     google_analytics_id: '',
+    hotjar_id: '',
     custom_head_code: '',
+    popup_enabled: false,
+    popup_delay: 5,
+    popup_title: 'רוצה לשמוע עוד?',
+    popup_subtitle: 'השאר פרטים ונחזור אליך בהקדם',
+    popup_cta: 'שלח פרטים',
   });
   const [saving, setSaving] = useState(false);
 
@@ -73,8 +80,42 @@ export default function LeadSettingsPanel({ websiteId, website, onSaved }) {
           <Target className="w-3 h-3 text-blue-400" /> פיקסלים ומעקב
         </p>
         <Field label="Facebook Pixel ID" field="facebook_pixel" placeholder="123456789012345" dir="ltr" />
+        <Field label="TikTok Pixel ID" field="tiktok_pixel" placeholder="CXXXXXXXXXXXXXXXXX" dir="ltr" />
         <Field label="Google Ads Conversion ID" field="google_ads_id" placeholder="AW-XXXXXXXXXX" dir="ltr" />
         <Field label="Google Analytics 4 ID" field="google_analytics_id" placeholder="G-XXXXXXXXXX" dir="ltr" />
+        <Field label="Hotjar Site ID" field="hotjar_id" placeholder="1234567" dir="ltr" />
+      </div>
+
+      <div className="border-t border-gray-800 pt-3 space-y-3">
+        <p className="text-[10px] font-bold text-gray-400 uppercase flex items-center gap-1">
+          <Zap className="w-3 h-3 text-yellow-400" /> פופאפ לכידת לידים
+        </p>
+        <div className="flex items-center justify-between">
+          <Label className="text-xs text-gray-400">הפעל פופאפ</Label>
+          <button
+            onClick={() => setSettings(s => ({ ...s, popup_enabled: !s.popup_enabled }))}
+            className={`w-10 h-5 rounded-full transition-colors relative ${settings.popup_enabled ? 'bg-indigo-500' : 'bg-gray-700'}`}
+          >
+            <span className={`absolute top-0.5 w-4 h-4 bg-white rounded-full transition-transform ${settings.popup_enabled ? 'translate-x-5' : 'translate-x-0.5'}`} />
+          </button>
+        </div>
+        {settings.popup_enabled && (
+          <>
+            <div>
+              <Label className="text-xs text-gray-400 mb-1 block">הצג אחרי (שניות)</Label>
+              <Input
+                type="number"
+                value={settings.popup_delay || 5}
+                onChange={e => setSettings(s => ({ ...s, popup_delay: Number(e.target.value) }))}
+                className="h-8 text-xs"
+                min="1" max="60"
+              />
+            </div>
+            <Field label="כותרת הפופאפ" field="popup_title" placeholder="רוצה לשמוע עוד?" />
+            <Field label="תת-כותרת" field="popup_subtitle" placeholder="השאר פרטים ונחזור אליך" />
+            <Field label="טקסט כפתור" field="popup_cta" placeholder="שלח פרטים" />
+          </>
+        )}
       </div>
 
       <div className="border-t border-gray-800 pt-3 space-y-3">

@@ -11,9 +11,28 @@ export default function EcommerceBlock({ block, design }) {
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [form, setForm] = useState({ name: '', phone: '', email: '' });
   const [submitted, setSubmitted] = useState(false);
+  const [activeCategory, setActiveCategory] = useState('all');
+  const [coupon, setCoupon] = useState('');
+  const [couponApplied, setCouponApplied] = useState(false);
+  const [couponError, setCouponError] = useState('');
 
   const products = block.products || [];
   const currency = block.currency || '₪';
+  const validCoupon = block.coupon_code || '';
+  const couponDiscount = block.coupon_discount || 10; // percent
+
+  // Categories
+  const categories = ['all', ...new Set(products.filter(p => p.category).map(p => p.category))];
+  const filteredProducts = activeCategory === 'all' ? products : products.filter(p => p.category === activeCategory);
+
+  const applyCoupon = () => {
+    if (coupon.trim().toUpperCase() === validCoupon.toUpperCase()) {
+      setCouponApplied(true);
+      setCouponError('');
+    } else {
+      setCouponError('קוד קופון לא תקין');
+    }
+  };
 
   const addToCart = (product) => {
     setCart(prev => {
@@ -28,7 +47,9 @@ export default function EcommerceBlock({ block, design }) {
     prev.map(i => i.id === id ? { ...i, qty: Math.max(1, i.qty + delta) } : i)
   );
 
-  const total = cart.reduce((s, i) => s + (parseFloat(i.price || 0) * i.qty), 0);
+  const subtotal = cart.reduce((s, i) => s + (parseFloat(i.price || 0) * i.qty), 0);
+  const discount = couponApplied ? subtotal * (couponDiscount / 100) : 0;
+  const total = subtotal - discount;
   const cartCount = cart.reduce((s, i) => s + i.qty, 0);
 
   const handleSubmit = async (e) => {
@@ -61,10 +82,31 @@ export default function EcommerceBlock({ block, design }) {
       <style>{css}</style>
       <div style={{ maxWidth: 1100, margin: '0 auto' }}>
         {block.title && <h2 style={{ fontSize: '2rem', fontWeight: 800, color: darkText, textAlign: 'center', marginBottom: '0.5rem', letterSpacing: '-0.025em' }}>{block.title}</h2>}
-        {block.subtitle && <p style={{ color: '#64748b', textAlign: 'center', marginBottom: '2.5rem' }}>{block.subtitle}</p>}
+        {block.subtitle && <p style={{ color: '#64748b', textAlign: 'center', marginBottom: '2rem' }}>{block.subtitle}</p>}
+
+        {/* Category filter */}
+        {categories.length > 1 && (
+          <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center', marginBottom: '2rem', flexWrap: 'wrap' }}>
+            {categories.map(cat => (
+              <button
+                key={cat}
+                onClick={() => setActiveCategory(cat)}
+                style={{
+                  padding: '0.4rem 1rem', borderRadius: 50, border: `1px solid ${activeCategory === cat ? accent : '#e2e8f0'}`,
+                  background: activeCategory === cat ? accent : '#fff',
+                  color: activeCategory === cat ? '#fff' : '#64748b',
+                  fontWeight: 600, fontSize: '0.82rem', cursor: 'pointer',
+                  fontFamily: `'${font}', sans-serif`,
+                }}
+              >
+                {cat === 'all' ? 'הכל' : cat}
+              </button>
+            ))}
+          </div>
+        )}
 
         <div className="eco-grid">
-          {products.map((product, i) => (
+          {filteredProducts.map((product, i) => (
             <div key={i} style={{ background: '#fff', borderRadius: 18, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.07)', border: '1px solid rgba(0,0,0,0.05)', display: 'flex', flexDirection: 'column' }}>
               {product.image ? (
                 <img src={product.image} alt={product.name} loading="lazy" style={{ width: '100%', aspectRatio: '4/3', objectFit: 'cover' }} />
@@ -86,18 +128,27 @@ export default function EcommerceBlock({ block, design }) {
                     </div>
                     <span style={{ fontSize: '1.2rem', fontWeight: 900, color: accent }}>{currency}{product.price}</span>
                   </div>
-                  <button
-                    onClick={() => addToCart({ ...product, id: product.id || i })}
-                    style={{ background: `linear-gradient(135deg, ${accent}, ${accent}cc)`, color: '#fff', border: 'none', borderRadius: 10, padding: '0.5rem 1rem', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer', fontFamily: `'${font}', sans-serif`, alignSelf: 'flex-end' }}
-                  >
-                    + הוסף
-                  </button>
+                  {product.stock === 0 ? (
+                    <span style={{ fontSize: '0.78rem', color: '#ef4444', fontWeight: 600, alignSelf: 'flex-end' }}>אזל המלאי</span>
+                  ) : (
+                    <button
+                      onClick={() => addToCart({ ...product, id: product.id || i })}
+                      style={{ background: `linear-gradient(135deg, ${accent}, ${accent}cc)`, color: '#fff', border: 'none', borderRadius: 10, padding: '0.5rem 1rem', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer', fontFamily: `'${font}', sans-serif`, alignSelf: 'flex-end' }}
+                    >
+                      + הוסף
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
           ))}
         </div>
 
+        {filteredProducts.length === 0 && products.length > 0 && (
+          <div style={{ textAlign: 'center', padding: '3rem', color: '#94a3b8' }}>
+            <p>אין מוצרים בקטגוריה זו</p>
+          </div>
+        )}
         {products.length === 0 && (
           <div style={{ textAlign: 'center', padding: '4rem', color: '#94a3b8' }}>
             <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🛍️</div>
@@ -140,9 +191,38 @@ export default function EcommerceBlock({ block, design }) {
                 <button onClick={() => removeFromCart(item.id)} style={{ color: '#ef4444', background: 'none', border: 'none', cursor: 'pointer', fontSize: '0.85rem' }}>✕</button>
               </div>
             ))}
-            <div style={{ marginTop: '1rem', display: 'flex', justifyContent: 'space-between', fontWeight: 800, fontSize: '1.1rem', color: darkText }}>
-              <span>סה"כ</span>
-              <span>{currency}{total.toFixed(2)}</span>
+            {/* Coupon */}
+            {validCoupon && (
+              <div style={{ marginTop: '0.75rem' }}>
+                {couponApplied ? (
+                  <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 10, padding: '0.5rem 0.75rem', fontSize: '0.82rem', color: '#16a34a', fontWeight: 600 }}>
+                    ✓ קופון הוחל — {couponDiscount}% הנחה!
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                    <input
+                      value={coupon}
+                      onChange={e => { setCoupon(e.target.value); setCouponError(''); }}
+                      placeholder="קוד קופון"
+                      style={{ flex: 1, height: 36, border: '1px solid #e2e8f0', borderRadius: 8, padding: '0 0.75rem', fontSize: '0.82rem', outline: 'none', fontFamily: `'${font}', sans-serif` }}
+                    />
+                    <button onClick={applyCoupon} style={{ padding: '0 0.75rem', height: 36, background: '#f1f5f9', border: '1px solid #e2e8f0', borderRadius: 8, fontSize: '0.82rem', fontWeight: 600, cursor: 'pointer' }}>החל</button>
+                  </div>
+                )}
+                {couponError && <p style={{ color: '#ef4444', fontSize: '0.75rem', marginTop: '0.25rem' }}>{couponError}</p>}
+              </div>
+            )}
+            <div style={{ marginTop: '0.75rem' }}>
+              {couponApplied && (
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem', color: '#16a34a', marginBottom: '0.25rem' }}>
+                  <span>הנחה ({couponDiscount}%)</span>
+                  <span>-{currency}{discount.toFixed(2)}</span>
+                </div>
+              )}
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800, fontSize: '1.1rem', color: darkText }}>
+                <span>סה"כ</span>
+                <span>{currency}{total.toFixed(2)}</span>
+              </div>
             </div>
             <button
               onClick={() => { setCartOpen(false); setCheckoutOpen(true); }}

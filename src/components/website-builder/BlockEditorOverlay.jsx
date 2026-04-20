@@ -42,6 +42,9 @@ const FIELD_LABELS = {
   name: 'שם', role: 'תפקיד', bio: 'ביוגרפיה', q: 'שאלה', a: 'תשובה',
   value: 'ערך / מספר', label: 'תווית', icon: 'אייקון', desc: 'תיאור קצר',
   src: 'קישור תמונה', alt: 'טקסט חלופי',
+  price: 'מחיר', original_price: 'מחיר מקורי (חציה)', category: 'קטגוריה',
+  stock: 'מלאי (0=אזל)', currency: 'סמל מטבע', coupon_code: 'קוד קופון',
+  coupon_discount: 'אחוז הנחה בקופון',
 };
 
 const label = (key) => FIELD_LABELS[key] || key;
@@ -110,14 +113,15 @@ function ArrayEditor({ fieldKey, items, onChange, defaultItem }) {
 
 // Default items for each array field
 const DEFAULT_ITEMS = {
-  items:   { title: 'כותרת', desc: 'תיאור', icon: '✓' },
-  values:  { icon: '✨', title: 'כותרת', desc: 'תיאור' },
-  members: { name: 'שם', role: 'תפקיד', bio: '', image: '' },
-  stats:   { value: '0', label: 'תווית' },
-  logos:   { name: 'לוגו', image: '' },
-  images:  { src: '', alt: '' },
-  plans:   { name: 'פלאן', price: '0', features: '' },
-  faq:     { q: 'שאלה?', a: 'תשובה' },
+  items:    { title: 'כותרת', desc: 'תיאור', icon: '✓' },
+  values:   { icon: '✨', title: 'כותרת', desc: 'תיאור' },
+  members:  { name: 'שם', role: 'תפקיד', bio: '', image: '' },
+  stats:    { value: '0', label: 'תווית' },
+  logos:    { name: 'לוגו', image: '' },
+  images:   { src: '', alt: '' },
+  plans:    { name: 'פלאן', price: '0', features: '' },
+  faq:      { q: 'שאלה?', a: 'תשובה' },
+  products: { name: 'מוצר חדש', price: '0', original_price: '', desc: '', image: '', badge: '', category: '', stock: '' },
 };
 
 // Heading tag selector for title/subtitle fields
