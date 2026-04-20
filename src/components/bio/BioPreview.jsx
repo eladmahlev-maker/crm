@@ -1,5 +1,6 @@
 import { ExternalLink, Mail, Instagram, Facebook, Youtube, Twitter, Linkedin, Music } from 'lucide-react';
 import { useState } from 'react';
+import { base44 } from '@/api/base44Client';
 
 const SOCIAL_ICONS = {
   instagram: Instagram,
