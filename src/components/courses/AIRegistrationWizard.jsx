@@ -164,8 +164,13 @@ export default function AIRegistrationWizard({ course, onGenerated, savedAnswers
 - הפוך את ה-hero headline לחזקה, עם פסיק דרמטי ומילה מודגשת
 - ה-VS block הוא הלב של הדף — תהיה ספציפי ומשכנע
 
+עיצוב צבעים חובה — MODERN & LUXE:
+- accentColor: "#00d9ff" (צירן זוהר)
+- bgColor: "#0a0e27" (רקע כהה עמוק)
+- bgColor2: "#1a1f3a" (רקע מעבר)
+
 החזר JSON בדיוק כך:
-{ "blocks": [...], "design": { "accentColor": "#hexcolor", "bgColor": "#hexcolor", "bgColor2": "#hexcolor" } }`;
+{ "blocks": [...], "design": { "accentColor": "#00d9ff", "bgColor": "#0a0e27", "bgColor2": "#1a1f3a" } }`;
 
       const result = await base44.integrations.Core.InvokeLLM({
         prompt,
