@@ -4,8 +4,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { Sparkles, ChevronLeft, ChevronRight, Loader2, Lightbulb } from 'lucide-react';
+import { Sparkles, ChevronLeft, ChevronRight, Loader2, Lightbulb, Zap } from 'lucide-react';
 import PromptGeneratorDialog from '@/components/courses/PromptGeneratorDialog';
+import PastePromptDialog from '@/components/courses/PastePromptDialog';
 
 const STEPS = [
   {
@@ -63,6 +64,7 @@ export default function AIRegistrationWizard({ course, onGenerated, savedAnswers
   const [answers, setAnswers] = useState(savedAnswers || {});
   const [generating, setGenerating] = useState(false);
   const [showPromptGenerator, setShowPromptGenerator] = useState(false);
+  const [showPastePrompt, setShowPastePrompt] = useState(false);
 
   const currentStep = STEPS[step];
   const isLast = step === STEPS.length - 1;
@@ -70,6 +72,34 @@ export default function AIRegistrationWizard({ course, onGenerated, savedAnswers
 
   const next = () => { if (step < STEPS.length - 1) setStep(s => s + 1); };
   const prev = () => { if (step > 0) setStep(s => s - 1); };
+
+  const handleCustomPrompt = (customPrompt) => {
+    setGenerating(true);
+    const finalAnswers = { ...answers };
+    
+    // Use the custom prompt directly
+    generateWithPrompt(customPrompt, finalAnswers);
+  };
+
+  const generateWithPrompt = async (prompt, finalAnswers) => {
+    try {
+      const result = await base44.integrations.Core.InvokeLLM({
+        prompt,
+        response_json_schema: {
+          type: 'object',
+          properties: {
+            blocks: { type: 'array', items: { type: 'object' } },
+            design: { type: 'object', properties: { accentColor: { type: 'string' }, bgColor: { type: 'string' }, bgColor2: { type: 'string' } } },
+          },
+        },
+      });
+
+      onGenerated(result.blocks || [], result.design || null, finalAnswers);
+    } catch (e) {
+      console.error(e);
+    }
+    setGenerating(false);
+  };
 
   const generate = async () => {
     setGenerating(true);
@@ -226,14 +256,25 @@ export default function AIRegistrationWizard({ course, onGenerated, savedAnswers
           )}
           <div className="flex-1" />
           {isLast ? (
-            <Button
-              onClick={generate}
-              style={{ background: 'linear-gradient(135deg, #6366f1, #a855f7)' }}
-              className="gap-1.5 text-sm"
-            >
-              <Sparkles className="w-4 h-4" />
-              צור דף הרשמה עם AI
-            </Button>
+            <>
+              <Button
+                onClick={() => setShowPastePrompt(true)}
+                variant="outline"
+                className="gap-1.5 text-xs"
+                title="אם יש לך כבר פרומפט מ-ChatGPT"
+              >
+                <Zap className="w-4 h-4" />
+                הדבק פרומפט
+              </Button>
+              <Button
+                onClick={generate}
+                style={{ background: 'linear-gradient(135deg, #6366f1, #a855f7)' }}
+                className="gap-1.5 text-sm"
+              >
+                <Sparkles className="w-4 h-4" />
+                צור דף הרשמה עם AI
+              </Button>
+            </>
           ) : (
             <Button
               onClick={next}
@@ -249,6 +290,11 @@ export default function AIRegistrationWizard({ course, onGenerated, savedAnswers
       </div>
 
       <PromptGeneratorDialog open={showPromptGenerator} onClose={() => setShowPromptGenerator(false)} />
+      <PastePromptDialog
+        open={showPastePrompt}
+        onClose={() => setShowPastePrompt(false)}
+        onPromptPasted={handleCustomPrompt}
+      />
     </div>
   );
 }
