@@ -321,7 +321,7 @@ function FAQBlock({ block }) {
   );
 }
 
-export default function RegistrationPagePreview({ blocks, design, course }) {
+export default function RegistrationPagePreview({ blocks, design, course, fullPage = false }) {
   const d = design || {};
   const renderBlock = (block, i) => {
     switch (block.type) {
@@ -344,18 +344,24 @@ export default function RegistrationPagePreview({ blocks, design, course }) {
   };
 
   return (
-    <div className="border border-border rounded-2xl overflow-hidden" dir="rtl">
-      <div className="bg-muted/30 px-4 py-2 border-b border-border flex items-center gap-2">
-        <div className="flex gap-1.5">
-          <div className="w-3 h-3 rounded-full bg-red-400" />
-          <div className="w-3 h-3 rounded-full bg-yellow-400" />
-          <div className="w-3 h-3 rounded-full bg-green-400" />
-        </div>
-        <span className="text-xs text-muted-foreground mr-2">תצוגה מקדימה — דף הרשמה</span>
-      </div>
-      <div style={{ fontFamily: d.fontFamily || 'Heebo, sans-serif', direction: 'rtl', maxHeight: 580, overflowY: 'auto' }}>
+    {fullPage ? (
+      <div style={{ fontFamily: d.fontFamily || 'Heebo, sans-serif', direction: 'rtl' }}>
         {(blocks || []).map((block, i) => renderBlock(block, i))}
       </div>
-    </div>
+    ) : (
+      <div className="border border-border rounded-2xl overflow-hidden" dir="rtl">
+        <div className="bg-muted/30 px-4 py-2 border-b border-border flex items-center gap-2">
+          <div className="flex gap-1.5">
+            <div className="w-3 h-3 rounded-full bg-red-400" />
+            <div className="w-3 h-3 rounded-full bg-yellow-400" />
+            <div className="w-3 h-3 rounded-full bg-green-400" />
+          </div>
+          <span className="text-xs text-muted-foreground mr-2">תצוגה מקדימה — דף הרשמה</span>
+        </div>
+        <div style={{ fontFamily: d.fontFamily || 'Heebo, sans-serif', direction: 'rtl', maxHeight: 580, overflowY: 'auto' }}>
+          {(blocks || []).map((block, i) => renderBlock(block, i))}
+        </div>
+      </div>
+    )}
   );
 }

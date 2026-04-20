@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
-import { Sparkles, Layout, Eye, Save, RotateCcw } from 'lucide-react';
+import { Sparkles, Layout, Eye, Save, RotateCcw, ExternalLink } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import AIRegistrationWizard from '@/components/courses/AIRegistrationWizard';
 import RegistrationPagePreview from '@/components/courses/RegistrationPagePreview';
@@ -50,6 +50,10 @@ export default function CourseRegistrationBuilder({ course, onSaved }) {
             <>
               <Button size="sm" variant="outline" onClick={() => setMode(mode === 'preview' ? 'wizard' : 'preview')} className="gap-1.5 text-xs h-8">
                 {mode === 'preview' ? <><Sparkles className="w-3.5 h-3.5" /> ערוך עם AI</> : <><Eye className="w-3.5 h-3.5" /> תצוגה מקדימה</>}
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => window.open(`/course-registration-preview?id=${course.id}`, '_blank')} className="gap-1.5 text-xs h-8" title="פתח בחלון חדש">
+                <ExternalLink className="w-3.5 h-3.5" />
+                פתח בחלון
               </Button>
               <Button size="sm" onClick={save} disabled={saving} style={{ background: 'linear-gradient(135deg, #6366f1, #a855f7)' }} className="gap-1.5 text-xs h-8">
                 <Save className="w-3.5 h-3.5" />

@@ -29,6 +29,7 @@ import EmailCampaigns from '@/pages/EmailCampaigns';
 import BioPages from '@/pages/BioPages';
 import BioBuilder from '@/pages/BioBuilder';
 import BioPublic from '@/pages/BioPublic';
+import CourseRegistrationPreview from '@/pages/CourseRegistrationPreview';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -78,6 +79,7 @@ const AuthenticatedApp = () => {
       <Route path="/website-builder" element={<WebsiteBuilder />} />
       <Route path="/website-preview" element={<WebsitePreview />} />
       <Route path="/blog-post-preview" element={<BlogPostPreview />} />
+      <Route path="/course-registration-preview" element={<CourseRegistrationPreview />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );
