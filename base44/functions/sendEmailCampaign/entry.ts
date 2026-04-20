@@ -40,14 +40,45 @@ Deno.serve(async (req) => {
   for (const lead of leads) {
     try {
       // Replace placeholders in content
-      const personalizedContent = (campaign.html_content || '')
+      const rawContent = (campaign.html_content || '')
         .replace(/\{\{name\}\}/g, lead.name || 'לקוח יקר')
         .replace(/\{\{email\}\}/g, lead.email || '');
+
+      // Convert plain text to styled HTML
+      const htmlParagraphs = rawContent
+        .split('\n')
+        .map(line => line.trim() === '' ? '<br/>' : `<p style="margin:0 0 12px 0;line-height:1.7;">${line}</p>`)
+        .join('');
+
+      const htmlBody = `<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#f4f4f7;font-family:Arial,Helvetica,sans-serif;direction:rtl;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background:#f4f4f7;padding:32px 16px;">
+    <tr><td align="center">
+      <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.08);">
+        <!-- Header -->
+        <tr><td style="background:linear-gradient(135deg,#6366f1,#a855f7);padding:32px 40px;text-align:right;">
+          <h1 style="margin:0;color:#ffffff;font-size:22px;font-weight:700;">${campaign.from_name || 'מערכת הדיוור'}</h1>
+        </td></tr>
+        <!-- Body -->
+        <tr><td style="padding:36px 40px;color:#1e293b;font-size:15px;text-align:right;line-height:1.7;">
+          ${htmlParagraphs}
+        </td></tr>
+        <!-- Footer -->
+        <tr><td style="background:#f8fafc;padding:20px 40px;text-align:center;border-top:1px solid #e2e8f0;">
+          <p style="margin:0;color:#94a3b8;font-size:12px;">קיבלת מייל זה כי נרשמת לרשימת התפוצה שלנו.</p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
 
       await base44.asServiceRole.integrations.Core.SendEmail({
         to: lead.email,
         subject: campaign.subject,
-        body: personalizedContent,
+        body: htmlBody,
         from_name: campaign.from_name || 'מערכת הדיוור',
       });
 
