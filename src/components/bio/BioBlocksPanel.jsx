@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
+import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 
 const BLOCK_TYPES = [
   { type: 'link', label: 'קישור', icon: Link, desc: 'כפתור עם קישור' },
@@ -26,7 +27,7 @@ const DEFAULT_BLOCK = {
   email_form: { type: 'email_form', id: '', label: 'הצטרף לניוזלטר שלי', cta_text: 'הירשם' },
 };
 
-function BlockEditor({ block, onUpdate, onDelete, index }) {
+function BlockEditor({ block, onUpdate, onDelete, index, dragHandleProps }) {
   const [open, setOpen] = useState(index === 0);
 
   const ICONS = { link: Link, text: Type, video: Video, social: Users, banner: Image, email_form: Mail };
@@ -37,17 +38,21 @@ function BlockEditor({ block, onUpdate, onDelete, index }) {
 
   return (
     <div className="border border-border rounded-xl overflow-hidden bg-card">
-      <div className="flex items-center gap-2 px-3 py-2.5 cursor-pointer" onClick={() => setOpen(v => !v)}>
-        <GripVertical className="w-4 h-4 text-muted-foreground/30 cursor-grab" />
-        <Icon className="w-3.5 h-3.5 text-muted-foreground" />
-        <span className="flex-1 text-xs font-semibold text-foreground truncate">
-          {block.label || block.text?.slice(0, 30) || typeLabel}
-        </span>
-        <span className="text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded">{typeLabel}</span>
-        <button onClick={e => { e.stopPropagation(); onDelete(); }} className="text-muted-foreground hover:text-red-500 transition-colors p-0.5">
+      <div className="flex items-center gap-2 px-3 py-2.5">
+        <div {...dragHandleProps} className="cursor-grab active:cursor-grabbing touch-none p-0.5 -ml-1">
+          <GripVertical className="w-4 h-4 text-muted-foreground/40 hover:text-muted-foreground transition-colors" />
+        </div>
+        <div className="flex items-center gap-2 flex-1 min-w-0 cursor-pointer" onClick={() => setOpen(v => !v)}>
+          <Icon className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+          <span className="flex-1 text-xs font-semibold text-foreground truncate">
+            {block.label || block.text?.slice(0, 30) || typeLabel}
+          </span>
+          <span className="text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded shrink-0">{typeLabel}</span>
+          {open ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground shrink-0" /> : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground shrink-0" />}
+        </div>
+        <button onClick={e => { e.stopPropagation(); onDelete(); }} className="text-muted-foreground hover:text-red-500 transition-colors p-0.5 shrink-0">
           <Trash2 className="w-3.5 h-3.5" />
         </button>
-        {open ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground" /> : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />}
       </div>
 
       {open && (
@@ -162,6 +167,14 @@ export default function BioBlocksPanel({ page, onChange }) {
     onChange(p => ({ ...p, blocks }));
   };
 
+  const onDragEnd = (result) => {
+    if (!result.destination) return;
+    const blocks = [...(page.blocks || [])];
+    const [moved] = blocks.splice(result.source.index, 1);
+    blocks.splice(result.destination.index, 0, moved);
+    onChange(p => ({ ...p, blocks }));
+  };
+
   // Profile fields
   const setField = (key, val) => onChange(p => ({ ...p, [key]: val }));
 
@@ -192,17 +205,37 @@ export default function BioBlocksPanel({ page, onChange }) {
           <p className="text-xs font-bold text-foreground">בלוקים ({(page.blocks || []).length})</p>
         </div>
 
-        <div className="space-y-2">
-          {(page.blocks || []).map((block, i) => (
-            <BlockEditor
-              key={block.id || i}
-              block={block}
-              index={i}
-              onUpdate={updated => updateBlock(i, updated)}
-              onDelete={() => deleteBlock(i)}
-            />
-          ))}
-        </div>
+        <DragDropContext onDragEnd={onDragEnd}>
+          <Droppable droppableId="bio-blocks">
+            {(provided) => (
+              <div className="space-y-2" ref={provided.innerRef} {...provided.droppableProps}>
+                {(page.blocks || []).map((block, i) => (
+                  <Draggable key={block.id || String(i)} draggableId={block.id || String(i)} index={i}>
+                    {(provided, snapshot) => (
+                      <div
+                        ref={provided.innerRef}
+                        {...provided.draggableProps}
+                        style={{
+                          ...provided.draggableProps.style,
+                          opacity: snapshot.isDragging ? 0.85 : 1,
+                        }}
+                      >
+                        <BlockEditor
+                          block={block}
+                          index={i}
+                          onUpdate={updated => updateBlock(i, updated)}
+                          onDelete={() => deleteBlock(i)}
+                          dragHandleProps={provided.dragHandleProps}
+                        />
+                      </div>
+                    )}
+                  </Draggable>
+                ))}
+                {provided.placeholder}
+              </div>
+            )}
+          </Droppable>
+        </DragDropContext>
 
         {/* Add block */}
         <div className="relative mt-3">
