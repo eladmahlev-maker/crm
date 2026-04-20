@@ -8,10 +8,10 @@ const bg2 = (design) => design?.bgColor2 || '#1a1f3a';
 
 function HeroBlock({ block, design }) {
   return (
-    <div style={{ background: `linear-gradient(135deg, ${bg(design)}, ${bg2(design)})`, padding: '80px 32px 64px', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
-      <div style={{ position: 'absolute', top: '-50%', right: '-10%', width: '400px', height: '400px', background: `radial-gradient(circle, ${accentSecondary}15, transparent)`, borderRadius: '50%', pointerEvents: 'none' }} />
-      <div style={{ position: 'absolute', bottom: '-30%', left: '-10%', width: '300px', height: '300px', background: `radial-gradient(circle, ${accent(design)}15, transparent)`, borderRadius: '50%', pointerEvents: 'none' }} />
-      <div style={{ position: 'relative', zIndex: 1 }}>
+    <div style={{ background: `linear-gradient(135deg, ${bg(design)}, ${bg2(design)})`, minHeight: '100vh', padding: '80px 32px', textAlign: 'center', position: 'relative', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ position: 'absolute', top: '-50%', right: '-10%', width: '400px', height: '400px', background: `radial-gradient(circle, ${accentSecondary}15, transparent)`, borderRadius: '50%', pointerEvents: 'none', animation: 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite' }} />
+      <div style={{ position: 'absolute', bottom: '-30%', left: '-10%', width: '300px', height: '300px', background: `radial-gradient(circle, ${accent(design)}15, transparent)`, borderRadius: '50%', pointerEvents: 'none', animation: 'pulse 5s cubic-bezier(0.4, 0, 0.6, 1) infinite 1s' }} />
+      <div style={{ position: 'relative', zIndex: 1, maxWidth: 800 }}>
         {block.eyebrow && (
           <p style={{ color: accent(design), fontSize: 13, fontWeight: 700, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 14, textShadow: `0 0 20px ${accent(design)}40` }}>
             {block.eyebrow}
@@ -51,9 +51,8 @@ function NoExcusesBlock({ block, design }) {
       {block.title && <p style={{ color: accent(design), fontSize: 13, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 28, textShadow: `0 0 15px ${accent(design)}40` }}>{block.title}</p>}
       <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12, maxWidth: 750, margin: '0 auto' }}>
         {(block.items || []).map((item, i) => (
-          <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'rgba(0,217,255,0.05)', border: `1.5px solid ${accent(design)}40`, borderRadius: 8, padding: '12px 20px', transition: 'all 0.3s' }}>
-            <X size={16} color={accent(design)} style={{ flexShrink: 0 }} />
-            <span style={{ color: '#fff', fontWeight: 600, fontSize: 14 }}>{item.text}</span>
+          <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'rgba(0,217,255,0.05)', border: `1.5px solid ${accent(design)}40`, borderRadius: 8, padding: '14px 24px', transition: 'all 0.3s' }}>
+            <span style={{ color: '#fff', fontWeight: 600, fontSize: 16 }}>{item.text}</span>
           </div>
         ))}
       </div>
@@ -108,12 +107,12 @@ function SocialProofBlock({ block, design }) {
     { num: block.stat3_number, label: block.stat3_label },
   ].filter(s => s.num);
   return (
-    <div style={{ background: `linear-gradient(90deg, ${accent(design)}15, ${accentSecondary}15)`, padding: '56px 32px', border: `1px solid ${accent(design)}40` }}>
+    <div style={{ background: `linear-gradient(135deg, ${accent(design)}08, ${accentSecondary}08)`, padding: '56px 32px', border: `1.5px solid ${accent(design)}40`, borderRadius: 12 }}>
       <div style={{ display: 'grid', gridTemplateColumns: `repeat(${stats.length}, 1fr)`, gap: 24, maxWidth: 800, margin: '0 auto', textAlign: 'center' }}>
         {stats.map((s, i) => (
-          <div key={i} style={{ padding: '24px 16px', borderRight: i < stats.length - 1 ? `1px solid ${accent(design)}40` : 'none' }}>
+          <div key={i} style={{ padding: '24px 16px', borderRight: i < stats.length - 1 ? `1px solid ${accent(design)}30` : 'none' }}>
             <p style={{ fontSize: 48, fontWeight: 900, background: `linear-gradient(135deg, ${accent(design)}, ${accentSecondary})`, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text', margin: '0 0 8px', lineHeight: 1 }}>{s.num}</p>
-            <p style={{ color: 'rgba(255,255,255,0.75)', fontSize: 14, fontWeight: 600, margin: 0 }}>{s.label}</p>
+            <p style={{ color: 'rgba(255,255,255,0.85)', fontSize: 15, fontWeight: 600, margin: 0 }}>{s.label}</p>
           </div>
         ))}
       </div>
@@ -160,7 +159,7 @@ function VsBlock({ block, design }) {
           <span style={{ background: `linear-gradient(135deg, ${accent(design)}, ${accentSecondary})`, color: bg(design), fontWeight: 900, fontSize: 13, padding: '10px 14px', borderRadius: 6, boxShadow: `0 0 20px ${accent(design)}60` }}>VS</span>
         </div>
         {/* Right — new way */}
-        <div style={{ background: `linear-gradient(135deg, ${accent(design)}10, ${accentSecondary}10)`, borderRadius: 12, padding: 28, border: `2px solid ${accent(design)}40` }}>
+        <div style={{ background: `linear-gradient(135deg, ${accent(design)}10, ${accentSecondary}10)`, borderRadius: 12, padding: 28, border: `2px solid ${accent(design)}40`, boxShadow: `0 0 30px ${accent(design)}50, inset 0 0 30px ${accent(design)}15`, animation: `glow-pulse 3s ease-in-out infinite` }}>
           <p style={{ fontWeight: 800, color: accent(design), fontSize: 17, marginBottom: 12, textShadow: `0 0 10px ${accent(design)}40` }}>{block.right_title}</p>
           {block.right_price && <p style={{ fontSize: 36, fontWeight: 900, background: `linear-gradient(135deg, ${accent(design)}, ${accentSecondary})`, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text', marginBottom: 20 }}>{block.right_price}</p>}
           <div style={{ display: 'grid', gap: 12 }}>
@@ -292,7 +291,7 @@ function PricingBlock({ block, design }) {
               </div>
             ))}
           </div>
-          <button style={{ width: '100%', background: `linear-gradient(135deg, ${accent(design)}, ${accentSecondary})`, color: bg(design), border: 'none', padding: '18px 32px', borderRadius: 8, fontSize: 18, fontWeight: 900, cursor: 'pointer', boxShadow: `0 0 40px ${accent(design)}60`, transition: 'all 0.3s' }}>
+          <button style={{ width: '100%', background: `linear-gradient(135deg, ${accent(design)}, ${accentSecondary})`, color: bg(design), border: 'none', padding: '18px 32px', borderRadius: 8, fontSize: 18, fontWeight: 900, cursor: 'pointer', boxShadow: `0 0 40px ${accent(design)}60`, transition: 'all 0.3s', animation: `glow-shine 2.5s ease-in-out infinite` }}>
             {block.cta_text}
           </button>
           {block.guarantee && (

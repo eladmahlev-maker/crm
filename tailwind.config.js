@@ -87,6 +87,14 @@ module.exports = {
           '0%': { backgroundPosition: '-200% 0' },
           '100%': { backgroundPosition: '200% 0' },
         },
+        'glow-pulse': {
+          '0%, 100%': { boxShadow: '0 0 30px rgba(99, 102, 241, 0.4), inset 0 0 30px rgba(99, 102, 241, 0.1)' },
+          '50%': { boxShadow: '0 0 60px rgba(99, 102, 241, 0.8), inset 0 0 40px rgba(99, 102, 241, 0.2)' },
+        },
+        'glow-shine': {
+          '0%, 100%': { boxShadow: '0 0 20px rgba(99, 102, 241, 0.5)' },
+          '50%': { boxShadow: '0 0 40px rgba(99, 102, 241, 0.9)' },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
@@ -95,6 +103,8 @@ module.exports = {
         'slide-in': 'slide-in 0.25s ease-out',
         'scale-in': 'scale-in 0.2s ease-out',
         shimmer: 'shimmer 1.6s linear infinite',
+        'glow-pulse': 'glow-pulse 3s ease-in-out infinite',
+        'glow-shine': 'glow-shine 2.5s ease-in-out infinite',
       },
       backgroundImage: {
         'shimmer-gradient': 'linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent)',
