@@ -789,10 +789,12 @@ export const BLOCK_TEMPLATES = [
       title: 'החנות שלנו',
       subtitle: 'מוצרים איכותיים במחירים הוגנים',
       currency: '₪',
+      coupon_code: '',
+      coupon_discount: 10,
       products: [
-        { name: 'מוצר לדוגמה 1', desc: 'תיאור קצר של המוצר', price: '99', original_price: '149', image: '', badge: 'מבצע', id: 'p1' },
-        { name: 'מוצר לדוגמה 2', desc: 'תיאור קצר של המוצר', price: '149', original_price: '', image: '', badge: '', id: 'p2' },
-        { name: 'מוצר לדוגמה 3', desc: 'תיאור קצר של המוצר', price: '199', original_price: '', image: '', badge: 'חדש', id: 'p3' },
+        { name: 'מוצר לדוגמה 1', desc: 'תיאור קצר של המוצר', price: '99', original_price: '149', image: '', badge: 'מבצע', category: 'כללי', stock: '', id: 'p1' },
+        { name: 'מוצר לדוגמה 2', desc: 'תיאור קצר של המוצר', price: '149', original_price: '', image: '', badge: '', category: 'כללי', stock: '', id: 'p2' },
+        { name: 'מוצר לדוגמה 3', desc: 'תיאור קצר של המוצר', price: '199', original_price: '', image: '', badge: 'חדש', category: 'כללי', stock: '', id: 'p3' },
       ]
     }
   },
