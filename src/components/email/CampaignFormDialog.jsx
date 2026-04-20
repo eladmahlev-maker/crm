@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/components/ui/use-toast';
 import { Users } from 'lucide-react';
+import AIEmailWriter from '@/components/email/AIEmailWriter';
 
 const SOURCES = ['facebook', 'instagram', 'linkedin', 'tiktok', 'website', 'manual', 'other'];
 const STATUSES = ['new', 'in_progress', 'qualified', 'closed_won', 'closed_lost'];
@@ -98,6 +99,7 @@ export default function CampaignFormDialog({ open, onClose, editing, onSaved }) 
 
           {/* Content */}
           <TabsContent value="content" className="space-y-4">
+            <AIEmailWriter onGenerated={(subject, content) => { set('subject', subject); set('html_content', content); }} />
             <div>
               <Label className="text-xs text-muted-foreground mb-1 block">תוכן המייל</Label>
               <p className="text-[11px] text-muted-foreground mb-2">ניתן להשתמש ב: <code className="bg-muted px-1 rounded">{'{{name}}'}</code> להכנסת שם הנמען</p>
