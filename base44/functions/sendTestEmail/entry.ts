@@ -46,7 +46,8 @@ Deno.serve(async (req) => {
         </td></tr>
         <!-- Footer -->
         <tr><td style="background:#f8fafc;padding:20px 40px;text-align:center;border-top:1px solid #e2e8f0;">
-          <p style="margin:0;color:#94a3b8;font-size:12px;">קיבלת מייל זה כי נרשמת לרשימת התפוצה שלנו.</p>
+          <p style="margin:0 0 8px;color:#94a3b8;font-size:12px;">קיבלת מייל זה כי נרשמת לרשימת התפוצה שלנו.</p>
+          <p style="margin:0;font-size:11px;color:#cbd5e1;">לא מעוניין לקבל מיילים? <a href="#" style="color:#94a3b8;text-decoration:underline;">הסר אותי מהרשימה [ניסיון]</a></p>
         </td></tr>
       </table>
     </td></tr>

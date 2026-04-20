@@ -18,9 +18,9 @@ Deno.serve(async (req) => {
   if (filters.source) leadQuery.source = filters.source;
   if (filters.status) leadQuery.status = filters.status;
 
-  // Get matching leads with emails
+  // Get matching leads with emails (exclude unsubscribed)
   let leads = await base44.asServiceRole.entities.Lead.filter(leadQuery, '-created_date', 500);
-  leads = leads.filter(l => l.email);
+  leads = leads.filter(l => l.email && !(l.tags || []).includes('unsubscribed'));
 
   // Filter by tags if specified
   if (filters.tags && filters.tags.length > 0) {
@@ -71,7 +71,8 @@ Deno.serve(async (req) => {
         </td></tr>
         <!-- Footer -->
         <tr><td style="background:#f8fafc;padding:20px 40px;text-align:center;border-top:1px solid #e2e8f0;">
-          <p style="margin:0;color:#94a3b8;font-size:12px;">קיבלת מייל זה כי נרשמת לרשימת התפוצה שלנו.</p>
+          <p style="margin:0 0 8px;color:#94a3b8;font-size:12px;">קיבלת מייל זה כי נרשמת לרשימת התפוצה שלנו.</p>
+          <p style="margin:0;font-size:11px;color:#cbd5e1;">לא מעוניין לקבל מיילים? <a href="https://app.base44.com/api/functions/unsubscribe?lead_id=${lead.id}" style="color:#94a3b8;text-decoration:underline;">הסר אותי מהרשימה</a></p>
         </td></tr>
       </table>
     </td></tr>
