@@ -177,13 +177,14 @@ export default function Courses() {
           ))}
         </div>
       )}
+      {enrollDialogCourse && (
+        <EnrollmentDialog
+          open={!!enrollDialogCourse}
+          onClose={() => setEnrollDialogCourse(null)}
+          course={enrollDialogCourse}
+          onEnrolled={load}
+        />
+      )}
     </div>
-
-    <EnrollmentDialog
-      open={!!enrollDialogCourse}
-      onClose={() => setEnrollDialogCourse(null)}
-      course={enrollDialogCourse}
-      onEnrolled={load}
-    />
   );
 }
