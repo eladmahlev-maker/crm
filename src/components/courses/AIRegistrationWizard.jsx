@@ -1,0 +1,215 @@
+import { useState } from 'react';
+import { base44 } from '@/api/base44Client';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Label } from '@/components/ui/label';
+import { Sparkles, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+
+const STEPS = [
+  {
+    id: 'audience',
+    title: 'למי הקורס מיועד?',
+    subtitle: 'תאר את קהל היעד האידיאלי שלך',
+    field: 'target_audience',
+    placeholder: 'לדוגמה: יזמים בתחילת דרכם שרוצים ללמוד שיווק דיגיטלי מאפס',
+    type: 'textarea',
+  },
+  {
+    id: 'pain',
+    title: 'מה הבעיה שהקורס פותר?',
+    subtitle: 'מה הכאב / האתגר העיקרי של הלקוחות שלך?',
+    field: 'pain_point',
+    placeholder: 'לדוגמה: אנשים מוציאים הון על פרסום ולא מצליחים לייצר לידים איכותיים',
+    type: 'textarea',
+  },
+  {
+    id: 'result',
+    title: 'מה התוצאה שהסטודנט ישיג?',
+    subtitle: 'מה ישתנה בחייו לאחר הקורס?',
+    field: 'desired_result',
+    placeholder: 'לדוגמה: יוכל לנהל קמפיינים מניבים ולהכפיל את ההכנסות מהעסק שלו',
+    type: 'textarea',
+  },
+  {
+    id: 'testimonial',
+    title: 'יש לך המלצה מסטודנט?',
+    subtitle: 'ציטוט אמיתי מסטודנט שעבר את הקורס (אופציונלי)',
+    field: 'testimonial',
+    placeholder: 'לדוגמה: "הקורס הזה שינה לי את העסק. תוך חודש כפלתי את ההכנסות!" — דנה כ.',
+    type: 'textarea',
+  },
+  {
+    id: 'cta',
+    title: 'מה הכפתור הראשי יאמר?',
+    subtitle: 'טקסט ה-CTA לכפתור ההרשמה',
+    field: 'cta_text',
+    placeholder: 'לדוגמה: הצטרף עכשיו ב-₪497 בלבד',
+    type: 'input',
+  },
+  {
+    id: 'urgency',
+    title: 'יש הצעה מוגבלת בזמן?',
+    subtitle: 'מבצע, בונוס, או סיבה לפעול עכשיו (אופציונלי)',
+    field: 'urgency',
+    placeholder: 'לדוגמה: רק 20 מקומות נותרו! המחיר עולה ב-30.4.2026',
+    type: 'input',
+  },
+];
+
+export default function AIRegistrationWizard({ course, onGenerated }) {
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState({});
+  const [generating, setGenerating] = useState(false);
+
+  const currentStep = STEPS[step];
+  const isLast = step === STEPS.length - 1;
+  const canProceed = answers[currentStep.field]?.trim() || currentStep.field === 'testimonial' || currentStep.field === 'urgency';
+
+  const next = () => { if (step < STEPS.length - 1) setStep(s => s + 1); };
+  const prev = () => { if (step > 0) setStep(s => s - 1); };
+
+  const generate = async () => {
+    setGenerating(true);
+    try {
+      const prompt = `אתה מומחה בבניית דפי נחיתה ממירים לקורסים דיגיטליים בעברית.
+
+פרטי הקורס:
+- שם הקורס: ${course.title}
+- תיאור: ${course.description || 'לא צוין'}
+- מחיר: ₪${course.price || 0}
+- מחיר מקורי: ${course.original_price ? `₪${course.original_price}` : 'לא צוין'}
+- שם המדריך: ${course.instructor_name || 'המדריך'}
+- מה לומדים: ${(course.what_you_learn || []).join(', ') || 'לא צוין'}
+
+תשובות יוצר הקורס:
+- קהל יעד: ${answers.target_audience || 'לא צוין'}
+- כאב / בעיה: ${answers.pain_point || 'לא צוין'}
+- תוצאה רצויה: ${answers.desired_result || 'לא צוין'}
+- המלצה מסטודנט: ${answers.testimonial || 'לא צוין'}
+- טקסט CTA: ${answers.cta_text || 'הצטרף עכשיו'}
+- דחיפות / הצעה מוגבלת: ${answers.urgency || 'לא צוין'}
+
+צור מערך JSON של בלוקים לדף הרשמה מקצועי וממיר. כל בלוק הוא אובייקט עם שדה "type" ותוכן רלוונטי.
+
+סוגי בלוקים אפשריים:
+1. hero: { type: "hero", headline: string, subheadline: string, cta_text: string, badge_text: string }
+2. pain: { type: "pain", title: string, points: [{ icon: string, text: string }] }
+3. result: { type: "result", title: string, items: [{ icon: string, title: string, desc: string }] }
+4. features: { type: "features", title: string, items: [string] }
+5. instructor: { type: "instructor", name: string, bio: string }
+6. testimonial: { type: "testimonial", quote: string, author: string }
+7. pricing: { type: "pricing", title: string, price: number, original_price: number, includes: [string], cta_text: string, urgency: string }
+8. faq: { type: "faq", title: string, items: [{ q: string, a: string }] }
+
+צור דף שמכיל: hero → pain → result → features → instructor → testimonial (אם יש) → pricing → faq
+החזר JSON בדיוק כך:
+{ "blocks": [...], "design": { "accentColor": "#hexcolor", "bgColor": "#hexcolor" } }`;
+
+      const result = await base44.integrations.Core.InvokeLLM({
+        prompt,
+        response_json_schema: {
+          type: 'object',
+          properties: {
+            blocks: { type: 'array', items: { type: 'object' } },
+            design: { type: 'object' },
+          },
+        },
+      });
+
+      onGenerated(result.blocks || [], result.design || null);
+    } catch (e) {
+      console.error(e);
+    }
+    setGenerating(false);
+  };
+
+  if (generating) {
+    return (
+      <div className="border-2 border-dashed border-primary/30 rounded-2xl py-16 flex flex-col items-center gap-4 bg-primary/5">
+        <Loader2 className="w-8 h-8 text-primary animate-spin" />
+        <p className="font-semibold text-foreground">ה-AI בונה את דף ההרשמה שלך...</p>
+        <p className="text-xs text-muted-foreground">זה לוקח כ-10 שניות</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="border border-primary/20 rounded-2xl overflow-hidden bg-primary/5">
+      {/* Progress */}
+      <div className="px-5 pt-5 pb-3">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-primary" />
+            <span className="text-sm font-semibold text-primary">יצירת דף הרשמה עם AI</span>
+          </div>
+          <span className="text-xs text-muted-foreground">{step + 1} / {STEPS.length}</span>
+        </div>
+        <div className="w-full h-1.5 bg-border rounded-full overflow-hidden">
+          <div
+            className="h-full rounded-full transition-all duration-500"
+            style={{ width: `${((step + 1) / STEPS.length) * 100}%`, background: 'linear-gradient(90deg, #6366f1, #a855f7)' }}
+          />
+        </div>
+      </div>
+
+      {/* Step */}
+      <div className="px-5 pb-5 border-t border-primary/20 pt-5 space-y-3">
+        <div>
+          <p className="font-bold text-foreground text-base">{currentStep.title}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">{currentStep.subtitle}</p>
+        </div>
+
+        {currentStep.type === 'textarea' ? (
+          <Textarea
+            value={answers[currentStep.field] || ''}
+            onChange={e => setAnswers(a => ({ ...a, [currentStep.field]: e.target.value }))}
+            placeholder={currentStep.placeholder}
+            className="resize-none h-24 text-sm"
+            dir="rtl"
+            autoFocus
+          />
+        ) : (
+          <Input
+            value={answers[currentStep.field] || ''}
+            onChange={e => setAnswers(a => ({ ...a, [currentStep.field]: e.target.value }))}
+            placeholder={currentStep.placeholder}
+            className="text-sm"
+            dir="rtl"
+            autoFocus
+          />
+        )}
+
+        <div className="flex gap-2 pt-1">
+          {step > 0 && (
+            <Button variant="outline" onClick={prev} className="gap-1.5 text-xs h-8">
+              <ChevronRight className="w-3.5 h-3.5" />
+              הקודם
+            </Button>
+          )}
+          <div className="flex-1" />
+          {isLast ? (
+            <Button
+              onClick={generate}
+              style={{ background: 'linear-gradient(135deg, #6366f1, #a855f7)' }}
+              className="gap-1.5 text-sm"
+            >
+              <Sparkles className="w-4 h-4" />
+              צור דף הרשמה עם AI
+            </Button>
+          ) : (
+            <Button
+              onClick={next}
+              disabled={!canProceed}
+              style={{ background: 'linear-gradient(135deg, #6366f1, #a855f7)' }}
+              className="gap-1.5 text-xs h-8"
+            >
+              הבא
+              <ChevronLeft className="w-3.5 h-3.5" />
+            </Button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

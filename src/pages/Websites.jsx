@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Plus, Globe, Edit, Eye, Trash2, Layout, Sparkles, FileText, BookOpen } from 'lucide-react';
+import { Plus, Globe, Edit, Eye, Trash2, Layout, Sparkles, FileText, BookOpen, Link } from 'lucide-react';
+import DomainManager from '@/components/shared/DomainManager';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -28,6 +29,7 @@ export default function Websites() {
   const [showCreate, setShowCreate] = useState(false);
   const [creating, setCreating] = useState(false);
   const [form, setForm] = useState({ name: '', type: 'website', domain: '' });
+  const [domainFor, setDomainFor] = useState(null);
   const { toast } = useToast();
 
   const load = async () => {
@@ -157,7 +159,7 @@ export default function Websites() {
                     </div>
                     <div className="text-xl">{typeIcons[site.type]}</div>
                   </div>
-                  <div className="flex gap-2 mt-3">
+                  <div className="flex gap-2 mt-3 flex-wrap">
                     <Button size="sm" onClick={() => window.location.href = `/website-builder?id=${site.id}`} className="gap-1.5 flex-1 text-xs h-8" style={{ background: 'linear-gradient(135deg, #6366f1, #a855f7)', color: '#fff' }}>
                       <Edit className="w-3.5 h-3.5" />
                       ערוך
@@ -165,6 +167,10 @@ export default function Websites() {
                     <Button size="sm" variant="outline" onClick={() => window.open(`/website-preview?id=${site.id}`, '_blank')} className="gap-1.5 text-xs h-8">
                       <Eye className="w-3.5 h-3.5" />
                       תצוגה
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={() => setDomainFor(site)} className="gap-1.5 text-xs h-8" title="חיבור דומיין">
+                      <Link className="w-3.5 h-3.5" />
+                      דומיין
                     </Button>
                     <Button size="sm" variant="ghost" onClick={() => deleteWebsite(site)} className="text-muted-foreground hover:text-red-500 h-8 w-8 p-0">
                       <Trash2 className="w-3.5 h-3.5" />
@@ -176,6 +182,26 @@ export default function Websites() {
           })}
         </div>
       )}
+
+      {/* Domain Dialog */}
+      <Dialog open={!!domainFor} onOpenChange={() => setDomainFor(null)}>
+        <DialogContent className="max-w-lg" dir="rtl">
+          <DialogHeader>
+            <DialogTitle className="text-lg font-bold">חיבור דומיין — {domainFor?.name}</DialogTitle>
+          </DialogHeader>
+          {domainFor && (
+            <DomainManager
+              entityName="Website"
+              entityId={domainFor.id}
+              currentDomain={domainFor.custom_domain}
+              onSaved={(d) => {
+                setWebsites(ws => ws.map(w => w.id === domainFor.id ? { ...w, custom_domain: d } : w));
+                setDomainFor(prev => ({ ...prev, custom_domain: d }));
+              }}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* Create Dialog */}
       <Dialog open={showCreate} onOpenChange={setShowCreate}>

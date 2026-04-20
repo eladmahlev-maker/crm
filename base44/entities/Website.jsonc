@@ -10,6 +10,10 @@
       "type": "string",
       "description": "\u05d3\u05d5\u05de\u05d9\u05d9\u05df"
     },
+    "custom_domain": {
+      "type": "string",
+      "description": "\u05d3\u05d5\u05de\u05d9\u05d9\u05df \u05de\u05d5\u05ea\u05d0\u05dd \u05d0\u05d9\u05e9\u05d9\u05ea"
+    },
     "favicon_url": {
       "type": "string",
       "description": "URL \u05dc\u05e4\u05d1\u05d9\u05e7\u05d5\u05df"

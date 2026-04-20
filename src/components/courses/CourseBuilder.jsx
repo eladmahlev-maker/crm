@@ -6,6 +6,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/use-toast';
+import DomainManager from '@/components/shared/DomainManager';
+import CourseRegistrationBuilder from '@/components/courses/CourseRegistrationBuilder';
 
 const LESSON_TYPES = [
   { id: 'video', label: 'וידאו', icon: Video },
@@ -187,6 +189,8 @@ export default function CourseBuilder({ course, onSaved, onBack }) {
     { id: 'info', label: 'מידע כללי' },
     { id: 'curriculum', label: 'תוכן הקורס' },
     { id: 'settings', label: 'הגדרות' },
+    { id: 'registration', label: 'דף הרשמה' },
+    { id: 'domain', label: 'דומיין' },
   ];
 
   return (
@@ -323,6 +327,42 @@ export default function CourseBuilder({ course, onSaved, onBack }) {
                 ))}
               </div>
             )}
+          </div>
+        )}
+
+        {/* REGISTRATION TAB */}
+        {activeTab === 'registration' && data.id && (
+          <div className="max-w-3xl">
+            <CourseRegistrationBuilder
+              course={data}
+              onSaved={() => toast({ title: 'דף ההרשמה נשמר!' })}
+            />
+          </div>
+        )}
+        {activeTab === 'registration' && !data.id && (
+          <div className="max-w-2xl py-12 text-center border-2 border-dashed border-border rounded-2xl">
+            <p className="text-muted-foreground text-sm">שמור את הקורס תחילה כדי לבנות דף הרשמה</p>
+          </div>
+        )}
+
+        {/* DOMAIN TAB */}
+        {activeTab === 'domain' && data.id && (
+          <div className="max-w-2xl space-y-4">
+            <div className="bg-muted/30 border border-border rounded-2xl p-4 text-sm text-muted-foreground">
+              <p className="font-semibold text-foreground mb-1">חיבור דומיין לקורס</p>
+              <p>חבר דומיין מותאם אישית כדי שסטודנטים יגיעו לקורס שלך דרך הכתובת שלך.</p>
+            </div>
+            <DomainManager
+              entityName="Course"
+              entityId={data.id}
+              currentDomain={data.custom_domain}
+              onSaved={(domain) => setData(d => ({ ...d, custom_domain: domain }))}
+            />
+          </div>
+        )}
+        {activeTab === 'domain' && !data.id && (
+          <div className="max-w-2xl py-12 text-center border-2 border-dashed border-border rounded-2xl">
+            <p className="text-muted-foreground text-sm">שמור את הקורס תחילה כדי לחבר דומיין</p>
           </div>
         )}
 

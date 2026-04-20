@@ -1,0 +1,71 @@
+import { useState } from 'react';
+import { base44 } from '@/api/base44Client';
+import { Button } from '@/components/ui/button';
+import { Sparkles, Layout, Eye, Save, RotateCcw } from 'lucide-react';
+import { useToast } from '@/components/ui/use-toast';
+import AIRegistrationWizard from '@/components/courses/AIRegistrationWizard';
+import RegistrationPagePreview from '@/components/courses/RegistrationPagePreview';
+
+export default function CourseRegistrationBuilder({ course, onSaved }) {
+  const [blocks, setBlocks] = useState(course.registration_page_blocks || []);
+  const [design, setDesign] = useState(course.registration_page_design || {
+    bgColor: '#050818',
+    accentColor: '#6366f1',
+    textColor: '#ffffff',
+    fontFamily: 'Heebo',
+  });
+  const [mode, setMode] = useState('wizard'); // wizard | preview
+  const [saving, setSaving] = useState(false);
+  const { toast } = useToast();
+
+  const handleGenerated = (generatedBlocks, generatedDesign) => {
+    setBlocks(generatedBlocks);
+    if (generatedDesign) setDesign(generatedDesign);
+    setMode('preview');
+  };
+
+  const save = async () => {
+    setSaving(true);
+    await base44.entities.Course.update(course.id, {
+      registration_page_blocks: blocks,
+      registration_page_design: design,
+    });
+    setSaving(false);
+    toast({ title: 'דף ההרשמה נשמר בהצלחה!' });
+    if (onSaved) onSaved();
+  };
+
+  const hasBlocks = blocks.length > 0;
+
+  return (
+    <div className="space-y-4" dir="rtl">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h3 className="font-semibold text-foreground">דף הרשמה לקורס</h3>
+          <p className="text-xs text-muted-foreground mt-0.5">צור דף נחיתה ייעודי לרישום לקורס שלך</p>
+        </div>
+        <div className="flex gap-2">
+          {hasBlocks && (
+            <>
+              <Button size="sm" variant="outline" onClick={() => setMode(mode === 'preview' ? 'wizard' : 'preview')} className="gap-1.5 text-xs h-8">
+                {mode === 'preview' ? <><Sparkles className="w-3.5 h-3.5" /> ערוך עם AI</> : <><Eye className="w-3.5 h-3.5" /> תצוגה מקדימה</>}
+              </Button>
+              <Button size="sm" onClick={save} disabled={saving} style={{ background: 'linear-gradient(135deg, #6366f1, #a855f7)' }} className="gap-1.5 text-xs h-8">
+                <Save className="w-3.5 h-3.5" />
+                {saving ? 'שומר...' : 'שמור דף'}
+              </Button>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Content */}
+      {mode === 'wizard' || !hasBlocks ? (
+        <AIRegistrationWizard course={course} onGenerated={handleGenerated} />
+      ) : (
+        <RegistrationPagePreview blocks={blocks} design={design} course={course} />
+      )}
+    </div>
+  );
+}
