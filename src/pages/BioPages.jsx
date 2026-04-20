@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useToast } from '@/components/ui/use-toast';
 import DeleteConfirmDialog from '@/components/shared/DeleteConfirmDialog';
+import { BIO_TEMPLATES } from '@/components/bio/BioTemplates';
 
 const PLATFORM_DOMAIN = 'wiserpage.com';
 
@@ -16,6 +17,7 @@ export default function BioPages() {
   const [showCreate, setShowCreate] = useState(false);
   const [creating, setCreating] = useState(false);
   const [form, setForm] = useState({ display_name: '', username: '', bio: '' });
+  const [selectedTemplate, setSelectedTemplate] = useState('blank');
   const [copiedId, setCopiedId] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const { toast } = useToast();
@@ -32,19 +34,13 @@ export default function BioPages() {
     if (!form.display_name.trim() || !form.username.trim()) return;
     setCreating(true);
     const slug = form.username.trim().toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+    const tmpl = BIO_TEMPLATES.find(t => t.id === selectedTemplate) || BIO_TEMPLATES[0];
     const page = await base44.entities.BioPage.create({
       display_name: form.display_name,
       username: slug,
       bio: form.bio,
-      blocks: [],
-      design: {
-        bgColor: '#0f172a',
-        bgGradient: 'linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%)',
-        accentColor: '#6366f1',
-        textColor: '#ffffff',
-        btnStyle: 'rounded',
-        fontFamily: 'Heebo',
-      },
+      blocks: tmpl.blocks,
+      design: tmpl.design,
       is_published: false,
       use_platform_domain: true,
       views: 0,
@@ -198,6 +194,28 @@ export default function BioPages() {
             <DialogTitle className="text-xl font-bold">דף ביו חדש</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 mt-2">
+            {/* Template picker */}
+            <div>
+              <Label className="text-sm font-semibold mb-2 block">בחר תבנית</Label>
+              <div className="grid grid-cols-3 gap-2">
+                {BIO_TEMPLATES.map(t => (
+                  <button
+                    key={t.id}
+                    onClick={() => setSelectedTemplate(t.id)}
+                    className={`p-3 rounded-2xl border-2 text-center transition-all hover:-translate-y-0.5 ${selectedTemplate === t.id ? 'border-primary bg-primary/8 shadow-glow-sm' : 'border-border hover:border-primary/40'}`}
+                  >
+                    <div className="text-2xl mb-1">{t.emoji}</div>
+                    <div className="text-xs font-bold text-foreground leading-tight">{t.name}</div>
+                    <div className="text-[10px] text-muted-foreground mt-0.5 leading-tight">{t.desc}</div>
+                    {/* Mini color preview */}
+                    <div className="mt-2 h-2 rounded-full mx-auto w-8" style={{ background: BIO_TEMPLATES.find(x=>x.id===t.id)?.design?.accentColor || '#6366f1' }} />
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="h-px bg-border" />
+
             <div>
               <Label className="text-sm font-semibold mb-1.5 block">שם תצוגה *</Label>
               <Input

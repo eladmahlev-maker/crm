@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Trash2, ChevronDown, ChevronUp, GripVertical, Link, Type, Video, Users, Image, Mail, Phone } from 'lucide-react';
+import { Plus, Trash2, ChevronDown, ChevronUp, GripVertical, Link, Type, Video, Users, Image, Mail, Phone, ShoppingBag } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -14,6 +14,7 @@ const BLOCK_TYPES = [
   { type: 'banner', label: 'באנר', icon: Image, desc: 'תמונה קליקבלית' },
   { type: 'email_form', label: 'טופס מייל', icon: Mail, desc: 'לכידת לידים' },
   { type: 'contact_form', label: 'צור קשר', icon: Phone, desc: 'שם, טלפון, מייל, הודעה' },
+  { type: 'product', label: 'מוצר/שירות', icon: ShoppingBag, desc: 'תמונה, מחיר, כפתור הזמנה' },
 ];
 
 const SOCIAL_PLATFORMS = ['instagram', 'facebook', 'youtube', 'twitter', 'tiktok', 'linkedin'];
@@ -27,12 +28,13 @@ const DEFAULT_BLOCK = {
   banner: { type: 'banner', id: '', image_url: '', url: '', label: '' },
   email_form: { type: 'email_form', id: '', label: 'הצטרף לניוזלטר שלי', cta_text: 'הירשם' },
   contact_form: { type: 'contact_form', id: '', label: 'צור קשר', cta_text: 'שלח הודעה', show_phone: true, show_message: true },
+  product: { type: 'product', id: '', label: 'שם המוצר / שירות', description: 'תיאור קצר', price: '', image_url: '', url: '' },
 };
 
 function BlockEditor({ block, onUpdate, onDelete, index, dragHandleProps }) {
   const [open, setOpen] = useState(index === 0);
 
-  const ICONS = { link: Link, text: Type, video: Video, social: Users, banner: Image, email_form: Mail, contact_form: Phone };
+  const ICONS = { link: Link, text: Type, video: Video, social: Users, banner: Image, email_form: Mail, contact_form: Phone, product: ShoppingBag };
   const Icon = ICONS[block.type] || Link;
   const typeLabel = BLOCK_TYPES.find(t => t.type === block.type)?.label || block.type;
 
@@ -139,6 +141,31 @@ function BlockEditor({ block, onUpdate, onDelete, index, dragHandleProps }) {
               <div>
                 <Label className="text-[11px] text-muted-foreground mb-1 block">טקסט כפתור</Label>
                 <Input value={block.cta_text || ''} onChange={e => update('cta_text', e.target.value)} className="h-8 text-sm" />
+              </div>
+            </>
+          )}
+
+          {block.type === 'product' && (
+            <>
+              <div>
+                <Label className="text-[11px] text-muted-foreground mb-1 block">שם המוצר / שירות</Label>
+                <Input value={block.label || ''} onChange={e => update('label', e.target.value)} className="h-8 text-sm" />
+              </div>
+              <div>
+                <Label className="text-[11px] text-muted-foreground mb-1 block">תיאור קצר</Label>
+                <Input value={block.description || ''} onChange={e => update('description', e.target.value)} className="h-8 text-sm" />
+              </div>
+              <div>
+                <Label className="text-[11px] text-muted-foreground mb-1 block">מחיר (אופציונלי)</Label>
+                <Input value={block.price || ''} onChange={e => update('price', e.target.value)} className="h-8 text-sm w-28" placeholder="199" dir="ltr" />
+              </div>
+              <div>
+                <Label className="text-[11px] text-muted-foreground mb-1 block">קישור לתמונה (URL)</Label>
+                <Input value={block.image_url || ''} onChange={e => update('image_url', e.target.value)} className="h-8 text-sm" placeholder="https://..." dir="ltr" />
+              </div>
+              <div>
+                <Label className="text-[11px] text-muted-foreground mb-1 block">קישור להזמנה</Label>
+                <Input value={block.url || ''} onChange={e => update('url', e.target.value)} className="h-8 text-sm" placeholder="https://..." dir="ltr" />
               </div>
             </>
           )}
