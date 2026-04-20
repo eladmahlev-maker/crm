@@ -71,6 +71,8 @@ export default function AIRegistrationWizard({ course, onGenerated, savedAnswers
 
   const generate = async () => {
     setGenerating(true);
+    // Save answers before generating
+    const finalAnswers = { ...answers };
     try {
       const prompt = `אתה מומחה עולמי בבניית דפי מכירה ממירים לקורסים דיגיטליים — ברמה של דפי GoHighLevel, ClickFunnels ו-Ali Abdaal.
 
@@ -144,7 +146,7 @@ export default function AIRegistrationWizard({ course, onGenerated, savedAnswers
         },
       });
 
-      onGenerated(result.blocks || [], result.design || null);
+      onGenerated(result.blocks || [], result.design || null, finalAnswers);
     } catch (e) {
       console.error(e);
     }

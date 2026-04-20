@@ -20,13 +20,16 @@ export default function CourseRegistrationBuilder({ course, onSaved }) {
   const [saving, setSaving] = useState(false);
   const { toast } = useToast();
 
-  const handleGenerated = (generatedBlocks, generatedDesign) => {
+  const [savedAnswers, setSavedAnswers] = useState(null);
+
+  const handleGenerated = (generatedBlocks, generatedDesign, answers) => {
     setBlocks(generatedBlocks);
     if (generatedDesign) setDesign(generatedDesign);
+    if (answers) setSavedAnswers(answers);
     setMode('editor');
   };
 
-  const handleRegenerate = (answers) => {
+  const handleRegenerate = () => {
     setMode('wizard');
     setTimeout(() => {
       const wizardElement = document.querySelector('[data-wizard-regenerate]');
@@ -91,7 +94,7 @@ export default function CourseRegistrationBuilder({ course, onSaved }) {
       {/* Content */}
       {mode === 'wizard' || !hasBlocks ? (
         <div data-wizard-regenerate>
-          <AIRegistrationWizard course={course} onGenerated={handleGenerated} />
+          <AIRegistrationWizard course={course} onGenerated={handleGenerated} savedAnswers={savedAnswers} />
         </div>
       ) : mode === 'editor' ? (
         <CourseRegistrationEditor blocks={blocks} design={design} onBlocksChange={setBlocks} onDesignChange={setDesign} course={course} onRegenerate={() => setMode('wizard')} />

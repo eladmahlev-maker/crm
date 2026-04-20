@@ -157,7 +157,6 @@ function BlockEditor({ block, index, onUpdate, onDelete, dragHandleProps }) {
 
 export default function CourseRegistrationEditor({ blocks, design, onBlocksChange, onDesignChange, course, onRegenerate }) {
   const [showAddMenu, setShowAddMenu] = useState(false);
-  const [savedAnswers, setSavedAnswers] = useState(null);
 
   const addBlock = (type) => {
     const newBlock = { type, id: `block_${Date.now()}`, title: '', headline: '', subheadline: '', cta_text: '' };
