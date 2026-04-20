@@ -2,6 +2,69 @@ import { ExternalLink, Mail, Instagram, Facebook, Youtube, Twitter, Linkedin, Mu
 import { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 
+function ContactForm({ block, accentColor, btnStyle, textColor }) {
+  const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' });
+  const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!form.name || !form.email) return;
+    setSending(true);
+    try {
+      await base44.integrations.Core.SendEmail({
+        to: form.email,
+        subject: `פנייה חדשה מדף הביו — ${form.name}`,
+        body: `שם: ${form.name}\nמייל: ${form.email}\nטלפון: ${form.phone || '—'}\nהודעה: ${form.message || '—'}`,
+      });
+    } catch (_e) { /* silent */ }
+    setSent(true);
+    setSending(false);
+  };
+
+  const inputStyle = {
+    width: '100%', padding: '10px 14px', borderRadius: 10,
+    background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.2)',
+    color: '#fff', fontSize: 14, boxSizing: 'border-box', outline: 'none',
+    fontFamily: 'inherit',
+  };
+
+  if (sent) {
+    return (
+      <div style={{ textAlign: 'center', padding: '24px 0', color: accentColor || '#6366f1' }}>
+        <div style={{ fontSize: 32, marginBottom: 8 }}>✅</div>
+        <p style={{ fontWeight: 700, color: textColor || '#fff' }}>ההודעה נשלחה!</p>
+        <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.6)', marginTop: 4 }}>נחזור אליך בהקדם</p>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 8 }} dir="rtl">
+      <input style={inputStyle} placeholder="שם מלא *" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} required />
+      <input style={inputStyle} type="email" placeholder="כתובת מייל *" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} required dir="ltr" />
+      {block.show_phone !== false && (
+        <input style={inputStyle} placeholder="טלפון" value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} />
+      )}
+      {block.show_message !== false && (
+        <textarea style={{ ...inputStyle, minHeight: 80, resize: 'vertical' }} placeholder="הודעה" value={form.message} onChange={e => setForm(f => ({ ...f, message: e.target.value }))} />
+      )}
+      <button
+        type="submit"
+        disabled={sending}
+        style={{
+          padding: '10px', background: accentColor || '#6366f1',
+          color: '#fff', border: 'none', borderRadius: btnStyle?.borderRadius || 10,
+          fontWeight: 700, fontSize: 14, cursor: 'pointer', opacity: sending ? 0.7 : 1,
+          fontFamily: 'inherit',
+        }}
+      >
+        {sending ? 'שולח...' : block.cta_text || 'שלח הודעה'}
+      </button>
+    </form>
+  );
+}
+
 const SOCIAL_ICONS = {
   instagram: Instagram,
   facebook: Facebook,
@@ -200,6 +263,21 @@ export default function BioPreview({ page, isPublic = false }) {
                   }}>
                     {block.cta_text || 'הירשם'}
                   </button>
+                </div>
+              );
+
+            case 'contact_form':
+              return (
+                <div
+                  key={i}
+                  style={{
+                    background: 'rgba(255,255,255,0.08)',
+                    border: '1.5px solid rgba(255,255,255,0.12)',
+                    borderRadius: 16, padding: '20px',
+                  }}
+                >
+                  {block.label && <p style={{ fontWeight: 700, marginBottom: 14, fontSize: 15, textAlign: 'right', color: d.textColor || '#fff' }}>{block.label}</p>}
+                  <ContactForm block={block} accentColor={d.accentColor} btnStyle={btnStyle} textColor={d.textColor} />
                 </div>
               );
 

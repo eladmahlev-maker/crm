@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Trash2, ChevronDown, ChevronUp, GripVertical, Link, Type, Video, Users, Image, Mail } from 'lucide-react';
+import { Plus, Trash2, ChevronDown, ChevronUp, GripVertical, Link, Type, Video, Users, Image, Mail, Phone } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -13,6 +13,7 @@ const BLOCK_TYPES = [
   { type: 'video', label: 'וידאו', icon: Video, desc: 'YouTube / Vimeo' },
   { type: 'banner', label: 'באנר', icon: Image, desc: 'תמונה קליקבלית' },
   { type: 'email_form', label: 'טופס מייל', icon: Mail, desc: 'לכידת לידים' },
+  { type: 'contact_form', label: 'צור קשר', icon: Phone, desc: 'שם, טלפון, מייל, הודעה' },
 ];
 
 const SOCIAL_PLATFORMS = ['instagram', 'facebook', 'youtube', 'twitter', 'tiktok', 'linkedin'];
@@ -25,12 +26,13 @@ const DEFAULT_BLOCK = {
   social: { type: 'social', id: '', links: [] },
   banner: { type: 'banner', id: '', image_url: '', url: '', label: '' },
   email_form: { type: 'email_form', id: '', label: 'הצטרף לניוזלטר שלי', cta_text: 'הירשם' },
+  contact_form: { type: 'contact_form', id: '', label: 'צור קשר', cta_text: 'שלח הודעה', show_phone: true, show_message: true },
 };
 
 function BlockEditor({ block, onUpdate, onDelete, index, dragHandleProps }) {
   const [open, setOpen] = useState(index === 0);
 
-  const ICONS = { link: Link, text: Type, video: Video, social: Users, banner: Image, email_form: Mail };
+  const ICONS = { link: Link, text: Type, video: Video, social: Users, banner: Image, email_form: Mail, contact_form: Phone };
   const Icon = ICONS[block.type] || Link;
   const typeLabel = BLOCK_TYPES.find(t => t.type === block.type)?.label || block.type;
 
@@ -137,6 +139,27 @@ function BlockEditor({ block, onUpdate, onDelete, index, dragHandleProps }) {
               <div>
                 <Label className="text-[11px] text-muted-foreground mb-1 block">טקסט כפתור</Label>
                 <Input value={block.cta_text || ''} onChange={e => update('cta_text', e.target.value)} className="h-8 text-sm" />
+              </div>
+            </>
+          )}
+
+          {block.type === 'contact_form' && (
+            <>
+              <div>
+                <Label className="text-[11px] text-muted-foreground mb-1 block">כותרת הטופס</Label>
+                <Input value={block.label || ''} onChange={e => update('label', e.target.value)} className="h-8 text-sm" />
+              </div>
+              <div>
+                <Label className="text-[11px] text-muted-foreground mb-1 block">טקסט כפתור</Label>
+                <Input value={block.cta_text || ''} onChange={e => update('cta_text', e.target.value)} className="h-8 text-sm" />
+              </div>
+              <div className="flex items-center gap-2">
+                <input type="checkbox" id={`show_phone_${block.id}`} checked={block.show_phone !== false} onChange={e => update('show_phone', e.target.checked)} className="w-3.5 h-3.5" />
+                <Label htmlFor={`show_phone_${block.id}`} className="text-[11px] text-muted-foreground cursor-pointer">הצג שדה טלפון</Label>
+              </div>
+              <div className="flex items-center gap-2">
+                <input type="checkbox" id={`show_message_${block.id}`} checked={block.show_message !== false} onChange={e => update('show_message', e.target.checked)} className="w-3.5 h-3.5" />
+                <Label htmlFor={`show_message_${block.id}`} className="text-[11px] text-muted-foreground cursor-pointer">הצג שדה הודעה</Label>
               </div>
             </>
           )}
