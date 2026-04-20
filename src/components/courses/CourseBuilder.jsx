@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { base44 } from '@/api/base44Client';
-import { ChevronLeft, Plus, Trash2, GripVertical, Save, Eye, Upload, ChevronDown, ChevronUp, Video, FileText, Link } from 'lucide-react';
+import { ChevronLeft, Plus, Trash2, GripVertical, Save, Eye, Upload, ChevronDown, ChevronUp, Video, FileText, Link, Globe, CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -8,6 +8,119 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/use-toast';
 import DomainManager from '@/components/shared/DomainManager';
 import CourseRegistrationBuilder from '@/components/courses/CourseRegistrationBuilder';
+
+const PLATFORM_DOMAIN = 'wiserpage.com';
+
+function CourseDomainPanel({ data, setData }) {
+  const [mode, setMode] = useState(data.use_platform_domain !== false ? 'platform' : 'custom');
+  const [slug, setSlug] = useState(data.course_slug || '');
+  const [saving, setSaving] = useState(false);
+  const { toast } = useToast();
+
+  // Auto-generate slug suggestions from title/instructor
+  const titleSlug = data.title ? data.title.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '').slice(0, 40) : '';
+  const instructorSlug = data.instructor_name ? data.instructor_name.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '').slice(0, 30) : '';
+
+  const saveSlug = async () => {
+    const clean = slug.toLowerCase().replace(/[^a-z0-9-]/g, '');
+    setSaving(true);
+    await base44.entities.Course.update(data.id, { course_slug: clean, use_platform_domain: true });
+    setData(d => ({ ...d, course_slug: clean, use_platform_domain: true }));
+    setSaving(false);
+    toast({ title: 'הכתובת עודכנה!' });
+  };
+
+  const switchMode = async (m) => {
+    setMode(m);
+    await base44.entities.Course.update(data.id, { use_platform_domain: m === 'platform' });
+    setData(d => ({ ...d, use_platform_domain: m === 'platform' }));
+  };
+
+  return (
+    <div className="max-w-2xl space-y-5">
+      {/* Mode selector */}
+      <div>
+        <p className="text-sm font-semibold text-foreground mb-3">סוג דומיין</p>
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            onClick={() => switchMode('platform')}
+            className={`p-4 rounded-2xl border-2 text-center transition-all ${mode === 'platform' ? 'border-primary bg-primary/8' : 'border-border hover:border-primary/40'}`}
+          >
+            <Globe className={`w-5 h-5 mx-auto mb-2 ${mode === 'platform' ? 'text-primary' : 'text-muted-foreground'}`} />
+            <p className={`text-sm font-bold ${mode === 'platform' ? 'text-primary' : 'text-foreground'}`}>דומיין המערכת</p>
+            <p className="text-xs text-muted-foreground mt-0.5">wiserpage.com/קורס-שלך</p>
+          </button>
+          <button
+            onClick={() => switchMode('custom')}
+            className={`p-4 rounded-2xl border-2 text-center transition-all ${mode === 'custom' ? 'border-primary bg-primary/8' : 'border-border hover:border-primary/40'}`}
+          >
+            <Link className={`w-5 h-5 mx-auto mb-2 ${mode === 'custom' ? 'text-primary' : 'text-muted-foreground'}`} />
+            <p className={`text-sm font-bold ${mode === 'custom' ? 'text-primary' : 'text-foreground'}`}>דומיין מותאם</p>
+            <p className="text-xs text-muted-foreground mt-0.5">mysite.com</p>
+          </button>
+        </div>
+      </div>
+
+      {/* Platform domain */}
+      {mode === 'platform' && (
+        <div className="space-y-3">
+          <Label className="text-sm font-medium block">כתובת הקורס</Label>
+          <div className="flex items-center gap-0 border border-border rounded-xl overflow-hidden">
+            <span className="bg-muted px-3 py-2 text-sm text-muted-foreground border-l border-border shrink-0 font-mono">{PLATFORM_DOMAIN}/</span>
+            <Input
+              value={slug}
+              onChange={e => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))}
+              className="border-0 rounded-none focus-visible:ring-0 h-9 font-mono"
+              dir="ltr"
+              placeholder="course-name"
+            />
+          </div>
+
+          {/* Suggestions */}
+          <div className="flex flex-wrap gap-2">
+            <p className="text-xs text-muted-foreground w-full">הצעות:</p>
+            {titleSlug && (
+              <button onClick={() => setSlug(titleSlug)} className="text-xs bg-muted hover:bg-muted/70 px-3 py-1 rounded-full border border-border transition-colors font-mono">
+                {titleSlug}
+              </button>
+            )}
+            {instructorSlug && (
+              <button onClick={() => setSlug(instructorSlug)} className="text-xs bg-muted hover:bg-muted/70 px-3 py-1 rounded-full border border-border transition-colors font-mono">
+                {instructorSlug}
+              </button>
+            )}
+            {titleSlug && instructorSlug && (
+              <button onClick={() => setSlug(`${instructorSlug}-${titleSlug}`.slice(0, 50))} className="text-xs bg-muted hover:bg-muted/70 px-3 py-1 rounded-full border border-border transition-colors font-mono">
+                {`${instructorSlug}-${titleSlug}`.slice(0, 50)}
+              </button>
+            )}
+          </div>
+
+          <Button size="sm" onClick={saveSlug} disabled={saving || !slug.trim()} style={{ background: 'linear-gradient(135deg, #6366f1, #a855f7)' }} className="h-8 text-xs w-full">
+            {saving ? 'שומר...' : 'עדכן כתובת'}
+          </Button>
+
+          {data.course_slug && (
+            <div className="flex items-center gap-2 bg-green-50 border border-green-200 rounded-xl px-3 py-2">
+              <CheckCircle className="w-3.5 h-3.5 text-green-600 shrink-0" />
+              <p className="text-xs text-green-700 font-medium font-mono">{PLATFORM_DOMAIN}/{data.course_slug}</p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Custom domain */}
+      {mode === 'custom' && (
+        <DomainManager
+          entityName="Course"
+          entityId={data.id}
+          currentDomain={data.custom_domain}
+          onSaved={(domain) => setData(d => ({ ...d, custom_domain: domain }))}
+        />
+      )}
+    </div>
+  );
+}
 
 const LESSON_TYPES = [
   { id: 'video', label: 'וידאו', icon: Video },
@@ -347,18 +460,7 @@ export default function CourseBuilder({ course, onSaved, onBack }) {
 
         {/* DOMAIN TAB */}
         {activeTab === 'domain' && data.id && (
-          <div className="max-w-2xl space-y-4">
-            <div className="bg-muted/30 border border-border rounded-2xl p-4 text-sm text-muted-foreground">
-              <p className="font-semibold text-foreground mb-1">חיבור דומיין לקורס</p>
-              <p>חבר דומיין מותאם אישית כדי שסטודנטים יגיעו לקורס שלך דרך הכתובת שלך.</p>
-            </div>
-            <DomainManager
-              entityName="Course"
-              entityId={data.id}
-              currentDomain={data.custom_domain}
-              onSaved={(domain) => setData(d => ({ ...d, custom_domain: domain }))}
-            />
-          </div>
+          <CourseDomainPanel data={data} setData={setData} />
         )}
         {activeTab === 'domain' && !data.id && (
           <div className="max-w-2xl py-12 text-center border-2 border-dashed border-border rounded-2xl">
