@@ -72,7 +72,7 @@ export default function AIRegistrationWizard({ course, onGenerated }) {
   const generate = async () => {
     setGenerating(true);
     try {
-      const prompt = `אתה מומחה בבניית דפי נחיתה ממירים לקורסים דיגיטליים בעברית.
+      const prompt = `אתה מומחה עולמי בבניית דפי מכירה ממירים לקורסים דיגיטליים — ברמה של דפי GoHighLevel, ClickFunnels ו-Ali Abdaal.
 
 פרטי הקורס:
 - שם הקורס: ${course.title}
@@ -80,7 +80,7 @@ export default function AIRegistrationWizard({ course, onGenerated }) {
 - מחיר: ₪${course.price || 0}
 - מחיר מקורי: ${course.original_price ? `₪${course.original_price}` : 'לא צוין'}
 - שם המדריך: ${course.instructor_name || 'המדריך'}
-- מה לומדים: ${(course.what_you_learn || []).join(', ') || 'לא צוין'}
+- תחום: ${(course.what_you_learn || []).join(', ') || course.category || 'לא צוין'}
 
 תשובות יוצר הקורס:
 - קהל יעד: ${answers.target_audience || 'לא צוין'}
@@ -88,23 +88,50 @@ export default function AIRegistrationWizard({ course, onGenerated }) {
 - תוצאה רצויה: ${answers.desired_result || 'לא צוין'}
 - המלצה מסטודנט: ${answers.testimonial || 'לא צוין'}
 - טקסט CTA: ${answers.cta_text || 'הצטרף עכשיו'}
-- דחיפות / הצעה מוגבלת: ${answers.urgency || 'לא צוין'}
+- דחיפות: ${answers.urgency || 'לא צוין'}
 
-צור מערך JSON של בלוקים לדף הרשמה מקצועי וממיר. כל בלוק הוא אובייקט עם שדה "type" ותוכן רלוונטי.
+צור דף מכירה ברמת WORLD CLASS עם JSON של בלוקים. כל בלוק יוצר חלק שונה בדף.
 
-סוגי בלוקים אפשריים:
-1. hero: { type: "hero", headline: string, subheadline: string, cta_text: string, badge_text: string }
-2. pain: { type: "pain", title: string, points: [{ icon: string, text: string }] }
-3. result: { type: "result", title: string, items: [{ icon: string, title: string, desc: string }] }
-4. features: { type: "features", title: string, items: [string] }
-5. instructor: { type: "instructor", name: string, bio: string }
-6. testimonial: { type: "testimonial", quote: string, author: string }
-7. pricing: { type: "pricing", title: string, price: number, original_price: number, includes: [string], cta_text: string, urgency: string }
-8. faq: { type: "faq", title: string, items: [{ q: string, a: string }] }
+סוגי בלוקים זמינים:
 
-צור דף שמכיל: hero → pain → result → features → instructor → testimonial (אם יש) → pricing → faq
+1. hero: { type:"hero", eyebrow: string (משפט קצר מעל הכותרת), headline: string (כותרת ראשית דרמטית, מסקרנת, עד 15 מילים), subheadline: string, cta_text: string, sub_cta: string (טקסט קטן מתחת לכפתור כמו "ללא סיכון") }
+
+2. no_excuses: { type:"no_excuses", title: string, items: [{ text: string }] } — בלוק שמסיר חסמים: "לא צריך X", "לא צריך Y", "לא צריך Z" — 3-4 פריטים. POWERFUL.
+
+3. video: { type:"video", title: string, youtube_id: string (אם יש, אחרת null), sub_cta: string }
+
+4. pain: { type:"pain", title: string, points: [{ icon: string, text: string }] } — נקודות כאב ספציפיות ומדויקות
+
+5. social_proof: { type:"social_proof", stat1_number: string, stat1_label: string, stat2_number: string, stat2_label: string, stat3_number: string, stat3_label: string }
+
+6. result: { type:"result", title: string, items: [{ icon: string, title: string, desc: string }] } — תוצאות ספציפיות שהסטודנט ישיג
+
+7. vs: { type:"vs", left_title: string, left_price: string, left_items: [string], right_title: string, right_price: string, right_items: [string], cta_text: string } — השוואה דרמטית בין "הדרך הישנה" ל"דרך החדשה"
+
+8. features: { type:"features", title: string, items: [{ title: string, desc: string }] } — מה כלול בקורס
+
+9. bonuses: { type:"bonuses", title: string, items: [{ name: string, value: string, desc: string }] } — בונוסים עם ערך כספי
+
+10. instructor: { type:"instructor", name: string, title: string, bio: string, achievements: [string] }
+
+11. testimonials: { type:"testimonials", title: string, items: [{ quote: string, author: string, result: string }] } — 2-3 עדויות עם תוצאות ספציפיות
+
+12. pricing: { type:"pricing", title: string, price: number, original_price: number, includes: [string], cta_text: string, urgency: string, guarantee: string }
+
+13. faq: { type:"faq", title: string, items: [{ q: string, a: string }] } — 4-5 שאלות
+
+בנה את הדף בסדר הזה: hero → no_excuses → pain → social_proof → result → vs → features → bonuses → instructor → testimonials → pricing → faq
+
+הנחיות קריטיות:
+- כתוב בעברית בלבד
+- כותרות חייבות להיות דרמטיות, מסקרנות, וממכרות — לא גנריות!
+- הכנס מספרים ספציפיים (לא "הרבה" אלא "10,000+")  
+- הטקסטים חייבים לגרום לאדם להרגיש "זה בדיוק בשבילי"
+- הפוך את ה-hero headline לחזקה, עם פסיק דרמטי ומילה מודגשת
+- ה-VS block הוא הלב של הדף — תהיה ספציפי ומשכנע
+
 החזר JSON בדיוק כך:
-{ "blocks": [...], "design": { "accentColor": "#hexcolor", "bgColor": "#hexcolor" } }`;
+{ "blocks": [...], "design": { "accentColor": "#hexcolor", "bgColor": "#hexcolor", "bgColor2": "#hexcolor" } }`;
 
       const result = await base44.integrations.Core.InvokeLLM({
         prompt,
