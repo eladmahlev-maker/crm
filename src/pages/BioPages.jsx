@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useToast } from '@/components/ui/use-toast';
+import DeleteConfirmDialog from '@/components/shared/DeleteConfirmDialog';
 
 const PLATFORM_DOMAIN = 'wiserpage.com';
 
@@ -16,6 +17,7 @@ export default function BioPages() {
   const [creating, setCreating] = useState(false);
   const [form, setForm] = useState({ display_name: '', username: '', bio: '' });
   const [copiedId, setCopiedId] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const { toast } = useToast();
 
   const load = async () => {
@@ -56,7 +58,6 @@ export default function BioPages() {
   };
 
   const deletePage = async (page) => {
-    if (!confirm(`למחוק את "${page.display_name}"?`)) return;
     await base44.entities.BioPage.delete(page.id);
     toast({ title: 'הדף נמחק' });
     load();
@@ -171,7 +172,7 @@ export default function BioPages() {
                     <Button size="sm" variant="outline" onClick={() => window.open(`/bio/${page.username}`, '_blank')} className="h-7 text-xs px-2">
                       <Eye className="w-3.5 h-3.5" />
                     </Button>
-                    <Button size="sm" variant="ghost" onClick={() => deletePage(page)} className="h-7 text-xs px-2 text-red-500 hover:text-red-400">
+                    <Button size="sm" variant="ghost" onClick={() => setDeleteTarget(page)} className="h-7 text-xs px-2 text-red-500 hover:text-red-400">
                       <Trash2 className="w-3.5 h-3.5" />
                     </Button>
                   </div>
@@ -181,6 +182,14 @@ export default function BioPages() {
           })}
         </div>
       )}
+
+      <DeleteConfirmDialog
+        open={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={() => deletePage(deleteTarget)}
+        itemName={deleteTarget?.display_name || ''}
+        itemType="דף הביו"
+      />
 
       {/* Create Dialog */}
       <Dialog open={showCreate} onOpenChange={setShowCreate}>

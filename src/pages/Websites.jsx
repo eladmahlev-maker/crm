@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/components/ui/use-toast';
 import PageHeader from '@/components/shared/PageHeader';
+import DeleteConfirmDialog from '@/components/shared/DeleteConfirmDialog';
 
 const SITE_TYPES = [
   { id: 'landing', label: 'דף נחיתה', icon: '🎯', desc: 'דף אחד ממיר עם טופס ליד' },
@@ -30,6 +31,7 @@ export default function Websites() {
   const [creating, setCreating] = useState(false);
   const [form, setForm] = useState({ name: '', type: 'website', domain: '' });
   const [domainFor, setDomainFor] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const { toast } = useToast();
 
   const load = async () => {
@@ -84,6 +86,8 @@ export default function Websites() {
     toast({ title: 'האתר נמחק' });
     load();
   };
+
+  const confirmDelete = (site) => setDeleteTarget(site);
 
   const typeLabels = { landing: 'דף נחיתה', website: 'אתר תדמית', blog: 'בלוג' };
   const typeIcons = { landing: '🎯', website: '🌐', blog: '📝' };
@@ -172,7 +176,7 @@ export default function Websites() {
                       <Link className="w-3.5 h-3.5" />
                       דומיין
                     </Button>
-                    <Button size="sm" variant="ghost" onClick={() => deleteWebsite(site)} className="text-muted-foreground hover:text-red-500 h-8 w-8 p-0">
+                    <Button size="sm" variant="ghost" onClick={() => confirmDelete(site)} className="text-muted-foreground hover:text-red-500 h-8 w-8 p-0">
                       <Trash2 className="w-3.5 h-3.5" />
                     </Button>
                   </div>
@@ -182,6 +186,14 @@ export default function Websites() {
           })}
         </div>
       )}
+
+      <DeleteConfirmDialog
+        open={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={() => deleteWebsite(deleteTarget)}
+        itemName={deleteTarget?.name || ''}
+        itemType="האתר"
+      />
 
       {/* Domain Dialog */}
       <Dialog open={!!domainFor} onOpenChange={() => setDomainFor(null)}>

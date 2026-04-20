@@ -6,6 +6,7 @@ import CourseBuilder from '@/components/courses/CourseBuilder';
 import CourseStats from '@/components/courses/CourseStats';
 import CourseViewer from '@/pages/CourseViewer';
 import EnrollmentDialog from '@/components/courses/EnrollmentDialog';
+import DeleteConfirmDialog from '@/components/shared/DeleteConfirmDialog';
 
 const LEVEL_LABELS = { beginner: 'מתחילים', intermediate: 'בינוני', advanced: 'מתקדם' };
 const LEVEL_COLORS = { beginner: 'text-green-400 bg-green-400/10', intermediate: 'text-yellow-400 bg-yellow-400/10', advanced: 'text-red-400 bg-red-400/10' };
@@ -16,6 +17,7 @@ export default function Courses() {
   const [view, setView] = useState('list'); // list | builder | stats | viewer
   const [selectedCourse, setSelectedCourse] = useState(null);
   const [enrollDialogCourse, setEnrollDialogCourse] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   const load = async () => {
     const data = await base44.entities.Course.list('-created_date', 50);
@@ -25,9 +27,8 @@ export default function Courses() {
 
   useEffect(() => { load(); }, []);
 
-  const deleteCourse = async (id) => {
-    if (!confirm('למחוק את הקורס?')) return;
-    await base44.entities.Course.delete(id);
+  const deleteCourse = async (course) => {
+    await base44.entities.Course.delete(course.id);
     load();
   };
 
@@ -168,7 +169,7 @@ export default function Courses() {
                   <Button size="sm" onClick={() => openStats(course)} variant="outline" className="h-7 text-xs gap-1 px-2">
                     <BarChart2 className="w-3 h-3" />
                   </Button>
-                  <Button size="sm" onClick={() => deleteCourse(course.id)} variant="outline" className="h-7 text-xs px-2 text-red-500 hover:text-red-400 border-red-500/20">
+                  <Button size="sm" onClick={() => setDeleteTarget(course)} variant="outline" className="h-7 text-xs px-2 text-red-500 hover:text-red-400 border-red-500/20">
                     <Trash2 className="w-3 h-3" />
                   </Button>
                 </div>
@@ -177,6 +178,14 @@ export default function Courses() {
           ))}
         </div>
       )}
+      <DeleteConfirmDialog
+        open={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={() => deleteCourse(deleteTarget)}
+        itemName={deleteTarget?.title || ''}
+        itemType="הקורס"
+      />
+
       {enrollDialogCourse && (
         <EnrollmentDialog
           open={!!enrollDialogCourse}

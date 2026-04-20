@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import PageHeader from '@/components/shared/PageHeader';
 import { useToast } from '@/components/ui/use-toast';
+import DeleteConfirmDialog from '@/components/shared/DeleteConfirmDialog';
 import DesignPanel from '@/components/landing-builder/DesignPanel';
 import BlocksPanel from '@/components/landing-builder/BlocksPanel';
 import AILandingWizard from '@/components/landing-builder/AILandingWizard';
@@ -61,6 +62,7 @@ export default function LandingPages() {
   const [aiSuccess, setAiSuccess] = useState(null);
   const [selectedPage, setSelectedPage] = useState(null);
   const [form, setForm] = useState(DEFAULT_FORM);
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const { toast } = useToast();
 
   const loadPages = async () => {
@@ -101,6 +103,8 @@ export default function LandingPages() {
     toast({ title: 'דף נמחק' });
     loadPages();
   };
+
+  const confirmDelete = (page) => setDeleteTarget(page);
 
   const openNew = (templateId = 'vsl') => {
     setSelectedPage(null);
@@ -244,7 +248,7 @@ export default function LandingPages() {
                       <Globe className="w-3.5 h-3.5" />
                       {page.is_published ? 'הורד' : 'פרסם'}
                     </Button>
-                    <Button size="sm" variant="ghost" onClick={() => deletePage(page)} className="text-muted-foreground hover:text-red-500 hover:bg-red-50 mr-auto rounded-xl transition-all">
+                    <Button size="sm" variant="ghost" onClick={() => confirmDelete(page)} className="text-muted-foreground hover:text-red-500 hover:bg-red-50 mr-auto rounded-xl transition-all">
                       <Trash2 className="w-3.5 h-3.5" />
                     </Button>
                   </div>
@@ -254,6 +258,14 @@ export default function LandingPages() {
           })}
         </div>
       )}
+
+      <DeleteConfirmDialog
+        open={!!deleteTarget}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={() => deletePage(deleteTarget)}
+        itemName={deleteTarget?.name || ''}
+        itemType="דף הנחיתה"
+      />
 
       {/* Main editor dialog */}
       <Dialog open={showDialog} onOpenChange={setShowDialog}>
