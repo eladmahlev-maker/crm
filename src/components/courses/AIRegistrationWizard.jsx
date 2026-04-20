@@ -197,6 +197,17 @@ export default function AIRegistrationWizard({ course, onGenerated, savedAnswers
 
   return (
     <div className="border border-primary/20 rounded-2xl overflow-hidden bg-primary/5">
+      {/* Quick paste button */}
+      <div className="px-5 pt-3 pb-0 flex items-center justify-center gap-2">
+        <button
+          onClick={() => setShowPastePrompt(true)}
+          className="text-xs text-primary hover:text-primary/80 flex items-center gap-1.5 transition-colors px-3 py-1.5 rounded-lg hover:bg-primary/10"
+          title="אם יש לך כבר פרומפט מ-ChatGPT"
+        >
+          <Zap className="w-3.5 h-3.5" /> יש לי פרומפט - הדבק כאן
+        </button>
+      </div>
+
       {/* Progress */}
       <div className="px-5 pt-5 pb-3">
         <div className="flex items-center justify-between mb-3">
