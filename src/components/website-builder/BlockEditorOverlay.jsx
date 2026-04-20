@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { X, GripVertical, Trash2, ChevronUp, ChevronDown, Settings, Plus, Monitor, Tablet, Smartphone, Tag } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
+import ProductPickerPanel from './ProductPickerPanel';
 
 // Floating toolbar above a block
 export function BlockToolbar({ onMoveUp, onMoveDown, onDelete, onEdit, dragHandleProps }) {
@@ -188,11 +189,38 @@ function DeviceVisibilityEditor({ value = [], onChange }) {
   );
 }
 
+async function resolveProductsFromIds(ids) {
+  if (!ids || ids.length === 0) return [];
+  const { base44: sdk } = await import('@/api/base44Client');
+  const all = await sdk.entities.Product.list('-created_date', 200);
+  return ids.map(id => all.find(p => p.id === id)).filter(Boolean).map(p => ({
+    id: p.id,
+    name: p.name,
+    desc: p.description || '',
+    price: String(p.price || 0),
+    original_price: p.original_price ? String(p.original_price) : '',
+    image: p.image || '',
+    badge: p.badge || '',
+    category: p.category || '',
+    stock: p.stock !== undefined ? p.stock : '',
+  }));
+}
+
 export function BlockContentEditor({ block, onChange, onClose }) {
   const [data, setData] = useState({ ...block });
+  const [selectedProductIds, setSelectedProductIds] = useState(block._product_ids || []);
 
   const update = (key, val) => setData(d => ({ ...d, [key]: val }));
-  const save = () => { onChange(data); onClose(); };
+
+  const save = async () => {
+    let finalData = { ...data };
+    if (block.type === 'ecommerce' && selectedProductIds.length > 0) {
+      const resolved = await resolveProductsFromIds(selectedProductIds);
+      finalData = { ...finalData, products: resolved, _product_ids: selectedProductIds };
+    }
+    onChange(finalData);
+    onClose();
+  };
 
   const blockTypeName = {
     about: 'אודות', hero: 'Hero', features: 'יתרונות', testimonials: 'המלצות',
@@ -224,8 +252,29 @@ export function BlockContentEditor({ block, onChange, onClose }) {
 
         <div className="border-t border-border pt-3" />
 
+        {/* Ecommerce: product picker from store */}
+        {block.type === 'ecommerce' && (
+          <div className="space-y-3">
+            <div>
+              <Label className="text-xs font-semibold text-muted-foreground mb-1 block">בחר מוצרים מהחנות</Label>
+              <p className="text-[10px] text-muted-foreground mb-2">מוצרים שתבחר יסנכרנו אוטומטית עם נתוני המערכת</p>
+              <ProductPickerPanel
+                selectedIds={selectedProductIds}
+                onSelect={setSelectedProductIds}
+              />
+            </div>
+            {selectedProductIds.length === 0 && (
+              <p className="text-[10px] text-amber-600 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-2">
+                לא נבחרו מוצרים — ניתן גם לערוך מוצרים ידנית למטה
+              </p>
+            )}
+            <div className="border-t border-border pt-3" />
+          </div>
+        )}
+
         {Object.entries(data).map(([key, val]) => {
           if (SKIP_FIELDS.has(key)) return null;
+          if (key === '_product_ids') return null;
 
           // Array of objects
           if (Array.isArray(val) && (val.length === 0 || typeof val[0] === 'object')) {
