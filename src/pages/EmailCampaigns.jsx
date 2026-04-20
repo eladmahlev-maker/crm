@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Plus, Send, BarChart2, Edit, Trash2, Mail, Users, CheckCircle, XCircle } from 'lucide-react';
+import { Plus, Send, BarChart2, Edit, Trash2, Mail, Users, CheckCircle, XCircle, FlaskConical } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import CampaignFormDialog from '@/components/email/CampaignFormDialog';
 import CampaignStatsDialog from '@/components/email/CampaignStatsDialog';
@@ -21,6 +21,9 @@ export default function EmailCampaigns() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [statsFor, setStatsFor] = useState(null);
+  const [testEmailFor, setTestEmailFor] = useState(null);
+  const [testEmail, setTestEmail] = useState('');
+  const [sendingTest, setSendingTest] = useState(false);
   const { toast } = useToast();
 
   const load = async () => {
@@ -48,6 +51,20 @@ export default function EmailCampaigns() {
       toast({ title: 'שגיאה בשליחת הקמפיין', variant: 'destructive' });
     }
     setSending(null);
+  };
+
+  const sendTestEmail = async () => {
+    if (!testEmail || !testEmailFor) return;
+    setSendingTest(true);
+    try {
+      await base44.functions.invoke('sendTestEmail', { campaign_id: testEmailFor.id, to_email: testEmail });
+      toast({ title: `מייל ניסיון נשלח ל-${testEmail}` });
+      setTestEmailFor(null);
+      setTestEmail('');
+    } catch (err) {
+      toast({ title: 'שגיאה בשליחת מייל ניסיון', variant: 'destructive' });
+    }
+    setSendingTest(false);
   };
 
   const totalSent = campaigns.reduce((s, c) => s + (c.sent_count || 0), 0);
@@ -134,24 +151,25 @@ export default function EmailCampaigns() {
                       <Button size="sm" variant="ghost" onClick={() => setStatsFor(c)} className="h-7 w-7 p-0" title="דוחות">
                         <BarChart2 className="w-3.5 h-3.5" />
                       </Button>
+                      <Button size="sm" variant="ghost" onClick={() => { setTestEmailFor(c); setTestEmail(''); }} className="h-7 w-7 p-0 text-amber-500 hover:text-amber-400" title="מייל ניסיון">
+                        <FlaskConical className="w-3.5 h-3.5" />
+                      </Button>
                       {c.status === 'draft' && (
-                        <>
-                          <Button size="sm" variant="ghost" onClick={() => { setEditing(c); setFormOpen(true); }} className="h-7 w-7 p-0" title="עריכה">
-                            <Edit className="w-3.5 h-3.5" />
-                          </Button>
-                          <Button
-                            size="sm"
-                            onClick={() => sendCampaign(c)}
-                            disabled={sending === c.id}
-                            className="h-7 px-2 text-xs gap-1"
-                            style={{ background: 'linear-gradient(135deg, #6366f1, #a855f7)' }}
-                            title="שלח עכשיו"
-                          >
-                            <Send className="w-3 h-3" />
-                            {sending === c.id ? 'שולח...' : 'שלח'}
-                          </Button>
-                        </>
+                        <Button size="sm" variant="ghost" onClick={() => { setEditing(c); setFormOpen(true); }} className="h-7 w-7 p-0" title="עריכה">
+                          <Edit className="w-3.5 h-3.5" />
+                        </Button>
                       )}
+                      <Button
+                        size="sm"
+                        onClick={() => sendCampaign(c)}
+                        disabled={sending === c.id}
+                        className="h-7 px-2 text-xs gap-1"
+                        style={{ background: 'linear-gradient(135deg, #6366f1, #a855f7)' }}
+                        title={c.status === 'sent' ? 'שלח שוב' : 'שלח עכשיו'}
+                      >
+                        <Send className="w-3 h-3" />
+                        {sending === c.id ? 'שולח...' : c.status === 'sent' ? 'שלח שוב' : 'שלח'}
+                      </Button>
                       <Button size="sm" variant="ghost" onClick={() => deleteCampaign(c.id)} className="h-7 w-7 p-0 text-red-500 hover:text-red-400" title="מחק">
                         <Trash2 className="w-3.5 h-3.5" />
                       </Button>
@@ -166,6 +184,31 @@ export default function EmailCampaigns() {
 
       <CampaignFormDialog open={formOpen} onClose={() => setFormOpen(false)} editing={editing} onSaved={load} />
       {statsFor && <CampaignStatsDialog campaign={statsFor} onClose={() => setStatsFor(null)} />}
+
+      {/* Test Email Dialog */}
+      {testEmailFor && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => setTestEmailFor(null)}>
+          <div className="bg-card border border-border rounded-2xl p-6 w-full max-w-sm shadow-xl" onClick={e => e.stopPropagation()} dir="rtl">
+            <h3 className="font-bold text-foreground mb-1">מייל ניסיון</h3>
+            <p className="text-xs text-muted-foreground mb-4">שלח עותק של "{testEmailFor.name}" לכתובת לבדיקה</p>
+            <input
+              type="email"
+              value={testEmail}
+              onChange={e => setTestEmail(e.target.value)}
+              placeholder="your@email.com"
+              dir="ltr"
+              className="w-full h-9 border border-border rounded-xl px-3 text-sm bg-background mb-3 focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+            <div className="flex gap-2">
+              <Button onClick={sendTestEmail} disabled={sendingTest || !testEmail} className="flex-1 gap-1.5" style={{ background: 'linear-gradient(135deg, #f59e0b, #d97706)' }}>
+                <FlaskConical className="w-4 h-4" />
+                {sendingTest ? 'שולח...' : 'שלח ניסיון'}
+              </Button>
+              <Button variant="outline" onClick={() => setTestEmailFor(null)}>ביטול</Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
