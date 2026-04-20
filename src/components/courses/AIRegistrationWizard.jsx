@@ -139,7 +139,7 @@ export default function AIRegistrationWizard({ course, onGenerated }) {
           type: 'object',
           properties: {
             blocks: { type: 'array', items: { type: 'object' } },
-            design: { type: 'object' },
+            design: { type: 'object', properties: { accentColor: { type: 'string' }, bgColor: { type: 'string' }, bgColor2: { type: 'string' } } },
           },
         },
       });

@@ -1,27 +1,29 @@
 import { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
-import { Sparkles, Layout, Eye, Save, RotateCcw, ExternalLink } from 'lucide-react';
+import { Sparkles, Layout, Eye, Save, RotateCcw, ExternalLink, Edit2 } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 import AIRegistrationWizard from '@/components/courses/AIRegistrationWizard';
 import RegistrationPagePreview from '@/components/courses/RegistrationPagePreview';
+import CourseRegistrationEditor from '@/components/courses/CourseRegistrationEditor';
 
 export default function CourseRegistrationBuilder({ course, onSaved }) {
   const [blocks, setBlocks] = useState(course.registration_page_blocks || []);
   const [design, setDesign] = useState(course.registration_page_design || {
     bgColor: '#050818',
     accentColor: '#6366f1',
+    bgColor2: '#1e1b4b',
     textColor: '#ffffff',
     fontFamily: 'Heebo',
   });
-  const [mode, setMode] = useState('wizard'); // wizard | preview
+  const [mode, setMode] = useState('wizard'); // wizard | editor | preview
   const [saving, setSaving] = useState(false);
   const { toast } = useToast();
 
   const handleGenerated = (generatedBlocks, generatedDesign) => {
     setBlocks(generatedBlocks);
     if (generatedDesign) setDesign(generatedDesign);
-    setMode('preview');
+    setMode('editor');
   };
 
   const save = async () => {
@@ -48,9 +50,21 @@ export default function CourseRegistrationBuilder({ course, onSaved }) {
         <div className="flex gap-2">
           {hasBlocks && (
             <>
-              <Button size="sm" variant="outline" onClick={() => setMode(mode === 'preview' ? 'wizard' : 'preview')} className="gap-1.5 text-xs h-8">
-                {mode === 'preview' ? <><Sparkles className="w-3.5 h-3.5" /> ערוך עם AI</> : <><Eye className="w-3.5 h-3.5" /> תצוגה מקדימה</>}
-              </Button>
+              {mode === 'preview' && (
+                <Button size="sm" variant="outline" onClick={() => setMode('editor')} className="gap-1.5 text-xs h-8">
+                  <Edit2 className="w-3.5 h-3.5" /> ערוך
+                </Button>
+              )}
+              {mode === 'editor' && (
+                <Button size="sm" variant="outline" onClick={() => setMode('preview')} className="gap-1.5 text-xs h-8">
+                  <Eye className="w-3.5 h-3.5" /> תצוגה
+                </Button>
+              )}
+              {mode !== 'wizard' && (
+                <Button size="sm" variant="outline" onClick={() => setMode('wizard')} className="gap-1.5 text-xs h-8">
+                  <Sparkles className="w-3.5 h-3.5" /> AI
+                </Button>
+              )}
               <Button size="sm" variant="outline" onClick={() => window.open(`/course-registration-preview?id=${course.id}`, '_blank')} className="gap-1.5 text-xs h-8" title="פתח בחלון חדש">
                 <ExternalLink className="w-3.5 h-3.5" />
                 פתח בחלון
@@ -67,6 +81,8 @@ export default function CourseRegistrationBuilder({ course, onSaved }) {
       {/* Content */}
       {mode === 'wizard' || !hasBlocks ? (
         <AIRegistrationWizard course={course} onGenerated={handleGenerated} />
+      ) : mode === 'editor' ? (
+        <CourseRegistrationEditor blocks={blocks} design={design} onBlocksChange={setBlocks} onDesignChange={setDesign} course={course} />
       ) : (
         <RegistrationPagePreview blocks={blocks} design={design} course={course} />
       )}
