@@ -65,24 +65,26 @@ export default function EcommerceBlock({ block, design }) {
 
         <div className="eco-grid">
           {products.map((product, i) => (
-            <div key={i} style={{ background: '#fff', borderRadius: 18, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.07)', border: '1px solid rgba(0,0,0,0.05)' }}>
+            <div key={i} style={{ background: '#fff', borderRadius: 18, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.07)', border: '1px solid rgba(0,0,0,0.05)', display: 'flex', flexDirection: 'column' }}>
               {product.image ? (
                 <img src={product.image} alt={product.name} loading="lazy" style={{ width: '100%', aspectRatio: '4/3', objectFit: 'cover' }} />
               ) : (
                 <div style={{ width: '100%', aspectRatio: '4/3', background: `${accent}10`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2.5rem' }}>🛍️</div>
               )}
-              <div style={{ padding: '1rem' }}>
+              <div style={{ padding: '1rem', display: 'flex', flexDirection: 'column', flex: 1 }}>
                 {product.badge && <span style={{ background: `${accent}15`, color: accent, fontSize: '0.72rem', fontWeight: 700, padding: '0.2rem 0.6rem', borderRadius: 6, marginBottom: '0.5rem', display: 'inline-block' }}>{product.badge}</span>}
                 <h3 style={{ fontWeight: 700, color: darkText, fontSize: '0.95rem', marginBottom: '0.25rem' }}>{product.name}</h3>
-                {product.desc && <p style={{ color: '#94a3b8', fontSize: '0.8rem', marginBottom: '0.75rem', lineHeight: 1.5 }}>{product.desc}</p>}
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
-                  <div>
-                    {product.original_price && <span style={{ color: '#94a3b8', fontSize: '0.75rem', textDecoration: 'line-through', marginLeft: '0.25rem' }}>{currency}{product.original_price}</span>}
+                {product.desc && <p style={{ color: '#94a3b8', fontSize: '0.8rem', lineHeight: 1.5, flex: 1 }}>{product.desc}</p>}
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem', marginTop: '0.75rem' }}>
+                  <div style={{ minHeight: '2rem', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end' }}>
+                    <div style={{ height: '1rem', marginBottom: '0.1rem' }}>
+                      {product.original_price && <span style={{ color: '#94a3b8', fontSize: '0.75rem', textDecoration: 'line-through', marginLeft: '0.25rem' }}>{currency}{product.original_price}</span>}
+                    </div>
                     <span style={{ fontSize: '1.2rem', fontWeight: 900, color: accent }}>{currency}{product.price}</span>
                   </div>
                   <button
                     onClick={() => addToCart({ ...product, id: product.id || i })}
-                    style={{ background: `linear-gradient(135deg, ${accent}, ${accent}cc)`, color: '#fff', border: 'none', borderRadius: 10, padding: '0.5rem 1rem', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer', fontFamily: `'${font}', sans-serif` }}
+                    style={{ background: `linear-gradient(135deg, ${accent}, ${accent}cc)`, color: '#fff', border: 'none', borderRadius: 10, padding: '0.5rem 1rem', fontWeight: 700, fontSize: '0.82rem', cursor: 'pointer', fontFamily: `'${font}', sans-serif`, alignSelf: 'flex-end' }}
                   >
                     + הוסף
                   </button>
