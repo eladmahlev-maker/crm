@@ -222,6 +222,33 @@ export default function BioBlocksPanel({ page, onChange }) {
 
       <div className="h-px bg-border" />
 
+      {/* Contact form settings */}
+      <div className="space-y-2">
+        <p className="text-xs font-bold text-foreground">הגדרות טופס צור קשר</p>
+        <div>
+          <Label className="text-[11px] text-muted-foreground mb-1 block">מייל לקבלת פניות</Label>
+          <Input
+            value={page.contact_form_recipient_email || ''}
+            onChange={e => setField('contact_form_recipient_email', e.target.value)}
+            className="h-8 text-sm"
+            placeholder="your@email.com (ברירת מחדל: מייל שלך)"
+            dir="ltr"
+          />
+          <p className="text-[10px] text-muted-foreground mt-1">ריק = הפניות יישלחו למייל בעל הדף</p>
+        </div>
+        <div>
+          <Label className="text-[11px] text-muted-foreground mb-1 block">הודעה לממלא הטופס לאחר שליחה</Label>
+          <Input
+            value={page.contact_form_success_message || ''}
+            onChange={e => setField('contact_form_success_message', e.target.value)}
+            className="h-8 text-sm"
+            placeholder="נחזור אליך בהקדם"
+          />
+        </div>
+      </div>
+
+      <div className="h-px bg-border" />
+
       {/* Blocks list */}
       <div>
         <div className="flex items-center justify-between mb-2">

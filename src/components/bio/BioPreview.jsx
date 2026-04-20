@@ -2,7 +2,7 @@ import { ExternalLink, Mail, Instagram, Facebook, Youtube, Twitter, Linkedin, Mu
 import { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 
-function ContactForm({ block, accentColor, btnStyle, textColor }) {
+function ContactForm({ block, accentColor, btnStyle, textColor, recipientEmail, successMessage }) {
   const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' });
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
@@ -12,11 +12,14 @@ function ContactForm({ block, accentColor, btnStyle, textColor }) {
     if (!form.name || !form.email) return;
     setSending(true);
     try {
-      await base44.integrations.Core.SendEmail({
-        to: form.email,
-        subject: `פנייה חדשה מדף הביו — ${form.name}`,
-        body: `שם: ${form.name}\nמייל: ${form.email}\nטלפון: ${form.phone || '—'}\nהודעה: ${form.message || '—'}`,
-      });
+      // שליחה לבעל הדף
+      if (recipientEmail) {
+        await base44.integrations.Core.SendEmail({
+          to: recipientEmail,
+          subject: `פנייה חדשה מדף הביו — ${form.name}`,
+          body: `שם: ${form.name}\nמייל: ${form.email}\nטלפון: ${form.phone || '—'}\nהודעה: ${form.message || '—'}`,
+        });
+      }
     } catch (_e) { /* silent */ }
     setSent(true);
     setSending(false);
@@ -26,7 +29,7 @@ function ContactForm({ block, accentColor, btnStyle, textColor }) {
     width: '100%', padding: '10px 14px', borderRadius: 10,
     background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.2)',
     color: '#fff', fontSize: 14, boxSizing: 'border-box', outline: 'none',
-    fontFamily: 'inherit',
+    fontFamily: 'inherit', direction: 'rtl', textAlign: 'right',
   };
 
   if (sent) {
@@ -34,7 +37,9 @@ function ContactForm({ block, accentColor, btnStyle, textColor }) {
       <div style={{ textAlign: 'center', padding: '24px 0', color: accentColor || '#6366f1' }}>
         <div style={{ fontSize: 32, marginBottom: 8 }}>✅</div>
         <p style={{ fontWeight: 700, color: textColor || '#fff' }}>ההודעה נשלחה!</p>
-        <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.6)', marginTop: 4 }}>נחזור אליך בהקדם</p>
+        <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.6)', marginTop: 4 }}>
+          {successMessage || 'נחזור אליך בהקדם'}
+        </p>
       </div>
     );
   }
@@ -42,7 +47,7 @@ function ContactForm({ block, accentColor, btnStyle, textColor }) {
   return (
     <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 8 }} dir="rtl">
       <input style={inputStyle} placeholder="שם מלא *" value={form.name} onChange={e => setForm(f => ({ ...f, name: e.target.value }))} required />
-      <input style={inputStyle} type="email" placeholder="כתובת מייל *" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} required dir="ltr" />
+      <input style={{ ...inputStyle }} type="email" placeholder="כתובת מייל *" value={form.email} onChange={e => setForm(f => ({ ...f, email: e.target.value }))} required />
       {block.show_phone !== false && (
         <input style={inputStyle} placeholder="טלפון" value={form.phone} onChange={e => setForm(f => ({ ...f, phone: e.target.value }))} />
       )}
@@ -277,7 +282,14 @@ export default function BioPreview({ page, isPublic = false }) {
                   }}
                 >
                   {block.label && <p style={{ fontWeight: 700, marginBottom: 14, fontSize: 15, textAlign: 'right', color: d.textColor || '#fff' }}>{block.label}</p>}
-                  <ContactForm block={block} accentColor={d.accentColor} btnStyle={btnStyle} textColor={d.textColor} />
+                  <ContactForm
+                    block={block}
+                    accentColor={d.accentColor}
+                    btnStyle={btnStyle}
+                    textColor={d.textColor}
+                    recipientEmail={page.contact_form_recipient_email || page.created_by}
+                    successMessage={page.contact_form_success_message}
+                  />
                 </div>
               );
 
