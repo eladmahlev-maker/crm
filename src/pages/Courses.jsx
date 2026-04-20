@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Plus, BookOpen, Users, Star, Edit, Trash2, Eye, BarChart2, ChevronRight } from 'lucide-react';
+import { Plus, BookOpen, Users, Star, Edit, Trash2, Eye, BarChart2, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import CourseBuilder from '@/components/courses/CourseBuilder';
 import CourseStats from '@/components/courses/CourseStats';
+import CourseViewer from '@/pages/CourseViewer';
+import EnrollmentDialog from '@/components/courses/EnrollmentDialog';
 
 const LEVEL_LABELS = { beginner: 'מתחילים', intermediate: 'בינוני', advanced: 'מתקדם' };
 const LEVEL_COLORS = { beginner: 'text-green-400 bg-green-400/10', intermediate: 'text-yellow-400 bg-yellow-400/10', advanced: 'text-red-400 bg-red-400/10' };
@@ -11,8 +13,9 @@ const LEVEL_COLORS = { beginner: 'text-green-400 bg-green-400/10', intermediate:
 export default function Courses() {
   const [courses, setCourses] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [view, setView] = useState('list'); // list | builder | stats
+  const [view, setView] = useState('list'); // list | builder | stats | viewer
   const [selectedCourse, setSelectedCourse] = useState(null);
+  const [enrollDialogCourse, setEnrollDialogCourse] = useState(null);
 
   const load = async () => {
     const data = await base44.entities.Course.list('-created_date', 50);
@@ -52,6 +55,16 @@ export default function Courses() {
     return (
       <CourseStats
         course={selectedCourse}
+        onBack={() => setView('list')}
+      />
+    );
+  }
+
+  if (view === 'viewer') {
+    return (
+      <CourseViewer
+        course={selectedCourse}
+        enrollment={null}
         onBack={() => setView('list')}
       />
     );
@@ -142,7 +155,13 @@ export default function Courses() {
                   {course.price > 0 && <span className="font-bold text-foreground">₪{course.price}</span>}
                 </div>
 
-                <div className="flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                <div className="flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity flex-wrap">
+                  <Button size="sm" onClick={() => { setSelectedCourse(course); setView('viewer'); }} variant="outline" className="h-7 text-xs gap-1 px-2" title="צפה בקורס">
+                    <Eye className="w-3 h-3" />
+                  </Button>
+                  <Button size="sm" onClick={() => setEnrollDialogCourse(course)} variant="outline" className="h-7 text-xs gap-1 px-2" title="רשום סטודנט">
+                    <UserPlus className="w-3 h-3" />
+                  </Button>
                   <Button size="sm" onClick={() => openBuilder(course)} variant="outline" className="flex-1 h-7 text-xs gap-1">
                     <Edit className="w-3 h-3" /> עריכה
                   </Button>
@@ -159,5 +178,12 @@ export default function Courses() {
         </div>
       )}
     </div>
+
+    <EnrollmentDialog
+      open={!!enrollDialogCourse}
+      onClose={() => setEnrollDialogCourse(null)}
+      course={enrollDialogCourse}
+      onEnrolled={load}
+    />
   );
 }
