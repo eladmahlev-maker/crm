@@ -26,6 +26,9 @@ import AdminDashboard from '@/pages/AdminDashboard';
 import Courses from '@/pages/Courses';
 import Store from '@/pages/Store';
 import EmailCampaigns from '@/pages/EmailCampaigns';
+import BioPages from '@/pages/BioPages';
+import BioBuilder from '@/pages/BioBuilder';
+import BioPublic from '@/pages/BioPublic';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -67,7 +70,10 @@ const AuthenticatedApp = () => {
         <Route path="/courses" element={<Courses />} />
         <Route path="/store" element={<Store />} />
         <Route path="/email-campaigns" element={<EmailCampaigns />} />
+        <Route path="/bio-pages" element={<BioPages />} />
       </Route>
+      <Route path="/bio-builder" element={<BioBuilder />} />
+      <Route path="/bio/:username" element={<BioPublic />} />
       <Route path="/landing-page-preview" element={<LandingPagePreview />} />
       <Route path="/website-builder" element={<WebsiteBuilder />} />
       <Route path="/website-preview" element={<WebsitePreview />} />

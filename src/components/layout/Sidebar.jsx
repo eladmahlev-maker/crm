@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, Users, FileText, Calendar,
-  BarChart3, Settings, Zap, Target, CheckSquare, LogOut, Globe, Menu, X, ShieldCheck, GraduationCap, ShoppingBag, MailOpen
+  BarChart3, Settings, Zap, Target, CheckSquare, LogOut, Globe, Menu, X, ShieldCheck, GraduationCap, ShoppingBag, MailOpen, Link2
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 
@@ -18,6 +18,7 @@ const navItems = [
   { path: '/courses', icon: GraduationCap, label: 'קורסים' },
   { path: '/store', icon: ShoppingBag, label: 'ניהול חנות' },
   { path: '/email-campaigns', icon: MailOpen, label: 'דיוור' },
+  { path: '/bio-pages', icon: Link2, label: 'דפי ביו' },
   { path: '/automation', icon: Zap, label: 'אוטומציות' },
   { path: '/settings', icon: Settings, label: 'הגדרות' },
 ];
