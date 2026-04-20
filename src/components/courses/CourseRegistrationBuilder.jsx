@@ -26,6 +26,16 @@ export default function CourseRegistrationBuilder({ course, onSaved }) {
     setMode('editor');
   };
 
+  const handleRegenerate = (answers) => {
+    setMode('wizard');
+    setTimeout(() => {
+      const wizardElement = document.querySelector('[data-wizard-regenerate]');
+      if (wizardElement) {
+        wizardElement.scrollIntoView({ behavior: 'smooth' });
+      }
+    }, 0);
+  };
+
   const save = async () => {
     setSaving(true);
     await base44.entities.Course.update(course.id, {
@@ -80,9 +90,11 @@ export default function CourseRegistrationBuilder({ course, onSaved }) {
 
       {/* Content */}
       {mode === 'wizard' || !hasBlocks ? (
-        <AIRegistrationWizard course={course} onGenerated={handleGenerated} />
+        <div data-wizard-regenerate>
+          <AIRegistrationWizard course={course} onGenerated={handleGenerated} />
+        </div>
       ) : mode === 'editor' ? (
-        <CourseRegistrationEditor blocks={blocks} design={design} onBlocksChange={setBlocks} onDesignChange={setDesign} course={course} />
+        <CourseRegistrationEditor blocks={blocks} design={design} onBlocksChange={setBlocks} onDesignChange={setDesign} course={course} onRegenerate={() => setMode('wizard')} />
       ) : (
         <RegistrationPagePreview blocks={blocks} design={design} course={course} />
       )}

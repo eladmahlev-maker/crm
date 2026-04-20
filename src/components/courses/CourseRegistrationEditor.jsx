@@ -155,8 +155,9 @@ function BlockEditor({ block, index, onUpdate, onDelete, dragHandleProps }) {
   );
 }
 
-export default function CourseRegistrationEditor({ blocks, design, onBlocksChange, onDesignChange, course }) {
+export default function CourseRegistrationEditor({ blocks, design, onBlocksChange, onDesignChange, course, onRegenerate }) {
   const [showAddMenu, setShowAddMenu] = useState(false);
+  const [savedAnswers, setSavedAnswers] = useState(null);
 
   const addBlock = (type) => {
     const newBlock = { type, id: `block_${Date.now()}`, title: '', headline: '', subheadline: '', cta_text: '' };
@@ -186,6 +187,12 @@ export default function CourseRegistrationEditor({ blocks, design, onBlocksChang
     <div className="grid grid-cols-3 gap-4 h-full" dir="rtl">
       {/* Left: Editor */}
       <div className="col-span-2 border border-border rounded-2xl overflow-hidden flex flex-col bg-card">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-muted/30 shrink-0">
+          <h3 className="font-semibold text-sm text-foreground">עריכת בלוקים</h3>
+          <Button size="sm" variant="outline" onClick={() => onRegenerate?.()} className="gap-1.5 text-xs h-8">
+            צור מחדש עם AI
+          </Button>
+        </div>
         <div className="flex-1 overflow-y-auto p-4 space-y-2">
           <DragDropContext onDragEnd={onDragEnd}>
             <Droppable droppableId="registration-blocks">

@@ -57,9 +57,9 @@ const STEPS = [
   },
 ];
 
-export default function AIRegistrationWizard({ course, onGenerated }) {
+export default function AIRegistrationWizard({ course, onGenerated, savedAnswers }) {
   const [step, setStep] = useState(0);
-  const [answers, setAnswers] = useState({});
+  const [answers, setAnswers] = useState(savedAnswers || {});
   const [generating, setGenerating] = useState(false);
 
   const currentStep = STEPS[step];
