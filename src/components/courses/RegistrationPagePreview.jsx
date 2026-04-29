@@ -9,8 +9,8 @@ const bg2 = (design) => design?.bgColor2 || '#1a1f3a';
 function HeroBlock({ block, design }) {
   return (
     <div style={{ background: `linear-gradient(135deg, ${bg(design)}, ${bg2(design)})`, minHeight: '100vh', padding: '80px 32px', textAlign: 'center', position: 'relative', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div style={{ position: 'absolute', top: '-50%', right: '-10%', width: '400px', height: '400px', background: `radial-gradient(circle, ${accentSecondary}15, transparent)`, borderRadius: '50%', pointerEvents: 'none', animation: 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite' }} />
-      <div style={{ position: 'absolute', bottom: '-30%', left: '-10%', width: '300px', height: '300px', background: `radial-gradient(circle, ${accent(design)}15, transparent)`, borderRadius: '50%', pointerEvents: 'none', animation: 'pulse 5s cubic-bezier(0.4, 0, 0.6, 1) infinite 1s' }} />
+      <div style={{ position: 'absolute', top: '-50%', right: '-10%', width: '400px', height: '400px', background: `radial-gradient(circle, ${accentSecondary}15, transparent)`, borderRadius: '50%', pointerEvents: 'none', animation: 'glow-pulse 4s ease-in-out infinite' }} />
+      <div style={{ position: 'absolute', bottom: '-30%', left: '-10%', width: '300px', height: '300px', background: `radial-gradient(circle, ${accent(design)}15, transparent)`, borderRadius: '50%', pointerEvents: 'none', animation: 'glow-pulse 5s ease-in-out infinite 1s' }} />
       <div style={{ position: 'relative', zIndex: 1, maxWidth: 800 }}>
         {block.eyebrow && (
           <p style={{ color: accent(design), fontSize: 13, fontWeight: 700, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: 14, textShadow: `0 0 20px ${accent(design)}40` }}>
@@ -49,9 +49,10 @@ function NoExcusesBlock({ block, design }) {
   return (
     <div style={{ background: bg(design), padding: '48px 32px', textAlign: 'center' }}>
       {block.title && <p style={{ color: accent(design), fontSize: 13, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 28, textShadow: `0 0 15px ${accent(design)}40` }}>{block.title}</p>}
-      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 12, maxWidth: 750, margin: '0 auto' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 16, maxWidth: 750, margin: '0 auto' }}>
         {(block.items || []).map((item, i) => (
-          <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'rgba(0,217,255,0.05)', border: `1.5px solid ${accent(design)}40`, borderRadius: 8, padding: '14px 24px', transition: 'all 0.3s' }}>
+          <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 20px' }}>
+            <span style={{ color: accent(design), fontWeight: 700, fontSize: 18, lineHeight: 1 }}>✓</span>
             <span style={{ color: '#fff', fontWeight: 600, fontSize: 16 }}>{item.text}</span>
           </div>
         ))}
