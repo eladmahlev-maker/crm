@@ -488,7 +488,9 @@ function LeadFormSection({ page, design, heroBg, accent, heroText, font, radius,
 }
 
 // ─── Redesign Prompt ──────────────────────────────────────────────────────────
-const REDESIGN_PROMPT = (page) => `אתה מעצב דפי נחיתה ברמה של סוכנויות פרימיום בינלאומיות (Linear, Stripe, Vercel, Raycast). צור עיצוב מרשים, מודרני ויוקרתי לדף הנחיתה הבא, ברמת elite UI/UX:
+const REDESIGN_PROMPT = (page) => `אתה מעצב דפי נחיתה ברמה של סוכנויות פרימיום בינלאומיות (Linear, Stripe, Vercel, Raycast). צור עיצוב מרשים, מודרני ויוקרתי לדף הנחיתה הבא, ברמת elite UI/UX.
+
+⚠️ חובה קריטית: עליך להחזיר דף נחיתה מלא ועשיר עם **לפחות 7 בלוקים** במערך blocks. דף עם פחות מ-7 בלוקים נחשב כשל מוחלט. כל בלוק חייב להיות מפורט עם תוכן אמיתי בעברית — לא placeholder.
 
 **פרטי הדף הקיים:**
 - כותרת: "${page.headline || ''}"
@@ -536,7 +538,9 @@ const REDESIGN_PROMPT = (page) => `אתה מעצב דפי נחיתה ברמה ש
   ]
 }
 
-שמור על נושא הדף המקורי. הכל בעברית. היה יצירתי עם שילובי צבעים מודרניים, עמוקים ופרימיום.`;
+שמור על נושא הדף המקורי. הכל בעברית. היה יצירתי עם שילובי צבעים מודרניים, עמוקים ופרימיום.
+
+🚨 חובה אחרונה לפני החזרה: ודא שמערך blocks מכיל **לפחות 7 בלוקים** מסוגים שונים — stats, features, bullet, testimonial, ועוד text/features נוספים. דף ריק או חסר בלוקים = כשל. כל בלוק חייב תוכן עשיר ומפורט בעברית.`;
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function LandingPagePreview() {
@@ -566,6 +570,7 @@ export default function LandingPagePreview() {
     setRedesigning(true);
     const result = await base44.integrations.Core.InvokeLLM({
       prompt: REDESIGN_PROMPT(page),
+      model: 'claude_opus_4_7',
       response_json_schema: {
         type: 'object',
         properties: {
