@@ -119,18 +119,47 @@ function HeroSection({ page, design, heroBg, accent, heroText, font, headingSize
 // ─── Stats Section ──────────────────────────────────────────────────────────
 function StatsSection({ block, accent }) {
   return (
-    <section style={{ background: `linear-gradient(135deg, ${accent} 0%, ${accent}dd 100%)`, padding: '64px 40px', position: 'relative', overflow: 'hidden' }}>
+    <section style={{ background: `linear-gradient(135deg, ${accent} 0%, ${accent}dd 100%)`, padding: '80px 40px', position: 'relative', overflow: 'hidden' }}>
+      {/* Animated gradient orbs */}
+      <div style={{ position: 'absolute', top: '-50%', left: '10%', width: 400, height: 400, borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%)', filter: 'blur(40px)', animation: 'float-orb 8s ease-in-out infinite' }} />
+      <div style={{ position: 'absolute', bottom: '-40%', right: '15%', width: 350, height: 350, borderRadius: '50%', background: 'radial-gradient(circle, rgba(255,255,255,0.12) 0%, transparent 70%)', filter: 'blur(40px)', animation: 'float-orb 10s ease-in-out infinite reverse' }} />
       <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(circle at 50% 120%, rgba(255,255,255,0.1) 0%, transparent 60%)', pointerEvents: 'none' }} />
-      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '1px', background: 'rgba(255,255,255,0.2)' }} />
-      <div style={{ maxWidth: 1000, margin: '0 auto', display: 'flex', justifyContent: 'center', flexWrap: 'wrap', position: 'relative', zIndex: 1 }}>
-        {(block.items || []).map((item, i, arr) => (
+      {/* Animated shimmer line */}
+      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '1px', background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent)', animation: 'shimmer-line 3s linear infinite' }} />
+      <div style={{ position: 'absolute', bottom: 0, left: 0, right: 0, height: '1px', background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent)', animation: 'shimmer-line 4s linear infinite reverse' }} />
+
+      <div style={{ maxWidth: 1100, margin: '0 auto', display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '1rem', position: 'relative', zIndex: 1 }}>
+        {(block.items || []).map((item, i) => (
           <div key={i} style={{
+            flex: '1 1 200px', maxWidth: 260,
             textAlign: 'center', color: '#fff',
-            minWidth: 180, padding: '0 3rem',
-            borderRight: i < arr.length - 1 ? '1px solid rgba(255,255,255,0.2)' : 'none',
-          }}>
-            <div style={{ fontSize: '3.25rem', fontWeight: 900, lineHeight: 1, letterSpacing: '-0.04em', textShadow: '0 4px 20px rgba(0,0,0,0.2)' }}>{item.value}</div>
-            <div style={{ fontSize: '0.8rem', marginTop: '0.6rem', opacity: 0.8, fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase' }}>{item.label}</div>
+            padding: '2rem 1.5rem',
+            background: 'rgba(255,255,255,0.08)',
+            backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)',
+            borderRadius: '20px',
+            border: '1px solid rgba(255,255,255,0.18)',
+            boxShadow: '0 8px 32px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.2)',
+            transition: 'all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)',
+            animation: `stat-fade-in 0.6s ease-out ${i * 0.1}s both`,
+            cursor: 'default',
+            position: 'relative',
+            overflow: 'hidden',
+          }}
+            onMouseOver={e => {
+              e.currentTarget.style.transform = 'translateY(-8px) scale(1.03)';
+              e.currentTarget.style.background = 'rgba(255,255,255,0.14)';
+              e.currentTarget.style.boxShadow = '0 20px 50px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.3)';
+            }}
+            onMouseOut={e => {
+              e.currentTarget.style.transform = 'translateY(0) scale(1)';
+              e.currentTarget.style.background = 'rgba(255,255,255,0.08)';
+              e.currentTarget.style.boxShadow = '0 8px 32px rgba(0,0,0,0.12), inset 0 1px 0 rgba(255,255,255,0.2)';
+            }}
+          >
+            {/* Inner glow */}
+            <div style={{ position: 'absolute', top: '-50%', left: '50%', transform: 'translateX(-50%)', width: '120%', height: '100%', background: 'radial-gradient(ellipse, rgba(255,255,255,0.15) 0%, transparent 60%)', pointerEvents: 'none' }} />
+            <div style={{ fontSize: '3.5rem', fontWeight: 900, lineHeight: 1, letterSpacing: '-0.04em', textShadow: '0 4px 30px rgba(0,0,0,0.3), 0 0 40px rgba(255,255,255,0.2)', position: 'relative', zIndex: 1 }}>{item.value}</div>
+            <div style={{ fontSize: '0.78rem', marginTop: '0.75rem', opacity: 0.9, fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', position: 'relative', zIndex: 1 }}>{item.label}</div>
           </div>
         ))}
       </div>
@@ -156,46 +185,58 @@ function FeaturesSection({ block, accent, darkText, lightBg, radius, isEven }) {
             const textAlign = align === 'center' ? 'center' : align === 'left' ? 'left' : 'right';
             const iconAlign = align === 'center' ? 'center' : align === 'left' ? 'flex-start' : 'flex-end';
             return (
-              <div key={i} style={{
+              <div key={i} className="feature-card" style={{
                 background: '#fff',
                 borderRadius: radius,
                 padding: '2.25rem',
                 boxShadow: '0 1px 2px rgba(0,0,0,0.02), 0 8px 40px rgba(0,0,0,0.06)',
                 border: '1px solid rgba(0,0,0,0.05)',
-                transition: 'all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                transition: 'all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)',
                 position: 'relative',
                 overflow: 'hidden',
                 textAlign,
+                animation: `card-fade-in 0.5s ease-out ${i * 0.08}s both`,
               }}
                 onMouseOver={e => {
-                  e.currentTarget.style.transform = 'translateY(-6px)';
-                  e.currentTarget.style.boxShadow = `0 1px 2px rgba(0,0,0,0.02), 0 24px 60px rgba(0,0,0,0.1), 0 0 0 1px ${accent}20`;
+                  e.currentTarget.style.transform = 'translateY(-10px) scale(1.02)';
+                  e.currentTarget.style.boxShadow = `0 1px 2px rgba(0,0,0,0.02), 0 30px 70px rgba(0,0,0,0.12), 0 0 0 1px ${accent}40, 0 0 50px ${accent}22`;
+                  const icon = e.currentTarget.querySelector('.feature-icon');
+                  if (icon) { icon.style.transform = 'scale(1.15) rotate(-8deg)'; icon.style.boxShadow = `0 12px 32px ${accent}66`; }
+                  const bar = e.currentTarget.querySelector('.feature-bar');
+                  if (bar) bar.style.height = '5px';
                 }}
                 onMouseOut={e => {
-                  e.currentTarget.style.transform = 'translateY(0)';
+                  e.currentTarget.style.transform = 'translateY(0) scale(1)';
                   e.currentTarget.style.boxShadow = '0 1px 2px rgba(0,0,0,0.02), 0 8px 40px rgba(0,0,0,0.06)';
+                  const icon = e.currentTarget.querySelector('.feature-icon');
+                  if (icon) { icon.style.transform = 'scale(1) rotate(0deg)'; icon.style.boxShadow = `0 4px 16px ${accent}18`; }
+                  const bar = e.currentTarget.querySelector('.feature-bar');
+                  if (bar) bar.style.height = '3px';
                 }}
               >
-                {/* Colored top border */}
-                <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '3px', background: `linear-gradient(90deg, ${accent}, ${accent}55)` }} />
-                <div style={{ display: 'flex', justifyContent: iconAlign, marginBottom: '1.5rem' }}>
+                {/* Animated gradient top border */}
+                <div className="feature-bar" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '3px', background: `linear-gradient(90deg, ${accent} 0%, ${accent}88 50%, ${accent} 100%)`, backgroundSize: '200% 100%', animation: 'shimmer-bar 3s linear infinite', transition: 'height 0.3s ease' }} />
+                {/* Subtle corner glow */}
+                <div style={{ position: 'absolute', top: -40, right: -40, width: 120, height: 120, borderRadius: '50%', background: `radial-gradient(circle, ${accent}15 0%, transparent 70%)`, pointerEvents: 'none' }} />
+                <div style={{ display: 'flex', justifyContent: iconAlign, marginBottom: '1.5rem', position: 'relative', zIndex: 1 }}>
                   {item.imageUrl ? (
-                    <img src={item.imageUrl} alt={item.title} style={{ width: 56, height: 56, borderRadius: 14, objectFit: 'cover', boxShadow: `0 8px 24px ${accent}33` }} />
+                    <img className="feature-icon" src={item.imageUrl} alt={item.title} style={{ width: 56, height: 56, borderRadius: 14, objectFit: 'cover', boxShadow: `0 8px 24px ${accent}33`, transition: 'all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)' }} />
                   ) : (
-                    <div style={{
-                      width: 52, height: 52, borderRadius: 14,
-                      background: `linear-gradient(135deg, ${accent}20, ${accent}08)`,
-                      border: `1px solid ${accent}20`,
+                    <div className="feature-icon" style={{
+                      width: 56, height: 56, borderRadius: 16,
+                      background: `linear-gradient(135deg, ${accent}25, ${accent}08)`,
+                      border: `1.5px solid ${accent}30`,
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      fontSize: '1.5rem', color: accent, fontWeight: 900,
+                      fontSize: '1.6rem', color: accent, fontWeight: 900,
                       boxShadow: `0 4px 16px ${accent}18`,
+                      transition: 'all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)',
                     }}>
                       {iconMap[item.icon] || '✓'}
                     </div>
                   )}
                 </div>
-                <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: darkText, marginBottom: '0.75rem', letterSpacing: '-0.01em', lineHeight: 1.3 }}>{item.title}</h3>
-                {item.desc && <p style={{ fontSize: '0.9rem', color: '#64748b', lineHeight: 1.7, margin: 0 }}>{item.desc}</p>}
+                <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: darkText, marginBottom: '0.75rem', letterSpacing: '-0.01em', lineHeight: 1.3, position: 'relative', zIndex: 1 }}>{item.title}</h3>
+                {item.desc && <p style={{ fontSize: '0.92rem', color: '#64748b', lineHeight: 1.7, margin: 0, position: 'relative', zIndex: 1 }}>{item.desc}</p>}
               </div>
             );
           })}
@@ -219,28 +260,44 @@ function BulletSection({ block, accent, darkText, lightBg, radius, isEven }) {
         )}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1rem' }}>
           {(block.items || '').split('\n').filter(Boolean).map((item, i) => (
-            <div key={i} style={{
+            <div key={i} className="bullet-item" style={{
               display: 'flex', alignItems: 'center', gap: '1rem',
-              padding: '1.1rem 1.5rem',
+              padding: '1.15rem 1.5rem',
               background: '#fff',
               borderRadius: '14px',
               border: '1px solid rgba(0,0,0,0.05)',
               boxShadow: '0 2px 12px rgba(0,0,0,0.04)',
-              transition: 'all 0.2s ease',
+              transition: 'all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)',
+              animation: `bullet-fade-in 0.5s ease-out ${i * 0.06}s both`,
+              position: 'relative',
+              overflow: 'hidden',
             }}
-              onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-2px)'; e.currentTarget.style.boxShadow = `0 8px 24px rgba(0,0,0,0.08), 0 0 0 1px ${accent}18`; }}
-              onMouseOut={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = '0 2px 12px rgba(0,0,0,0.04)'; }}
+              onMouseOver={e => {
+                e.currentTarget.style.transform = 'translateY(-4px) translateX(-4px)';
+                e.currentTarget.style.boxShadow = `0 12px 32px rgba(0,0,0,0.1), 0 0 0 1.5px ${accent}40, 0 0 24px ${accent}22`;
+                e.currentTarget.style.background = `linear-gradient(135deg, #fff 0%, ${accent}06 100%)`;
+                const icon = e.currentTarget.querySelector('.bullet-icon');
+                if (icon) { icon.style.transform = 'scale(1.2) rotate(360deg)'; icon.style.background = `linear-gradient(135deg, ${accent}, ${accent}cc)`; icon.style.color = '#fff'; }
+              }}
+              onMouseOut={e => {
+                e.currentTarget.style.transform = 'translateY(0) translateX(0)';
+                e.currentTarget.style.boxShadow = '0 2px 12px rgba(0,0,0,0.04)';
+                e.currentTarget.style.background = '#fff';
+                const icon = e.currentTarget.querySelector('.bullet-icon');
+                if (icon) { icon.style.transform = 'scale(1) rotate(0deg)'; icon.style.background = `linear-gradient(135deg, ${accent}20, ${accent}08)`; icon.style.color = accent; }
+              }}
             >
-              <div style={{
-                width: 34, height: 34, borderRadius: '50%',
+              <div className="bullet-icon" style={{
+                width: 38, height: 38, borderRadius: '50%',
                 background: `linear-gradient(135deg, ${accent}20, ${accent}08)`,
-                border: `1px solid ${accent}25`,
+                border: `1.5px solid ${accent}30`,
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                flexShrink: 0, color: accent, fontWeight: 900, fontSize: '0.9rem',
+                flexShrink: 0, color: accent, fontWeight: 900, fontSize: '0.95rem',
+                transition: 'all 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)',
               }}>
                 {iconMap[block.icon || 'check']}
               </div>
-              <span style={{ fontSize: '0.95rem', color: darkText, lineHeight: 1.5, fontWeight: 500 }}>{item}</span>
+              <span style={{ fontSize: '0.95rem', color: darkText, lineHeight: 1.5, fontWeight: 500, position: 'relative', zIndex: 1 }}>{item}</span>
             </div>
           ))}
         </div>
@@ -252,37 +309,51 @@ function BulletSection({ block, accent, darkText, lightBg, radius, isEven }) {
 // ─── Testimonial Section ─────────────────────────────────────────────────────
 function TestimonialSection({ block, accent, darkText }) {
   return (
-    <section style={{ background: darkText, padding: '112px 40px', position: 'relative', overflow: 'hidden' }}>
-      <div style={{ position: 'absolute', inset: 0, backgroundImage: `radial-gradient(ellipse at 20% 50%, ${accent}12 0%, transparent 60%), radial-gradient(ellipse at 80% 50%, rgba(255,255,255,0.02) 0%, transparent 50%)`, pointerEvents: 'none' }} />
-      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '1px', background: 'rgba(255,255,255,0.06)' }} />
-      <div style={{ maxWidth: 760, margin: '0 auto', textAlign: 'center', position: 'relative', zIndex: 1 }}>
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '3px', marginBottom: '2rem' }}>
+    <section style={{ background: darkText, padding: '120px 40px', position: 'relative', overflow: 'hidden' }}>
+      {/* Animated floating orbs */}
+      <div style={{ position: 'absolute', top: '10%', left: '8%', width: 320, height: 320, borderRadius: '50%', background: `radial-gradient(circle, ${accent}25 0%, transparent 70%)`, filter: 'blur(50px)', animation: 'float-orb 9s ease-in-out infinite', pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', bottom: '5%', right: '5%', width: 380, height: 380, borderRadius: '50%', background: `radial-gradient(circle, ${accent}18 0%, transparent 70%)`, filter: 'blur(60px)', animation: 'float-orb 11s ease-in-out infinite reverse', pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', width: 200, height: 200, borderRadius: '50%', background: `radial-gradient(circle, ${accent}10 0%, transparent 70%)`, filter: 'blur(30px)', animation: 'pulse-glow 4s ease-in-out infinite', pointerEvents: 'none' }} />
+
+      <div style={{ position: 'absolute', inset: 0, backgroundImage: `radial-gradient(ellipse at 20% 50%, ${accent}10 0%, transparent 60%), radial-gradient(ellipse at 80% 50%, rgba(255,255,255,0.02) 0%, transparent 50%)`, pointerEvents: 'none' }} />
+      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '1px', background: `linear-gradient(90deg, transparent, ${accent}55, transparent)`, animation: 'shimmer-line 4s linear infinite' }} />
+
+      <div style={{ maxWidth: 800, margin: '0 auto', textAlign: 'center', position: 'relative', zIndex: 1 }}>
+        <div style={{ display: 'flex', justifyContent: 'center', gap: '6px', marginBottom: '2.5rem' }}>
           {Array.from({ length: block.stars || 5 }).map((_, i) => (
-            <span key={i} style={{ color: '#fbbf24', fontSize: '1.2rem', filter: 'drop-shadow(0 2px 6px rgba(251,191,36,0.5))' }}>★</span>
+            <span key={i} style={{
+              color: '#fbbf24', fontSize: '1.5rem',
+              filter: 'drop-shadow(0 0 12px rgba(251,191,36,0.8))',
+              animation: `star-twinkle 2s ease-in-out ${i * 0.15}s infinite`,
+              display: 'inline-block',
+            }}>★</span>
           ))}
         </div>
-        {/* Large quote */}
-        <div style={{ fontSize: '6rem', lineHeight: 0.7, color: accent, opacity: 0.25, marginBottom: '1.5rem', fontFamily: 'Georgia, serif', filter: `drop-shadow(0 4px 20px ${accent}44)` }}>"</div>
+        {/* Large quote with glow */}
+        <div style={{ fontSize: '7rem', lineHeight: 0.7, color: accent, opacity: 0.4, marginBottom: '1.5rem', fontFamily: 'Georgia, serif', filter: `drop-shadow(0 0 40px ${accent}88)`, animation: 'pulse-glow 3s ease-in-out infinite' }}>"</div>
         <blockquote style={{
-          fontSize: '1.35rem', color: '#e2e8f0', lineHeight: 1.8,
-          fontStyle: 'italic', marginBottom: '3rem', fontWeight: 400,
-          textShadow: '0 2px 20px rgba(0,0,0,0.3)',
+          fontSize: '1.5rem', color: '#f1f5f9', lineHeight: 1.8,
+          fontStyle: 'italic', marginBottom: '3.5rem', fontWeight: 400,
+          textShadow: '0 4px 30px rgba(0,0,0,0.5), 0 0 60px rgba(255,255,255,0.05)',
+          letterSpacing: '-0.01em',
+          padding: '0 1rem',
         }}>
           {block.content}
         </blockquote>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem', justifyContent: 'center' }}>
           <div style={{
-            width: 56, height: 56, borderRadius: '50%',
+            width: 64, height: 64, borderRadius: '50%',
             background: `linear-gradient(135deg, ${accent}, ${accent}88)`,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: '1.4rem', fontWeight: 800, color: '#fff', flexShrink: 0,
-            boxShadow: `0 8px 30px ${accent}44`,
+            fontSize: '1.5rem', fontWeight: 800, color: '#fff', flexShrink: 0,
+            boxShadow: `0 8px 40px ${accent}66, 0 0 0 4px rgba(255,255,255,0.05), inset 0 1px 0 rgba(255,255,255,0.3)`,
+            animation: 'avatar-pulse 3s ease-in-out infinite',
           }}>
             {block.author?.[0] || '?'}
           </div>
           <div style={{ textAlign: 'right' }}>
-            <p style={{ fontWeight: 700, color: '#fff', fontSize: '1rem', marginBottom: '0.2rem', letterSpacing: '-0.01em' }}>{block.author}</p>
-            {block.role && <p style={{ fontSize: '0.82rem', color: '#64748b', fontWeight: 500 }}>{block.role}</p>}
+            <p style={{ fontWeight: 700, color: '#fff', fontSize: '1.05rem', marginBottom: '0.25rem', letterSpacing: '-0.01em' }}>{block.author}</p>
+            {block.role && <p style={{ fontSize: '0.85rem', color: '#94a3b8', fontWeight: 500 }}>{block.role}</p>}
           </div>
         </div>
       </div>
@@ -744,6 +815,42 @@ export default function LandingPagePreview() {
 
       <style>{`
         @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes float-orb {
+          0%, 100% { transform: translate(0, 0) scale(1); }
+          50% { transform: translate(30px, -40px) scale(1.1); }
+        }
+        @keyframes shimmer-line {
+          0% { background-position: -200% 0; }
+          100% { background-position: 200% 0; }
+        }
+        @keyframes shimmer-bar {
+          0% { background-position: -200% 0; }
+          100% { background-position: 200% 0; }
+        }
+        @keyframes stat-fade-in {
+          from { opacity: 0; transform: translateY(20px) scale(0.95); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes card-fade-in {
+          from { opacity: 0; transform: translateY(30px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes bullet-fade-in {
+          from { opacity: 0; transform: translateX(20px); }
+          to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes star-twinkle {
+          0%, 100% { transform: scale(1); filter: drop-shadow(0 0 12px rgba(251,191,36,0.8)); }
+          50% { transform: scale(1.2); filter: drop-shadow(0 0 20px rgba(251,191,36,1)); }
+        }
+        @keyframes pulse-glow {
+          0%, 100% { opacity: 0.4; }
+          50% { opacity: 0.7; }
+        }
+        @keyframes avatar-pulse {
+          0%, 100% { box-shadow: 0 8px 40px rgba(99,102,241,0.5), 0 0 0 4px rgba(255,255,255,0.05), inset 0 1px 0 rgba(255,255,255,0.3); }
+          50% { box-shadow: 0 8px 50px rgba(99,102,241,0.8), 0 0 0 6px rgba(255,255,255,0.08), inset 0 1px 0 rgba(255,255,255,0.3); }
+        }
         * { box-sizing: border-box; }
         html { scroll-behavior: smooth; }
         a { text-decoration: none; }
