@@ -171,58 +171,95 @@ export default function BioPreview({ page, isPublic = false }) {
         ...fontStyle,
       }}
     >
+      {/* Animated style block */}
+      <style>{`
+        @keyframes bio-float-orb {
+          0%, 100% { transform: translate(0,0) scale(1); }
+          50% { transform: translate(20px, -30px) scale(1.1); }
+        }
+        @keyframes bio-pulse-glow {
+          0%, 100% { opacity: 0.4; transform: scale(1); }
+          50% { opacity: 0.7; transform: scale(1.05); }
+        }
+        @keyframes bio-fade-up {
+          from { opacity: 0; transform: translateY(12px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes bio-shimmer {
+          0% { background-position: -200% 0; }
+          100% { background-position: 200% 0; }
+        }
+        @keyframes bio-avatar-glow {
+          0%, 100% { box-shadow: 0 0 0 4px ${accent}22, 0 8px 32px rgba(0,0,0,0.3), 0 0 30px ${accent}44; }
+          50% { box-shadow: 0 0 0 6px ${accent}33, 0 8px 40px rgba(0,0,0,0.4), 0 0 50px ${accent}77; }
+        }
+      `}</style>
+
       {/* Header hero area */}
       <div style={{
         position: 'relative',
-        padding: '48px 20px 32px',
+        padding: '56px 20px 36px',
         textAlign: 'center',
         overflow: 'hidden',
       }}>
+        {/* Floating orbs */}
+        <div style={{ position: 'absolute', top: '-20%', left: '-10%', width: 220, height: 220, borderRadius: '50%', background: `radial-gradient(circle, ${accent}33 0%, transparent 70%)`, filter: 'blur(40px)', animation: 'bio-float-orb 8s ease-in-out infinite', pointerEvents: 'none' }} />
+        <div style={{ position: 'absolute', top: '10%', right: '-15%', width: 260, height: 260, borderRadius: '50%', background: `radial-gradient(circle, ${accent}22 0%, transparent 70%)`, filter: 'blur(50px)', animation: 'bio-float-orb 10s ease-in-out infinite reverse', pointerEvents: 'none' }} />
+
         {/* Background decoration */}
         <div style={{
           position: 'absolute', inset: 0,
-          backgroundImage: `radial-gradient(ellipse at 50% 0%, ${accent}30 0%, transparent 65%)`,
+          backgroundImage: `radial-gradient(ellipse at 50% 0%, ${accent}40 0%, transparent 65%)`,
           pointerEvents: 'none',
         }} />
 
-        {/* Avatar */}
-        <div style={{ position: 'relative', display: 'inline-block', marginBottom: 16 }}>
+        {/* Subtle grid */}
+        <div style={{ position: 'absolute', inset: 0, backgroundImage: isDark ? 'linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px)' : 'linear-gradient(rgba(0,0,0,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.02) 1px, transparent 1px)', backgroundSize: '40px 40px', pointerEvents: 'none' }} />
+
+        {/* Avatar with animated glow */}
+        <div style={{ position: 'relative', display: 'inline-block', marginBottom: 18, zIndex: 1, animation: 'bio-fade-up 0.5s ease-out both' }}>
+          {/* Pulsing glow ring */}
+          <div style={{ position: 'absolute', inset: -12, borderRadius: '50%', background: `radial-gradient(circle, ${accent}55 0%, transparent 60%)`, animation: 'bio-pulse-glow 3s ease-in-out infinite', pointerEvents: 'none' }} />
           {page.avatar_url ? (
             <img
               src={page.avatar_url}
               alt=""
               style={{
-                width: 96, height: 96, borderRadius: '50%', objectFit: 'cover',
+                position: 'relative',
+                width: 104, height: 104, borderRadius: '50%', objectFit: 'cover',
                 border: `3px solid ${accent}`,
-                boxShadow: `0 0 0 4px ${accent}22, 0 8px 32px rgba(0,0,0,0.3)`,
+                animation: 'bio-avatar-glow 3s ease-in-out infinite',
               }}
             />
           ) : (
             <div style={{
-              width: 96, height: 96, borderRadius: '50%',
+              position: 'relative',
+              width: 104, height: 104, borderRadius: '50%',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: 36, fontWeight: 900, color: '#fff',
+              fontSize: 38, fontWeight: 900, color: '#fff',
               background: `linear-gradient(135deg, ${accent}, ${accent}99)`,
               border: `3px solid ${accent}`,
-              boxShadow: `0 0 0 4px ${accent}22, 0 8px 32px rgba(0,0,0,0.3)`,
+              animation: 'bio-avatar-glow 3s ease-in-out infinite',
             }}>
               {page.display_name?.[0]?.toUpperCase() || '?'}
             </div>
           )}
-          {/* Online indicator */}
+          {/* Online indicator with pulse */}
           <div style={{
             position: 'absolute', bottom: 4, right: 4,
-            width: 14, height: 14, borderRadius: '50%',
+            width: 16, height: 16, borderRadius: '50%',
             background: '#22c55e',
-            border: `2px solid ${d.bgColor || '#0f172a'}`,
+            border: `3px solid ${d.bgColor || '#0f172a'}`,
+            boxShadow: '0 0 12px rgba(34,197,94,0.8)',
+            animation: 'bio-pulse-glow 2s ease-in-out infinite',
           }} />
         </div>
 
-        <h1 style={{ margin: '0 0 6px', fontSize: 24, fontWeight: 800, color: textColor, letterSpacing: '-0.02em' }}>
+        <h1 style={{ position: 'relative', margin: '0 0 8px', fontSize: 26, fontWeight: 900, color: textColor, letterSpacing: '-0.02em', textShadow: isDark ? `0 2px 20px ${accent}44` : 'none', animation: 'bio-fade-up 0.5s ease-out 0.1s both' }}>
           {page.display_name}
         </h1>
         {page.bio && (
-          <p style={{ margin: 0, fontSize: 14, color: dimText, lineHeight: 1.6, maxWidth: 280, marginInline: 'auto' }}>
+          <p style={{ position: 'relative', margin: 0, fontSize: 14.5, color: dimText, lineHeight: 1.65, maxWidth: 300, marginInline: 'auto', fontWeight: 500, animation: 'bio-fade-up 0.5s ease-out 0.2s both' }}>
             {page.bio}
           </p>
         )}
@@ -239,26 +276,37 @@ export default function BioPreview({ page, isPublic = false }) {
                   onClick={() => handleLinkClick(block)}
                   style={{
                     display: 'flex', alignItems: 'center', gap: 12,
-                    padding: '14px 20px', width: '100%', cursor: 'pointer',
+                    padding: '15px 22px', width: '100%', cursor: 'pointer',
                     background: blockBg,
                     border: `1.5px solid ${blockBorder}`,
                     color: textColor, fontWeight: 700, fontSize: 15,
-                    textAlign: 'right', transition: 'all 0.15s',
+                    textAlign: 'right',
+                    transition: 'all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)',
                     borderRadius: btnRadius,
-                    backdropFilter: 'blur(8px)',
+                    backdropFilter: 'blur(12px)',
+                    WebkitBackdropFilter: 'blur(12px)',
+                    animation: `bio-fade-up 0.4s ease-out ${0.05 * i}s both`,
+                    boxShadow: '0 2px 8px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.06)',
+                    position: 'relative', overflow: 'hidden',
                   }}
                   onMouseEnter={e => {
-                    e.currentTarget.style.background = `${accent}22`;
-                    e.currentTarget.style.borderColor = `${accent}55`;
-                    e.currentTarget.style.transform = 'translateY(-1px)';
+                    e.currentTarget.style.background = `linear-gradient(135deg, ${accent}33 0%, ${accent}15 100%)`;
+                    e.currentTarget.style.borderColor = `${accent}aa`;
+                    e.currentTarget.style.transform = 'translateY(-3px) scale(1.02)';
+                    e.currentTarget.style.boxShadow = `0 12px 30px ${accent}33, 0 0 0 1px ${accent}55, inset 0 1px 0 rgba(255,255,255,0.15)`;
+                    const ic = e.currentTarget.querySelector('.bio-link-icon');
+                    if (ic) ic.style.transform = 'scale(1.25) rotate(-8deg)';
                   }}
                   onMouseLeave={e => {
                     e.currentTarget.style.background = blockBg;
                     e.currentTarget.style.borderColor = blockBorder;
-                    e.currentTarget.style.transform = 'translateY(0)';
+                    e.currentTarget.style.transform = 'translateY(0) scale(1)';
+                    e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.06)';
+                    const ic = e.currentTarget.querySelector('.bio-link-icon');
+                    if (ic) ic.style.transform = 'scale(1) rotate(0)';
                   }}
                 >
-                  {block.icon && <span style={{ fontSize: 18, flexShrink: 0 }}>{block.icon}</span>}
+                  {block.icon && <span className="bio-link-icon" style={{ fontSize: 20, flexShrink: 0, transition: 'transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)', display: 'inline-block' }}>{block.icon}</span>}
                   <span style={{ flex: 1 }}>{block.label}</span>
                   <ExternalLink size={13} style={{ opacity: 0.4, flexShrink: 0 }} />
                 </button>
@@ -297,7 +345,7 @@ export default function BioPreview({ page, isPublic = false }) {
 
             case 'social':
               return (
-                <div key={i} style={{ display: 'flex', justifyContent: 'center', gap: 12, padding: '8px 0' }}>
+                <div key={i} style={{ display: 'flex', justifyContent: 'center', gap: 12, padding: '10px 0', animation: `bio-fade-up 0.4s ease-out ${0.05 * i}s both` }}>
                   {(block.links || []).map((s, j) => {
                     const Icon = SOCIAL_ICONS[s.platform] || ExternalLink;
                     const color = SOCIAL_COLORS[s.platform];
@@ -308,13 +356,21 @@ export default function BioPreview({ page, isPublic = false }) {
                         target="_blank"
                         rel="noopener noreferrer"
                         style={{
-                          width: 44, height: 44, borderRadius: '50%',
+                          width: 46, height: 46, borderRadius: '50%',
                           display: 'flex', alignItems: 'center', justifyContent: 'center',
                           background: typeof color === 'string' && color.includes('gradient') ? color : (color || accent),
                           border: 'none',
                           color: '#fff',
-                          transition: 'all 0.15s',
-                          boxShadow: '0 2px 12px rgba(0,0,0,0.25)',
+                          transition: 'all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                          boxShadow: '0 4px 16px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.2)',
+                        }}
+                        onMouseEnter={e => {
+                          e.currentTarget.style.transform = 'translateY(-4px) scale(1.15) rotate(-8deg)';
+                          e.currentTarget.style.boxShadow = `0 12px 28px rgba(0,0,0,0.4), 0 0 24px ${accent}66`;
+                        }}
+                        onMouseLeave={e => {
+                          e.currentTarget.style.transform = 'translateY(0) scale(1) rotate(0)';
+                          e.currentTarget.style.boxShadow = '0 4px 16px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.2)';
                         }}
                       >
                         <Icon size={18} />
