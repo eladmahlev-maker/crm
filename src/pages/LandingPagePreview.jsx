@@ -503,6 +503,7 @@ function LeadFormSection({ page, design, heroBg, accent, heroText, font, radius,
                   value={form[field.key]}
                   onChange={e => setForm({ ...form, [field.key]: e.target.value })}
                   required={field.required}
+                  dir="rtl"
                   style={{
                     width: '100%', padding: '1.05rem 1.4rem', borderRadius: '14px',
                     border: '1.5px solid rgba(255,255,255,0.15)',
@@ -512,6 +513,7 @@ function LeadFormSection({ page, design, heroBg, accent, heroText, font, radius,
                     boxSizing: 'border-box', outline: 'none',
                     transition: 'border-color 0.2s, box-shadow 0.2s, transform 0.1s',
                     boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+                    textAlign: 'right',
                   }}
                   onFocus={e => {
                     e.target.style.borderColor = accent;
