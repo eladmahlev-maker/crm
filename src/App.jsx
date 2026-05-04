@@ -32,27 +32,40 @@ import BioPublic from '@/pages/BioPublic';
 import CourseRegistrationPreview from '@/pages/CourseRegistrationPreview';
 import PlatformLanding from '@/pages/PlatformLanding';
 
+const PublicRoutes = () => (
+  <Routes>
+    <Route path="/" element={<PlatformLanding />} />
+    <Route path="/welcome" element={<PlatformLanding />} />
+    <Route path="/bio/:username" element={<BioPublic />} />
+    <Route path="/landing-page-preview" element={<LandingPagePreview />} />
+    <Route path="/website-preview" element={<WebsitePreview />} />
+    <Route path="/blog-post-preview" element={<BlogPostPreview />} />
+    <Route path="/course-registration-preview" element={<CourseRegistrationPreview />} />
+    <Route path="*" element={<PlatformLanding />} />
+  </Routes>
+);
+
 const AuthenticatedApp = () => {
-  const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
+  const { isLoadingAuth, isLoadingPublicSettings, authError, isAuthenticated } = useAuth();
 
   if (isLoadingPublicSettings || isLoadingAuth) {
     return (
       <div className="fixed inset-0 flex items-center justify-center bg-background">
         <div className="text-center">
           <div className="w-10 h-10 border-4 border-primary/20 border-t-primary rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-muted-foreground text-sm font-medium">טוען את ה-CRM...</p>
+          <p className="text-muted-foreground text-sm font-medium">טוען...</p>
         </div>
       </div>
     );
   }
 
-  if (authError) {
-    if (authError.type === 'user_not_registered') {
-      return <UserNotRegisteredError />;
-    } else if (authError.type === 'auth_required') {
-      navigateToLogin();
-      return null;
-    }
+  if (authError?.type === 'user_not_registered') {
+    return <UserNotRegisteredError />;
+  }
+
+  // If not authenticated — show landing page (no auto-redirect to login)
+  if (!isAuthenticated || authError?.type === 'auth_required') {
+    return <PublicRoutes />;
   }
 
   return (
