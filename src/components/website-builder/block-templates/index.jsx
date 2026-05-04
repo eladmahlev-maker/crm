@@ -88,6 +88,146 @@ export const BLOCK_TEMPLATES = [
       cta: 'צור קשר',
     }
   },
+  {
+    id: 'navbar_glass',
+    category: 'navbar',
+    variant: 4,
+    label: 'תפריט זכוכית',
+    thumbnail: '🪟',
+    defaultData: {
+      type: 'navbar',
+      variant: 'glass',
+      brand: 'המותג שלך',
+      logo: '',
+      links: [
+        { label: 'ראשי', href: '#' },
+        { label: 'תכונות', href: '#' },
+        { label: 'מחירים', href: '#' },
+        { label: 'בלוג', href: '#' },
+      ],
+      cta: 'התחל חינם',
+    }
+  },
+  {
+    id: 'navbar_pill',
+    category: 'navbar',
+    variant: 5,
+    label: 'תפריט גלולה',
+    thumbnail: '💊',
+    defaultData: {
+      type: 'navbar',
+      variant: 'pill',
+      brand: 'המותג שלך',
+      logo: '',
+      links: [
+        { label: 'ראשי', href: '#' },
+        { label: 'אודות', href: '#' },
+        { label: 'שירותים', href: '#' },
+        { label: 'צור קשר', href: '#' },
+      ],
+      cta: 'התחל',
+    }
+  },
+  {
+    id: 'navbar_centered',
+    category: 'navbar',
+    variant: 6,
+    label: 'תפריט ממורכז',
+    thumbnail: '🎯',
+    defaultData: {
+      type: 'navbar',
+      variant: 'centered',
+      brand: 'המותג שלך',
+      logo: '',
+      links: [
+        { label: 'ראשי', href: '#' },
+        { label: 'אודות', href: '#' },
+        { label: 'שירותים', href: '#' },
+        { label: 'צור קשר', href: '#' },
+      ],
+      cta: 'דבר איתנו',
+    }
+  },
+  {
+    id: 'navbar_minimal',
+    category: 'navbar',
+    variant: 7,
+    label: 'תפריט מינימלי',
+    thumbnail: '✨',
+    defaultData: {
+      type: 'navbar',
+      variant: 'minimal',
+      brand: 'המותג שלך',
+      logo: '',
+      links: [
+        { label: 'עבודות', href: '#' },
+        { label: 'אודות', href: '#' },
+        { label: 'יומן', href: '#' },
+        { label: 'קשר', href: '#' },
+      ],
+      cta: '',
+    }
+  },
+  {
+    id: 'navbar_gradient',
+    category: 'navbar',
+    variant: 8,
+    label: 'תפריט גרדיאנט',
+    thumbnail: '🌈',
+    defaultData: {
+      type: 'navbar',
+      variant: 'gradient',
+      brand: 'המותג שלך',
+      logo: '',
+      links: [
+        { label: 'ראשי', href: '#' },
+        { label: 'מוצרים', href: '#' },
+        { label: 'מחירים', href: '#' },
+        { label: 'בלוג', href: '#' },
+      ],
+      cta: 'הצטרף',
+    }
+  },
+  {
+    id: 'navbar_split',
+    category: 'navbar',
+    variant: 9,
+    label: 'תפריט מפוצל',
+    thumbnail: '⚖️',
+    defaultData: {
+      type: 'navbar',
+      variant: 'split',
+      brand: 'המותג שלך',
+      logo: '',
+      links: [
+        { label: 'ראשי', href: '#' },
+        { label: 'אודות', href: '#' },
+        { label: 'שירותים', href: '#' },
+        { label: 'צור קשר', href: '#' },
+      ],
+      cta: 'התחל עכשיו',
+    }
+  },
+  {
+    id: 'navbar_premium',
+    category: 'navbar',
+    variant: 10,
+    label: 'תפריט פרימיום',
+    thumbnail: '👑',
+    defaultData: {
+      type: 'navbar',
+      variant: 'premium',
+      brand: 'המותג שלך',
+      logo: '',
+      links: [
+        { label: 'ראשי', href: '#' },
+        { label: 'אודות', href: '#' },
+        { label: 'שירותים', href: '#' },
+        { label: 'בלוג', href: '#' },
+      ],
+      cta: 'גש למערכת',
+    }
+  },
 
   // ═══════════════════════════════════════════
   // HERO
@@ -162,6 +302,110 @@ export const BLOCK_TEMPLATES = [
       cta_secondary: 'דבר איתנו',
       video_url: '',
       bg_style: 'dark',
+    }
+  },
+  {
+    id: 'hero_glass',
+    category: 'hero',
+    variant: 5,
+    label: 'Hero זכוכית',
+    thumbnail: '🪟',
+    defaultData: {
+      type: 'hero',
+      variant: 'glass',
+      badge: 'חדש 2026',
+      title: 'הדור הבא של פתרונות עסקיים',
+      subtitle: 'טכנולוגיה מתקדמת עם עיצוב זכוכית מודרני שמרגיש קל ומקצועי.',
+      cta_primary: 'התחל עכשיו',
+      cta_secondary: 'צפה בדמו',
+      bg_style: 'glass',
+    }
+  },
+  {
+    id: 'hero_gradient_mesh',
+    category: 'hero',
+    variant: 6,
+    label: 'Hero גרדיאנט',
+    thumbnail: '🎨',
+    defaultData: {
+      type: 'hero',
+      variant: 'gradient_mesh',
+      badge: '⚡ הצעה מוגבלת',
+      title: 'בנה. שגר. הצלח.',
+      subtitle: 'הפלטפורמה שמשנה את הדרך בה עסקים גדלים בעולם הדיגיטלי.',
+      cta_primary: 'התחל בחינם',
+      cta_secondary: 'למד עוד',
+      bg_style: 'gradient',
+    }
+  },
+  {
+    id: 'hero_minimal',
+    category: 'hero',
+    variant: 7,
+    label: 'Hero מינימלי',
+    thumbnail: '✨',
+    defaultData: {
+      type: 'hero',
+      variant: 'minimal',
+      badge: '',
+      title: 'פשוט. אלגנטי. עוצמתי.',
+      subtitle: 'פחות זה יותר. תיאור קצר וברור של מה שאתה מציע.',
+      cta_primary: 'התחל',
+      cta_secondary: '',
+      bg_style: 'white',
+    }
+  },
+  {
+    id: 'hero_image_overlay',
+    category: 'hero',
+    variant: 8,
+    label: 'Hero עם רקע',
+    thumbnail: '🖼️',
+    defaultData: {
+      type: 'hero',
+      variant: 'image_overlay',
+      badge: '',
+      title: 'חוויה ויזואלית מרהיבה',
+      subtitle: 'תמונת רקע מלאה עם אפקט כהה וטקסט שבולט.',
+      cta_primary: 'גלה עכשיו',
+      cta_secondary: 'צור קשר',
+      image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=1600',
+      bg_style: 'image',
+    }
+  },
+  {
+    id: 'hero_split_dark',
+    category: 'hero',
+    variant: 9,
+    label: 'Hero מפוצל כהה',
+    thumbnail: '🌓',
+    defaultData: {
+      type: 'hero',
+      variant: 'split_dark',
+      badge: 'חדש',
+      title: 'עוצמה בכל פיקסל',
+      subtitle: 'עיצוב כהה אלגנטי עם דגש על תוכן ותמונה. מושלם למותגים פרימיום.',
+      cta_primary: 'התחל עכשיו',
+      cta_secondary: 'דבר איתנו',
+      image: 'https://images.unsplash.com/photo-1551434678-e076c223a692?w=800',
+      bg_style: 'dark',
+    }
+  },
+  {
+    id: 'hero_animated',
+    category: 'hero',
+    variant: 10,
+    label: 'Hero אנימציה',
+    thumbnail: '🌟',
+    defaultData: {
+      type: 'hero',
+      variant: 'animated',
+      badge: '🚀 משוחרר',
+      title: 'בנה את העתיד עוד היום',
+      subtitle: 'אורבים זוהרים, אנימציות חלקות, וחוויית משתמש שמרשימה מהשנייה הראשונה.',
+      cta_primary: 'התחל את המסע',
+      cta_secondary: 'צפה בסרטון',
+      bg_style: 'animated',
     }
   },
 
@@ -267,6 +511,143 @@ export const BLOCK_TEMPLATES = [
       ]
     }
   },
+  {
+    id: 'features_glass',
+    category: 'features',
+    variant: 4,
+    label: 'יתרונות זכוכית',
+    thumbnail: '🪟',
+    defaultData: {
+      type: 'features',
+      variant: 'glass',
+      title: 'יתרונות שאי אפשר להתעלם מהם',
+      subtitle: 'כל מה שצריך כדי להוביל בתחום שלך',
+      items: [
+        { icon: '⚡', title: 'מהירות בלתי מתפשרת', desc: 'ביצועים מעולים שמרגישים מיד' },
+        { icon: '🔐', title: 'אבטחה ברמה גבוהה', desc: 'הצפנה מלאה והגנה מתקדמת' },
+        { icon: '🎯', title: 'דיוק מקסימלי', desc: 'תוצאות מדויקות בכל פעם' },
+        { icon: '🤖', title: 'אוטומציה חכמה', desc: 'AI שעובד בשבילך ברקע' },
+        { icon: '📊', title: 'ניתוחים מתקדמים', desc: 'תובנות עסקיות בזמן אמת' },
+        { icon: '🚀', title: 'סקלביליות מלאה', desc: 'גדל איתך ללא הגבלה' },
+      ]
+    }
+  },
+  {
+    id: 'features_bento',
+    category: 'features',
+    variant: 5,
+    label: 'יתרונות בנטו',
+    thumbnail: '🍱',
+    defaultData: {
+      type: 'features',
+      variant: 'bento',
+      title: 'הכל במקום אחד',
+      subtitle: 'פתרון מלא לעסק שלך',
+      items: [
+        { icon: '⚡', title: 'מהירות', desc: 'ביצועים מעולים בכל מצב', size: 'large' },
+        { icon: '🔒', title: 'אבטחה', desc: 'הגנה ברמה גבוהה' },
+        { icon: '🎨', title: 'עיצוב', desc: 'ממשק יפה ונוח' },
+        { icon: '📊', title: 'אנליטיקה', desc: 'תובנות מעמיקות', size: 'large' },
+        { icon: '🤝', title: 'תמיכה', desc: '24/7' },
+      ]
+    }
+  },
+  {
+    id: 'features_icons_dark',
+    category: 'features',
+    variant: 6,
+    label: 'יתרונות כהים',
+    thumbnail: '🌑',
+    defaultData: {
+      type: 'features',
+      variant: 'icons_dark',
+      title: 'תכונות מנצחות',
+      subtitle: 'כל מה שצריך, בעיצוב כהה ואלגנטי',
+      items: [
+        { icon: '⚡', title: 'מהיר במיוחד', desc: 'ביצועים שלא ראית כמותם' },
+        { icon: '🔐', title: 'מאובטח לחלוטין', desc: 'הצפנה מלאה מקצה לקצה' },
+        { icon: '🎯', title: 'מדויק לפיקסל', desc: 'תוצאות שאפשר לסמוך עליהן' },
+        { icon: '💎', title: 'איכות פרימיום', desc: 'חוויה ברמה הגבוהה ביותר' },
+      ]
+    }
+  },
+  {
+    id: 'features_numbered',
+    category: 'features',
+    variant: 7,
+    label: 'יתרונות ממוספרים',
+    thumbnail: '🔢',
+    defaultData: {
+      type: 'features',
+      variant: 'numbered',
+      title: 'למה אנחנו השונים',
+      subtitle: 'הסיבות שלקוחות בוחרים בנו',
+      items: [
+        { title: 'איכות ללא פשרות', desc: 'אנחנו לא מתפשרים על איכות בשום שלב, בכל פרט קטן' },
+        { title: 'מענה אישי ומקצועי', desc: 'כל לקוח מקבל יחס אישי ומקצועי לכל אורך הדרך' },
+        { title: 'חדשנות מתמדת', desc: 'אנחנו תמיד צעד אחד קדימה עם הטכנולוגיות החדשות' },
+        { title: 'תוצאות מוכחות', desc: 'מאות לקוחות מרוצים שמעידים על האיכות שלנו' },
+      ]
+    }
+  },
+  {
+    id: 'features_centered_grid',
+    category: 'features',
+    variant: 8,
+    label: 'יתרונות ממורכזים',
+    thumbnail: '⊕',
+    defaultData: {
+      type: 'features',
+      variant: 'centered_grid',
+      title: 'תכונות שעושות הבדל',
+      subtitle: 'כל מה שצריך כדי להצליח',
+      items: [
+        { icon: '⚡', title: 'מהירות', desc: 'ביצועים מהירים' },
+        { icon: '🎯', title: 'דיוק', desc: 'תוצאות מדויקות' },
+        { icon: '🔒', title: 'אבטחה', desc: 'הגנה מקסימלית' },
+        { icon: '💡', title: 'חדשנות', desc: 'טכנולוגיה חדשה' },
+        { icon: '🚀', title: 'מהירות', desc: 'תוצאות מיידיות' },
+        { icon: '⭐', title: 'איכות', desc: 'ברמה גבוהה' },
+      ]
+    }
+  },
+  {
+    id: 'features_cards_glow',
+    category: 'features',
+    variant: 9,
+    label: 'יתרונות זוהרים',
+    thumbnail: '✨',
+    defaultData: {
+      type: 'features',
+      variant: 'cards_glow',
+      title: 'תכונות שמאירות',
+      subtitle: 'הפתרון הזוהר ביותר בשוק',
+      items: [
+        { icon: '⚡', title: 'מהירות אור', desc: 'תגובה מיידית בכל פעולה' },
+        { icon: '🔮', title: 'AI חכם', desc: 'בינה מלאכותית שעוזרת לך' },
+        { icon: '🌟', title: 'חוויה זוהרת', desc: 'עיצוב מרשים שלא תשכח' },
+      ]
+    }
+  },
+  {
+    id: 'features_split_image',
+    category: 'features',
+    variant: 10,
+    label: 'יתרונות עם תמונה',
+    thumbnail: '🖼️',
+    defaultData: {
+      type: 'features',
+      variant: 'split_image',
+      title: 'יתרונות שמדברים בעד עצמם',
+      image: 'https://images.unsplash.com/photo-1551434678-e076c223a692?w=800',
+      items: [
+        { icon: '✓', title: 'קל לשימוש', desc: 'ממשק אינטואיטיבי' },
+        { icon: '✓', title: 'מהיר', desc: 'ביצועים מעולים' },
+        { icon: '✓', title: 'בטוח', desc: 'הגנה מלאה' },
+        { icon: '✓', title: 'גמיש', desc: 'מתאים לכל עסק' },
+      ]
+    }
+  },
 
   // ═══════════════════════════════════════════
   // TESTIMONIALS
@@ -322,6 +703,133 @@ export const BLOCK_TEMPLATES = [
         { name: 'רחל מ.', content: 'הפתרון הכי טוב בשוק.', stars: 5 },
         { name: 'אבי ש.', content: 'תוצאות מהירות ומשמעותיות.', stars: 5 },
         { name: 'מיכל ר.', content: 'שינה לי את החיים!', stars: 5 },
+      ]
+    }
+  },
+  {
+    id: 'testimonials_glass',
+    category: 'testimonials',
+    variant: 4,
+    label: 'ביקורות זכוכית',
+    thumbnail: '🪟',
+    defaultData: {
+      type: 'testimonials',
+      variant: 'glass',
+      title: 'מה אומרים עלינו',
+      subtitle: 'לקוחות מרוצים מכל העולם',
+      items: [
+        { name: 'ישראל ישראלי', role: 'מנכ"ל, חברת טכנולוגיה', content: 'הפלטפורמה הזו שינתה את הדרך שבה אנחנו עובדים. תוצאות מדהימות בזמן קצר.', stars: 5, avatar: '' },
+        { name: 'שרה כהן', role: 'בעלת עסק', content: 'שירות יוצא דופן וצוות מקצועי. ממליצה בחום על כל מי שמחפש פתרון איכותי.', stars: 5, avatar: '' },
+        { name: 'דוד לוי', role: 'יזם', content: 'ההשקעה החזירה את עצמה תוך חודש. הצוות תמיד זמין ומקצועי.', stars: 5, avatar: '' },
+      ]
+    }
+  },
+  {
+    id: 'testimonials_carousel',
+    category: 'testimonials',
+    variant: 5,
+    label: 'קרוסלה',
+    thumbnail: '🎠',
+    defaultData: {
+      type: 'testimonials',
+      variant: 'carousel',
+      title: 'מה הלקוחות שלנו אומרים',
+      items: [
+        { name: 'ישראל ישראלי', role: 'מנכ"ל', content: 'שירות מקצועי ברמה הגבוהה ביותר. הצוות תמיד שם בשבילך.', stars: 5, avatar: '' },
+        { name: 'שרה כהן', role: 'בעלת עסק', content: 'התוצאות מדברות בעד עצמן. השינוי בעסק שלי היה דרמטי.', stars: 5, avatar: '' },
+        { name: 'דוד לוי', role: 'יזם', content: 'ההמלצה החמה שלי לכל מי שרציני לגבי הצמיחה של העסק שלו.', stars: 5, avatar: '' },
+        { name: 'רחל מאיר', role: 'מנהלת שיווק', content: 'הפלטפורמה הכי טובה שעבדתי איתה. פשוט מעולה.', stars: 5, avatar: '' },
+      ]
+    }
+  },
+  {
+    id: 'testimonials_minimal',
+    category: 'testimonials',
+    variant: 6,
+    label: 'ביקורות מינימליות',
+    thumbnail: '✨',
+    defaultData: {
+      type: 'testimonials',
+      variant: 'minimal',
+      title: 'הקול שמדבר',
+      items: [
+        { name: 'ישראל ישראלי', role: 'מנכ"ל', content: '"הפלטפורמה הטובה ביותר שעבדתי איתה."' },
+        { name: 'שרה כהן', role: 'יזמית', content: '"שירות יוצא דופן ותוצאות מרשימות."' },
+        { name: 'דוד לוי', role: 'מומחה תוכן', content: '"שינה את הדרך שבה אני עובד."' },
+      ]
+    }
+  },
+  {
+    id: 'testimonials_video',
+    category: 'testimonials',
+    variant: 7,
+    label: 'ביקורות עם תמונות',
+    thumbnail: '📸',
+    defaultData: {
+      type: 'testimonials',
+      variant: 'video',
+      title: 'סיפורי הצלחה',
+      subtitle: 'הסיפורים האמיתיים של הלקוחות שלנו',
+      items: [
+        { name: 'ישראל ישראלי', role: 'מנכ"ל TechCo', content: 'הפלטפורמה עזרה לנו לצמוח ב-300% תוך חצי שנה. הצוות תמיד שם בשבילנו.', avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200', image: 'https://images.unsplash.com/photo-1556745757-8d76bdb6984b?w=600', stars: 5 },
+        { name: 'שרה כהן', role: 'מייסדת Studio Co', content: 'תוצאות מדהימות. הלקוחות שלנו פשוט מתלהבים מהשירות החדש שאנחנו מציעים.', avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200', image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=600', stars: 5 },
+      ]
+    }
+  },
+  {
+    id: 'testimonials_stats',
+    category: 'testimonials',
+    variant: 8,
+    label: 'ביקורות עם נתונים',
+    thumbnail: '📊',
+    defaultData: {
+      type: 'testimonials',
+      variant: 'stats',
+      title: 'הצלחה במספרים וביקורות',
+      stats: [
+        { value: '4.9/5', label: 'דירוג ממוצע' },
+        { value: '10K+', label: 'לקוחות מרוצים' },
+        { value: '98%', label: 'שביעות רצון' },
+      ],
+      items: [
+        { name: 'ישראל ישראלי', role: 'מנכ"ל', content: 'שירות מעולה!', stars: 5 },
+        { name: 'שרה כהן', role: 'יזמית', content: 'תוצאות מדהימות.', stars: 5 },
+      ]
+    }
+  },
+  {
+    id: 'testimonials_quotes',
+    category: 'testimonials',
+    variant: 9,
+    label: 'ציטוטים מעוצבים',
+    thumbnail: '💬',
+    defaultData: {
+      type: 'testimonials',
+      variant: 'quotes',
+      title: 'ציטוטים מהלקוחות',
+      items: [
+        { name: 'ישראל ישראלי', role: 'מנכ"ל', content: 'הצוות הזה הוא פשוט יוצא מן הכלל. ההשקעה החזירה את עצמה תוך זמן קצר.', stars: 5 },
+        { name: 'שרה כהן', role: 'יזמית', content: 'שירות מקצועי, מחיר הוגן, ותוצאות מרשימות. בדיוק מה שחיפשתי.', stars: 5 },
+        { name: 'דוד לוי', role: 'בעל עסק', content: 'הפלטפורמה הטובה ביותר ששימשה אותי. ממליץ בחום לכל מי שרציני.', stars: 5 },
+      ]
+    }
+  },
+  {
+    id: 'testimonials_dark_grid',
+    category: 'testimonials',
+    variant: 10,
+    label: 'ביקורות כהות',
+    thumbnail: '🌑',
+    defaultData: {
+      type: 'testimonials',
+      variant: 'dark_grid',
+      title: 'הקול שמשנה',
+      subtitle: 'מאות לקוחות מרוצים מספרים',
+      items: [
+        { name: 'ישראל י.', role: 'מנכ"ל', content: 'מעולה! המוצר עוזר לנו כל יום בעבודה.', stars: 5 },
+        { name: 'שרה כ.', role: 'יזמית', content: 'תוצאות מצוינות. ממליצה בחום!', stars: 5 },
+        { name: 'דוד ל.', role: 'מנהל', content: 'הפתרון הטוב ביותר שמצאתי.', stars: 5 },
+        { name: 'רחל מ.', role: 'יועצת', content: 'שירות מקצועי וצוות מדהים.', stars: 5 },
       ]
     }
   },
@@ -381,6 +889,117 @@ export const BLOCK_TEMPLATES = [
       show_info: false,
     }
   },
+  {
+    id: 'contact_glass',
+    category: 'contact',
+    variant: 4,
+    label: 'טופס זכוכית',
+    thumbnail: '🪟',
+    defaultData: {
+      type: 'contact',
+      variant: 'glass',
+      title: 'דברו איתנו',
+      subtitle: 'נחזור אליך תוך 24 שעות',
+      fields: ['name', 'phone', 'email', 'message'],
+      cta: 'שלח הודעה',
+    }
+  },
+  {
+    id: 'contact_split_image',
+    category: 'contact',
+    variant: 5,
+    label: 'טופס עם תמונה',
+    thumbnail: '🖼️',
+    defaultData: {
+      type: 'contact',
+      variant: 'split_image',
+      title: 'נשמח לשמוע ממך',
+      subtitle: 'השאר פרטים ונחזור אליך בהקדם',
+      fields: ['name', 'phone', 'email', 'message'],
+      cta: 'שלח',
+      image: 'https://images.unsplash.com/photo-1556745757-8d76bdb6984b?w=800',
+    }
+  },
+  {
+    id: 'contact_minimal',
+    category: 'contact',
+    variant: 6,
+    label: 'טופס מינימלי',
+    thumbnail: '✨',
+    defaultData: {
+      type: 'contact',
+      variant: 'minimal',
+      title: 'בואו נדבר',
+      subtitle: '',
+      fields: ['name', 'email', 'message'],
+      cta: 'שלח',
+    }
+  },
+  {
+    id: 'contact_card_floating',
+    category: 'contact',
+    variant: 7,
+    label: 'טופס צף',
+    thumbnail: '🎈',
+    defaultData: {
+      type: 'contact',
+      variant: 'card_floating',
+      title: 'מוכנים להתחיל?',
+      subtitle: 'מלא את הטופס ונצור איתך קשר',
+      fields: ['name', 'phone', 'email'],
+      cta: 'התחל עכשיו',
+    }
+  },
+  {
+    id: 'contact_dark_premium',
+    category: 'contact',
+    variant: 8,
+    label: 'טופס פרימיום',
+    thumbnail: '👑',
+    defaultData: {
+      type: 'contact',
+      variant: 'dark_premium',
+      title: 'הגיע הזמן לדבר',
+      subtitle: 'צור קשר ונחזור אליך בהקדם האפשרי',
+      fields: ['name', 'phone', 'email', 'message'],
+      cta: 'שלח הודעה',
+      phone: '050-0000000',
+      email: 'info@example.com',
+    }
+  },
+  {
+    id: 'contact_multi_step',
+    category: 'contact',
+    variant: 9,
+    label: 'טופס מודרני',
+    thumbnail: '📋',
+    defaultData: {
+      type: 'contact',
+      variant: 'modern',
+      title: 'בואו ננצור קשר',
+      subtitle: 'מלאו את הטופס ונחזור אליכם',
+      fields: ['name', 'phone', 'email', 'message'],
+      cta: 'שלח',
+      phone: '050-0000000',
+      email: 'info@example.com',
+      address: 'תל אביב, ישראל',
+    }
+  },
+  {
+    id: 'contact_centered_box',
+    category: 'contact',
+    variant: 10,
+    label: 'טופס תיבה ממורכזת',
+    thumbnail: '📨',
+    defaultData: {
+      type: 'contact',
+      variant: 'centered_box',
+      title: 'מעוניינים לקבל פרטים?',
+      subtitle: 'מלא את הטופס וקבל מענה אישי תוך זמן קצר',
+      fields: ['name', 'phone', 'email'],
+      cta: 'אני רוצה לקבל פרטים',
+    }
+  },
 
   // ═══════════════════════════════════════════
   // PRICING
@@ -418,6 +1037,155 @@ export const BLOCK_TEMPLATES = [
       description: 'כל מה שצריך ללא הגבלות',
       features: ['תכונה 1', 'תכונה 2', 'תכונה 3', 'תכונה 4'],
       cta: 'התחל עכשיו',
+    }
+  },
+  {
+    id: 'pricing_glass',
+    category: 'pricing',
+    variant: 3,
+    label: 'מחירים זכוכית',
+    thumbnail: '🪟',
+    defaultData: {
+      type: 'pricing',
+      variant: 'glass',
+      title: 'תכניות מותאמות לכולם',
+      subtitle: 'בחר את התכנית שמתאימה לך',
+      plans: [
+        { name: 'התחלה', price: '₪99', period: 'לחודש', features: ['5 משתמשים', '10GB אחסון', 'תמיכה בסיסית'], cta: 'התחל', highlighted: false },
+        { name: 'מקצועי', price: '₪199', period: 'לחודש', features: ['25 משתמשים', '50GB אחסון', 'תמיכה מלאה', 'API מלא'], cta: 'התחל עכשיו', highlighted: true },
+        { name: 'ארגוני', price: 'התאמה', period: '', features: ['ללא הגבלה', 'ללא הגבלה', 'תמיכה 24/7', 'SLA'], cta: 'דבר איתנו', highlighted: false },
+      ]
+    }
+  },
+  {
+    id: 'pricing_toggle',
+    category: 'pricing',
+    variant: 4,
+    label: 'מחירים עם בורר',
+    thumbnail: '🎚️',
+    defaultData: {
+      type: 'pricing',
+      variant: 'toggle',
+      title: 'מחירים שקופים',
+      subtitle: 'בחר חיוב חודשי או שנתי וחסוך',
+      plans: [
+        { name: 'בסיסי', price_monthly: '₪99', price_yearly: '₪990', period_monthly: 'לחודש', period_yearly: 'לשנה', features: ['5 משתמשים', '10GB', 'תמיכה'], cta: 'התחל', highlighted: false },
+        { name: 'פרו', price_monthly: '₪199', price_yearly: '₪1990', period_monthly: 'לחודש', period_yearly: 'לשנה', features: ['25 משתמשים', '50GB', 'תמיכה מלאה', 'API'], cta: 'התחל', highlighted: true },
+        { name: 'ארגוני', price_monthly: '₪499', price_yearly: '₪4990', period_monthly: 'לחודש', period_yearly: 'לשנה', features: ['ללא הגבלה', 'ללא הגבלה', '24/7'], cta: 'דבר איתנו', highlighted: false },
+      ]
+    }
+  },
+  {
+    id: 'pricing_compare',
+    category: 'pricing',
+    variant: 5,
+    label: 'טבלת השוואה',
+    thumbnail: '⚖️',
+    defaultData: {
+      type: 'pricing',
+      variant: 'compare',
+      title: 'השווה תכניות',
+      subtitle: 'מצא את התכנית המתאימה לך',
+      plans: [
+        { name: 'בסיסי', price: '₪99', period: 'לחודש', cta: 'בחר', highlighted: false },
+        { name: 'פרו', price: '₪199', period: 'לחודש', cta: 'בחר', highlighted: true },
+        { name: 'ארגוני', price: 'התאמה', period: '', cta: 'דבר איתנו', highlighted: false },
+      ],
+      compare_features: [
+        { name: 'משתמשים', values: ['5', '25', 'ללא הגבלה'] },
+        { name: 'אחסון', values: ['10GB', '50GB', 'ללא הגבלה'] },
+        { name: 'תמיכה', values: ['בסיסית', 'מלאה', '24/7'] },
+        { name: 'API מלא', values: ['❌', '✓', '✓'] },
+        { name: 'SLA', values: ['❌', '❌', '✓'] },
+      ]
+    }
+  },
+  {
+    id: 'pricing_dark_premium',
+    category: 'pricing',
+    variant: 6,
+    label: 'מחירים פרימיום',
+    thumbnail: '👑',
+    defaultData: {
+      type: 'pricing',
+      variant: 'dark_premium',
+      title: 'תכניות פרימיום',
+      subtitle: 'איכות ללא פשרות',
+      plans: [
+        { name: 'בסיסי', price: '₪99', period: 'לחודש', features: ['5 משתמשים', '10GB אחסון', 'תמיכה'], cta: 'התחל', highlighted: false },
+        { name: 'פרימיום', price: '₪299', period: 'לחודש', features: ['ללא הגבלה', '100GB', 'תמיכה VIP', 'AI מתקדם'], cta: 'בחר פרימיום', highlighted: true },
+        { name: 'ארגוני', price: 'התאמה', period: '', features: ['פתרון מותאם', 'מנהל אישי', 'SLA'], cta: 'דבר איתנו', highlighted: false },
+      ]
+    }
+  },
+  {
+    id: 'pricing_minimal',
+    category: 'pricing',
+    variant: 7,
+    label: 'מחירים מינימליים',
+    thumbnail: '✨',
+    defaultData: {
+      type: 'pricing',
+      variant: 'minimal',
+      title: 'מחירים פשוטים',
+      plans: [
+        { name: 'בסיסי', price: '₪99', period: '/חודש', features: ['5 משתמשים', '10GB', 'תמיכה'], cta: 'התחל', highlighted: false },
+        { name: 'מקצועי', price: '₪199', period: '/חודש', features: ['25 משתמשים', '50GB', 'API'], cta: 'התחל', highlighted: true },
+        { name: 'ארגוני', price: '₪499', period: '/חודש', features: ['ללא הגבלה', '24/7', 'SLA'], cta: 'התחל', highlighted: false },
+      ]
+    }
+  },
+  {
+    id: 'pricing_two_plans',
+    category: 'pricing',
+    variant: 8,
+    label: 'שתי תכניות',
+    thumbnail: '⚖️',
+    defaultData: {
+      type: 'pricing',
+      variant: 'two_plans',
+      title: 'בחר את התכנית שלך',
+      subtitle: 'שתי אפשרויות פשוטות',
+      plans: [
+        { name: 'אישי', price: '₪99', period: 'לחודש', description: 'לעצמאיים ויחידים', features: ['1 משתמש', '10GB אחסון', 'תמיכה במייל', 'גישה בסיסית'], cta: 'בחר אישי', highlighted: false },
+        { name: 'עסקי', price: '₪299', period: 'לחודש', description: 'לעסקים גדלים', features: ['10 משתמשים', '100GB אחסון', 'תמיכה VIP', 'גישה מלאה', 'API מלא', 'דוחות מתקדמים'], cta: 'בחר עסקי', highlighted: true },
+      ]
+    }
+  },
+  {
+    id: 'pricing_gradient',
+    category: 'pricing',
+    variant: 9,
+    label: 'מחירים גרדיאנט',
+    thumbnail: '🌈',
+    defaultData: {
+      type: 'pricing',
+      variant: 'gradient',
+      title: 'תכניות מנצחות',
+      subtitle: 'בחר את הצמיחה שלך',
+      plans: [
+        { name: 'התחל', price: '₪99', period: 'לחודש', features: ['בסיסי', '10GB', 'תמיכה'], cta: 'בחר', highlighted: false },
+        { name: 'גדל', price: '₪199', period: 'לחודש', features: ['מתקדם', '50GB', 'API', 'אנליטיקה'], cta: 'בחר', highlighted: true },
+        { name: 'הצלח', price: '₪499', period: 'לחודש', features: ['ללא הגבלה', 'ללא הגבלה', 'VIP'], cta: 'בחר', highlighted: false },
+      ]
+    }
+  },
+  {
+    id: 'pricing_feature_focus',
+    category: 'pricing',
+    variant: 10,
+    label: 'מחירים מודגשים',
+    thumbnail: '🎯',
+    defaultData: {
+      type: 'pricing',
+      variant: 'feature_focus',
+      title: 'תכניות שעובדות',
+      subtitle: 'הכל כלול. אין הפתעות.',
+      plans: [
+        { name: 'בסיסי', price: '₪99', period: 'לחודש', features: ['עד 100 פעולות', 'תמיכה במייל', 'דוחות בסיסיים'], cta: 'התחל', highlighted: false },
+        { name: 'מקצועי', price: '₪249', period: 'לחודש', features: ['עד 1000 פעולות', 'תמיכה VIP', 'דוחות מתקדמים', 'API מלא', 'אינטגרציות'], cta: 'בחר עכשיו', highlighted: true, badge: 'מומלץ' },
+        { name: 'מתקדם', price: '₪499', period: 'לחודש', features: ['ללא הגבלה', 'מנהל אישי', 'SLA מלא', 'הדרכה אישית'], cta: 'דבר איתנו', highlighted: false },
+      ]
     }
   },
 
