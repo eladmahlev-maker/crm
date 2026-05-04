@@ -30,6 +30,7 @@ import BioPages from '@/pages/BioPages';
 import BioBuilder from '@/pages/BioBuilder';
 import BioPublic from '@/pages/BioPublic';
 import CourseRegistrationPreview from '@/pages/CourseRegistrationPreview';
+import PlatformLanding from '@/pages/PlatformLanding';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -80,6 +81,7 @@ const AuthenticatedApp = () => {
       <Route path="/website-preview" element={<WebsitePreview />} />
       <Route path="/blog-post-preview" element={<BlogPostPreview />} />
       <Route path="/course-registration-preview" element={<CourseRegistrationPreview />} />
+      <Route path="/welcome" element={<PlatformLanding />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );
