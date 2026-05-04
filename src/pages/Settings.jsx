@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Settings, Bell, Globe, Users, Shield, Palette, Database } from 'lucide-react';
+import { Settings, Bell, Globe, Users, Shield, Palette, Database, ExternalLink, HelpCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -95,27 +95,86 @@ export default function SettingsPage() {
 
         <TabsContent value="integrations">
           <div className="bg-card rounded-2xl border border-border shadow-sm p-6">
-            <h3 className="font-bold text-foreground text-lg mb-6">אינטגרציות רשתות חברתיות</h3>
+            <h3 className="font-bold text-foreground text-lg mb-2">אינטגרציות רשתות חברתיות</h3>
+            <p className="text-sm text-muted-foreground mb-6 flex items-center gap-1.5">
+              <HelpCircle className="w-3.5 h-3.5" />
+              לחץ "השג Token" כדי להפנות אותך לדף יצירת ה-Access Token של הפלטפורמה
+            </p>
             <div className="space-y-5">
               {[
-                { key: 'facebook_token', label: 'פייסבוק', icon: '📘', placeholder: 'Access Token — Facebook Lead Ads' },
-                { key: 'instagram_token', label: 'אינסטגרם', icon: '📸', placeholder: 'Access Token — Instagram' },
-                { key: 'linkedin_token', label: 'לינקדאין', icon: '💼', placeholder: 'Access Token — LinkedIn Ads' },
-                { key: 'tiktok_token', label: 'טיקטוק', icon: '🎵', placeholder: 'Access Token — TikTok Ads' },
-              ].map(({ key, label, icon, placeholder }) => (
-                <div key={key} className="flex items-center gap-4 p-4 bg-muted/40 rounded-xl">
-                  <span className="text-2xl">{icon}</span>
-                  <div className="flex-1">
-                    <Label className="text-sm font-semibold">{label}</Label>
-                    <Input
-                      value={settings[key]}
-                      onChange={e => setSettings({...settings, [key]: e.target.value})}
-                      placeholder={placeholder}
-                      className="mt-1 font-mono text-xs"
-                      type="password"
-                    />
+                {
+                  key: 'facebook_token',
+                  label: 'פייסבוק',
+                  icon: '📘',
+                  placeholder: 'Access Token — Facebook Lead Ads',
+                  tokenUrl: 'https://developers.facebook.com/tools/explorer/',
+                  guideUrl: 'https://developers.facebook.com/docs/marketing-api/guides/lead-ads/quickstart',
+                  hint: 'Graph API Explorer → בחר אפליקציה → User Token → הרשאות: leads_retrieval, pages_read_engagement',
+                },
+                {
+                  key: 'instagram_token',
+                  label: 'אינסטגרם',
+                  icon: '📸',
+                  placeholder: 'Access Token — Instagram',
+                  tokenUrl: 'https://developers.facebook.com/tools/explorer/',
+                  guideUrl: 'https://developers.facebook.com/docs/instagram-api/getting-started',
+                  hint: 'דרך Meta for Developers → אותו Graph API Explorer → הרשאות: instagram_basic, instagram_manage_messages',
+                },
+                {
+                  key: 'linkedin_token',
+                  label: 'לינקדאין',
+                  icon: '💼',
+                  placeholder: 'Access Token — LinkedIn Ads',
+                  tokenUrl: 'https://www.linkedin.com/developers/apps',
+                  guideUrl: 'https://learn.microsoft.com/en-us/linkedin/marketing/integrations/ads/lead-sync',
+                  hint: 'LinkedIn Developer Portal → My Apps → צור אפליקציה → Auth → צור Token עם הרשאות r_ads, r_ads_leadgen_automation',
+                },
+                {
+                  key: 'tiktok_token',
+                  label: 'טיקטוק',
+                  icon: '🎵',
+                  placeholder: 'Access Token — TikTok Ads',
+                  tokenUrl: 'https://ads.tiktok.com/marketing_api/homepage',
+                  guideUrl: 'https://business-api.tiktok.com/portal/docs?id=1739584620745729',
+                  hint: 'TikTok for Business → Marketing API → צור אפליקציה → Authorization → Long-term Access Token',
+                },
+              ].map(({ key, label, icon, placeholder, tokenUrl, guideUrl, hint }) => (
+                <div key={key} className="p-4 bg-muted/40 rounded-xl space-y-3">
+                  <div className="flex items-center gap-4">
+                    <span className="text-2xl">{icon}</span>
+                    <div className="flex-1">
+                      <Label className="text-sm font-semibold">{label}</Label>
+                      <Input
+                        value={settings[key]}
+                        onChange={e => setSettings({...settings, [key]: e.target.value})}
+                        placeholder={placeholder}
+                        className="mt-1 font-mono text-xs"
+                        type="password"
+                      />
+                    </div>
                   </div>
-                  <Button variant="outline" size="sm">בדוק חיבור</Button>
+                  <div className="flex items-center gap-2 flex-wrap pr-12">
+                    <Button
+                      size="sm"
+                      onClick={() => window.open(tokenUrl, '_blank', 'noopener,noreferrer')}
+                      className="gap-1.5 text-white"
+                      style={{ background: 'linear-gradient(135deg, #6366f1, #a855f7)' }}
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      השג Token
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => window.open(guideUrl, '_blank', 'noopener,noreferrer')}
+                      className="gap-1.5"
+                    >
+                      <HelpCircle className="w-3.5 h-3.5" />
+                      מדריך
+                    </Button>
+                    <Button variant="ghost" size="sm">בדוק חיבור</Button>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground pr-12 leading-relaxed">💡 {hint}</p>
                 </div>
               ))}
             </div>
