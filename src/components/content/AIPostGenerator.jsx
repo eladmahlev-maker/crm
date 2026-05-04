@@ -19,6 +19,7 @@ const PLATFORM_LABELS = {
  * Props:
  *   topic, setTopic            — controlled topic input
  *   platform                   — current platform (facebook/instagram/...)
+ *   title                      — current post title (combined with content for copy)
  *   content                    — current post content (used for "copy ready post")
  *   imageUrl, setImageUrl      — generated image URL
  *   onGenerated({title, content}) — called when AI text is ready
@@ -27,11 +28,13 @@ export default function AIPostGenerator({
   topic,
   setTopic,
   platform,
+  title,
   content,
   imageUrl,
   setImageUrl,
   onGenerated,
 }) {
+  const fullText = title ? `${title}\n\n${content || ''}` : (content || '');
   const [generatingText, setGeneratingText] = useState(false);
   const [generatingImage, setGeneratingImage] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -84,8 +87,8 @@ export default function AIPostGenerator({
   };
 
   const copyContent = async () => {
-    if (!content) return;
-    await navigator.clipboard.writeText(content);
+    if (!fullText) return;
+    await navigator.clipboard.writeText(fullText);
     setCopied(true);
     toast({ title: 'התוכן הועתק! 📋' });
     setTimeout(() => setCopied(false), 2000);
@@ -174,7 +177,7 @@ export default function AIPostGenerator({
       )}
 
       {/* Ready-to-publish content preview + copy */}
-      {content && (
+      {fullText && (
         <div className="bg-white rounded-xl border border-purple-200 overflow-hidden">
           <div className="flex items-center justify-between px-3 py-2 bg-purple-50/60 border-b border-purple-100">
             <span className="text-xs font-semibold text-purple-700">📋 מוכן להעתקה ופרסום</span>
@@ -190,7 +193,7 @@ export default function AIPostGenerator({
             </Button>
           </div>
           <pre className="p-3 text-sm text-foreground whitespace-pre-wrap font-sans max-h-48 overflow-y-auto leading-relaxed">
-            {content}
+            {fullText}
           </pre>
         </div>
       )}

@@ -192,6 +192,7 @@ export default function ContentPlanner() {
               topic={form.topic}
               setTopic={(topic) => setForm(f => ({ ...f, topic }))}
               platform={form.platform}
+              title={form.title}
               content={form.content}
               imageUrl={form.image_url}
               setImageUrl={(image_url) => setForm(f => ({ ...f, image_url }))}
