@@ -38,7 +38,7 @@
     },
     "image_url": {
       "type": "string",
-      "description": "\u05ea\u05de\u05d5\u05e0\u05d4"
+      "description": "\u05ea\u05de\u05d5\u05e0\u05d4 \u05e9\u05e0\u05d5\u05e6\u05e8\u05d4 \u05dc-AI \u05d0\u05d5 \u05d4\u05d5\u05e2\u05dc\u05ea\u05d4"
     },
     "topic": {
       "type": "string",

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Plus, Calendar, Wand2, Send } from 'lucide-react';
+import { Plus, Calendar, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -10,6 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import PageHeader from '@/components/shared/PageHeader';
 import { useToast } from '@/components/ui/use-toast';
+import AIPostGenerator from '@/components/content/AIPostGenerator';
 
 const PLATFORM_CONFIG = {
   facebook: { label: 'פייסבוק', color: 'bg-blue-100 text-blue-700' },
@@ -27,8 +28,7 @@ export default function ContentPlanner() {
   const [showDialog, setShowDialog] = useState(false);
   const [selectedPost, setSelectedPost] = useState(null);
   const [currentDate, setCurrentDate] = useState(new Date());
-  const [generatingAI, setGeneratingAI] = useState(false);
-  const [form, setForm] = useState({ title: '', content: '', platform: 'facebook', scheduled_date: '', topic: '', status: 'draft' });
+  const [form, setForm] = useState({ title: '', content: '', platform: 'facebook', scheduled_date: '', topic: '', status: 'draft', image_url: '' });
   const { toast } = useToast();
 
   const loadPosts = async () => {
@@ -57,28 +57,6 @@ export default function ContentPlanner() {
     });
   };
 
-  const generateAI = async () => {
-    if (!form.topic) { toast({ title: 'הכנס נושא לפני יצירת תוכן', variant: 'destructive' }); return; }
-    setGeneratingAI(true);
-    const res = await base44.integrations.Core.InvokeLLM({
-      prompt: `כתוב פוסט לרשת חברתית בעברית על הנושא: "${form.topic}". 
-הפוסט צריך להיות עבור ${PLATFORM_CONFIG[form.platform]?.label || form.platform}.
-כלול: כותרת מושכת, תוכן מעניין ומקצועי, קריאה לפעולה, והאשטגים רלוונטיים.
-הפוסט צריך להיות מותאם לקהל ישראלי.
-החזר JSON עם: title (כותרת), content (תוכן הפוסט).`,
-      response_json_schema: {
-        type: 'object',
-        properties: {
-          title: { type: 'string' },
-          content: { type: 'string' },
-        }
-      }
-    });
-    setForm(f => ({ ...f, title: res.title || f.title, content: res.content || '' }));
-    setGeneratingAI(false);
-    toast({ title: 'תוכן נוצר בהצלחה!' });
-  };
-
   const savePost = async () => {
     if (!form.title.trim()) return;
     const data = { ...form, scheduled_date: form.scheduled_date ? new Date(form.scheduled_date).toISOString() : null };
@@ -96,7 +74,7 @@ export default function ContentPlanner() {
   const openNew = (day = null) => {
     setSelectedPost(null);
     const dateStr = day ? `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}` : '';
-    setForm({ title: '', content: '', platform: 'facebook', scheduled_date: dateStr, topic: '', status: 'draft' });
+    setForm({ title: '', content: '', platform: 'facebook', scheduled_date: dateStr, topic: '', status: 'draft', image_url: '' });
     setShowDialog(true);
   };
 
@@ -105,7 +83,7 @@ export default function ContentPlanner() {
     setForm({
       title: post.title, content: post.content || '', platform: post.platform || 'facebook',
       scheduled_date: post.scheduled_date ? post.scheduled_date.split('T')[0] : '',
-      topic: post.topic || '', status: post.status || 'draft'
+      topic: post.topic || '', status: post.status || 'draft', image_url: post.image_url || ''
     });
     setShowDialog(true);
   };
@@ -205,30 +183,24 @@ export default function ContentPlanner() {
 
       {/* Dialog */}
       <Dialog open={showDialog} onOpenChange={setShowDialog}>
-        <DialogContent className="max-w-lg" dir="rtl">
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto" dir="rtl">
           <DialogHeader>
             <DialogTitle>{selectedPost ? 'עריכת פוסט' : 'פוסט חדש'}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 mt-2">
-            {/* AI Generator */}
-            <div className="bg-gradient-to-r from-purple-50 to-blue-50 rounded-xl p-4 border border-purple-100">
-              <p className="text-sm font-semibold text-purple-700 mb-2 flex items-center gap-2">
-                <Wand2 className="w-4 h-4" />
-                יצירת תוכן עם AI
-              </p>
-              <div className="flex gap-2">
-                <Input
-                  value={form.topic}
-                  onChange={e => setForm({...form, topic: e.target.value})}
-                  placeholder="נושא לפוסט (למשל: קידום מכירות, מוצר חדש...)"
-                  className="flex-1 bg-white"
-                />
-                <Button onClick={generateAI} disabled={generatingAI} className="gap-1 bg-purple-600 hover:bg-purple-700 text-white">
-                  <Wand2 className="w-3.5 h-3.5" />
-                  {generatingAI ? 'יוצר...' : 'צור'}
-                </Button>
-              </div>
-            </div>
+            <AIPostGenerator
+              topic={form.topic}
+              setTopic={(topic) => setForm(f => ({ ...f, topic }))}
+              platform={form.platform}
+              content={form.content}
+              imageUrl={form.image_url}
+              setImageUrl={(image_url) => setForm(f => ({ ...f, image_url }))}
+              onGenerated={({ title, content }) => setForm(f => ({
+                ...f,
+                title: title || f.title,
+                content: content || f.content,
+              }))}
+            />
 
             <div>
               <Label>כותרת *</Label>
