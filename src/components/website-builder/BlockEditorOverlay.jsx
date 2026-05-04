@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
-import { X, GripVertical, Trash2, ChevronUp, ChevronDown, Settings, Plus, Monitor, Tablet, Smartphone, Tag } from 'lucide-react';
+import { X, GripVertical, Trash2, ChevronUp, ChevronDown, Settings, Plus, Monitor, Tablet, Smartphone, Tag, Layers } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import ProductPickerPanel from './ProductPickerPanel';
+import ImageUploadField from '@/components/shared/ImageUploadField';
 
 // Floating toolbar above a block
 export function BlockToolbar({ onMoveUp, onMoveDown, onDelete, onEdit, dragHandleProps }) {
@@ -38,20 +39,28 @@ export function BlockToolbar({ onMoveUp, onMoveDown, onDelete, onEdit, dragHandl
 const FIELD_LABELS = {
   title: 'כותרת', subtitle: 'כותרת משנה', content: 'תוכן', description: 'תיאור',
   cta_primary: 'כפתור ראשי', cta_secondary: 'כפתור משני', phone: 'טלפון',
-  image: 'תמונה (URL)', video_url: 'קישור וידאו', badge: 'תג', heading: 'כותרת',
+  image: 'תמונה', logo: 'לוגו', avatar: 'אווטר', cover_image: 'תמונת רקע',
+  video_url: 'קישור וידאו', badge: 'תג', heading: 'כותרת',
   subheading: 'כותרת משנה', button_text: 'טקסט כפתור', button_url: 'קישור כפתור',
   name: 'שם', role: 'תפקיד', bio: 'ביוגרפיה', q: 'שאלה', a: 'תשובה',
   value: 'ערך / מספר', label: 'תווית', icon: 'אייקון', desc: 'תיאור קצר',
-  src: 'קישור תמונה', alt: 'טקסט חלופי',
+  src: 'תמונה', alt: 'טקסט חלופי',
   price: 'מחיר', original_price: 'מחיר מקורי (חציה)', category: 'קטגוריה',
   stock: 'מלאי (0=אזל)', currency: 'סמל מטבע', coupon_code: 'קוד קופון',
   coupon_discount: 'אחוז הנחה בקופון',
+  brand: 'שם המותג', cta: 'טקסט כפתור CTA',
 };
 
 const label = (key) => FIELD_LABELS[key] || key;
 
-// Generic single string field
+// Field keys that should use the image upload UI
+const IMAGE_FIELDS = new Set(['image', 'logo', 'avatar', 'cover_image', 'src', 'bg_image']);
+
+// Generic single string field — auto-detects image fields and uses ImageUploadField
 function StrField({ fieldKey, value, onChange }) {
+  if (IMAGE_FIELDS.has(fieldKey)) {
+    return <ImageUploadField label={label(fieldKey)} value={value} onChange={onChange} />;
+  }
   const isLong = typeof value === 'string' && (value.length > 80 || ['content', 'description', 'bio', 'subtitle'].includes(fieldKey));
   return (
     <div>
@@ -60,6 +69,87 @@ function StrField({ fieldKey, value, onChange }) {
         <Textarea value={value || ''} onChange={e => onChange(e.target.value)} className="text-sm resize-none h-20" />
       ) : (
         <Input value={value || ''} onChange={e => onChange(e.target.value)} className="h-8 text-sm" />
+      )}
+    </div>
+  );
+}
+
+// Specialized navbar settings: merge with hero + custom colors
+function NavbarSettings({ data, update }) {
+  const merge = !!data.merge_with_hero;
+  return (
+    <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-3 space-y-3">
+      <div className="flex items-start gap-2">
+        <Layers className="w-4 h-4 text-indigo-600 mt-0.5 shrink-0" />
+        <div className="flex-1">
+          <Label className="text-xs font-bold text-indigo-900 block mb-0.5">הגדרות תפריט</Label>
+          <p className="text-[10px] text-indigo-700/70">התאם את התפריט לעיצוב שלך</p>
+        </div>
+      </div>
+
+      {/* Merge with hero toggle */}
+      <label className="flex items-start gap-2 p-2.5 rounded-lg bg-white border border-indigo-200 cursor-pointer hover:border-indigo-400 transition-colors">
+        <input
+          type="checkbox"
+          checked={merge}
+          onChange={e => update('merge_with_hero', e.target.checked)}
+          className="mt-0.5 w-4 h-4 accent-indigo-600 cursor-pointer"
+        />
+        <div className="flex-1">
+          <span className="text-xs font-semibold text-foreground block">מזג עם ההירו</span>
+          <span className="text-[10px] text-muted-foreground leading-tight block mt-0.5">
+            התפריט יושב מעל ההירו ויקבל את הרקע שלו (לא מומלץ אם ההירו בהיר)
+          </span>
+        </div>
+      </label>
+
+      {/* Custom colors — hidden when merging */}
+      {!merge && (
+        <div className="space-y-2 pt-1">
+          <p className="text-[10px] font-semibold text-indigo-900/70">צבעים מותאמים (אופציונלי)</p>
+
+          <div>
+            <Label className="text-[10px] text-muted-foreground mb-1 block">צבע רקע</Label>
+            <div className="flex gap-1.5 items-center">
+              <input
+                type="color"
+                value={data.bg_color_custom || '#ffffff'}
+                onChange={e => update('bg_color_custom', e.target.value)}
+                className="w-8 h-8 rounded border border-border cursor-pointer"
+              />
+              <Input
+                value={data.bg_color_custom || ''}
+                onChange={e => update('bg_color_custom', e.target.value)}
+                placeholder="ברירת מחדל"
+                className="h-8 text-xs flex-1 font-mono"
+              />
+              {data.bg_color_custom && (
+                <button onClick={() => update('bg_color_custom', '')} className="text-[10px] text-red-500 hover:text-red-700 px-1">איפוס</button>
+              )}
+            </div>
+          </div>
+
+          <div>
+            <Label className="text-[10px] text-muted-foreground mb-1 block">צבע טקסט</Label>
+            <div className="flex gap-1.5 items-center">
+              <input
+                type="color"
+                value={data.text_color_custom || '#0f172a'}
+                onChange={e => update('text_color_custom', e.target.value)}
+                className="w-8 h-8 rounded border border-border cursor-pointer"
+              />
+              <Input
+                value={data.text_color_custom || ''}
+                onChange={e => update('text_color_custom', e.target.value)}
+                placeholder="ברירת מחדל"
+                className="h-8 text-xs flex-1 font-mono"
+              />
+              {data.text_color_custom && (
+                <button onClick={() => update('text_color_custom', '')} className="text-[10px] text-red-500 hover:text-red-700 px-1">איפוס</button>
+              )}
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
@@ -95,10 +185,19 @@ function ArrayEditor({ fieldKey, items, onChange, defaultItem }) {
             {Object.entries(item)
               .filter(([k, v]) => typeof v === 'string' || typeof v === 'number')
               .map(([k, v]) => (
-                <div key={k}>
-                  <Label className="text-xs text-muted-foreground">{label(k)}</Label>
-                  <Input value={v || ''} onChange={e => updateItem(i, k, e.target.value)} className="h-7 text-xs mt-0.5" />
-                </div>
+                IMAGE_FIELDS.has(k) ? (
+                  <ImageUploadField
+                    key={k}
+                    label={label(k)}
+                    value={v}
+                    onChange={val => updateItem(i, k, val)}
+                  />
+                ) : (
+                  <div key={k}>
+                    <Label className="text-xs text-muted-foreground">{label(k)}</Label>
+                    <Input value={v || ''} onChange={e => updateItem(i, k, e.target.value)} className="h-7 text-xs mt-0.5" />
+                  </div>
+                )
               ))}
           </div>
         ))}
@@ -148,8 +247,12 @@ function HeadingTagSelector({ value = '', onChange }) {
   );
 }
 
-// Fields to skip entirely
-const SKIP_FIELDS = new Set(['id', 'type', 'variant', 'templateId', 'bg_style', 'hide_on', 'heading_tags']);
+// Fields to skip entirely (handled by specialized editors or internal-only)
+const SKIP_FIELDS = new Set([
+  'id', 'type', 'variant', 'templateId', 'bg_style', 'hide_on', 'heading_tags',
+  // Navbar-specific (handled by NavbarSettings)
+  'merge_with_hero', 'bg_color_custom', 'text_color_custom',
+]);
 
 // Device visibility selector
 function DeviceVisibilityEditor({ value = [], onChange }) {
@@ -251,6 +354,14 @@ export function BlockContentEditor({ block, onChange, onClose }) {
         />
 
         <div className="border-t border-border pt-3" />
+
+        {/* Navbar-specific settings */}
+        {block.type === 'navbar' && (
+          <>
+            <NavbarSettings data={data} update={update} />
+            <div className="border-t border-border pt-3" />
+          </>
+        )}
 
         {/* Ecommerce: product picker from store */}
         {block.type === 'ecommerce' && (

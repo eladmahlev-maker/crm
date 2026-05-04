@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { injectBlockAnimations, FloatingOrbs } from './blockAnimations';
+import { injectBlockAnimations, FloatingOrbs } from './blockAnimations.jsx';
 
 export default function PricingBlock({ block, design }) {
   const accent = design?.accentColor || '#6366f1';

@@ -173,11 +173,19 @@ export default function WebsitePreview() {
       `}</style>
 
       {/* Page blocks */}
-      {(activePage.blocks || []).map(block => {
+      {(activePage.blocks || []).map((block, idx) => {
         const hideOn = block.hide_on || [];
         const cls = hideOn.map(d => `hide-${d}`).join(' ');
+        const prevBlock = (activePage.blocks || [])[idx - 1];
+        const isMergedNavbar = block.type === 'navbar' && block.merge_with_hero;
+        const followsMergedNavbar = prevBlock?.type === 'navbar' && prevBlock?.merge_with_hero;
+        const wrapperStyle = isMergedNavbar
+          ? { position: 'relative', zIndex: 30 }
+          : followsMergedNavbar
+            ? { paddingTop: 64, marginTop: -64, position: 'relative' }
+            : undefined;
         return (
-          <div key={block.id} className={cls || undefined}>
+          <div key={block.id} className={cls || undefined} style={wrapperStyle}>
             <BlockRenderer block={block} design={design} pageId={activePage.id} />
           </div>
         );
