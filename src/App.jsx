@@ -31,6 +31,7 @@ import BioBuilder from '@/pages/BioBuilder';
 import BioPublic from '@/pages/BioPublic';
 import CourseRegistrationPreview from '@/pages/CourseRegistrationPreview';
 import PlatformLanding from '@/pages/PlatformLanding';
+import MailingLists from '@/pages/MailingLists';
 
 const PublicRoutes = () => (
   <Routes>
@@ -85,6 +86,7 @@ const AuthenticatedApp = () => {
         <Route path="/courses" element={<Courses />} />
         <Route path="/store" element={<Store />} />
         <Route path="/email-campaigns" element={<EmailCampaigns />} />
+        <Route path="/mailing-lists" element={<MailingLists />} />
         <Route path="/bio-pages" element={<BioPages />} />
       </Route>
       <Route path="/bio-builder" element={<BioBuilder />} />

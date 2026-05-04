@@ -14,6 +14,7 @@ import DeleteConfirmDialog from '@/components/shared/DeleteConfirmDialog';
 import DesignPanel from '@/components/landing-builder/DesignPanel';
 import BlocksPanel from '@/components/landing-builder/BlocksPanel';
 import AILandingWizard from '@/components/landing-builder/AILandingWizard';
+import MailingListSelector from '@/components/shared/MailingListSelector';
 
 const TEMPLATES = [
   { id: 'vsl', name: 'VSL — וידאו + טופס', desc: 'נגן וידאו מרכזי עם טופס ליד', icon: '🎥' },
@@ -51,6 +52,7 @@ const DEFAULT_FORM = {
   is_published: false,
   design: DEFAULT_DESIGN,
   blocks: [],
+  mailing_list_ids: [],
 };
 
 export default function LandingPages() {
@@ -123,6 +125,7 @@ export default function LandingPages() {
       is_published: page.is_published || false,
       design: page.design || { ...DEFAULT_DESIGN },
       blocks: page.blocks || [],
+      mailing_list_ids: page.mailing_list_ids || [],
     });
     setShowDialog(true);
   };
@@ -307,6 +310,15 @@ export default function LandingPages() {
                   <div>
                     <Label className="text-xs text-muted-foreground">טקסט כפתור CTA</Label>
                     <Input value={form.cta_text} onChange={e => setForm({...form, cta_text: e.target.value})} className="mt-1 h-8 text-sm" />
+                  </div>
+
+                  <div className="pt-3 border-t border-border">
+                    <MailingListSelector
+                      value={form.mailing_list_ids || []}
+                      onChange={(ids) => setForm(f => ({ ...f, mailing_list_ids: ids }))}
+                      label="שיוך לידים מהטופס לרשימות"
+                      helpText="כל מי שישאיר פרטים בטופס ישוייך אוטומטית לרשימות שתבחר"
+                    />
                   </div>
                 </TabsContent>
 

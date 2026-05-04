@@ -19,13 +19,27 @@ Deno.serve(async (req) => {
   if (filters.status) leadQuery.status = filters.status;
 
   // Get matching leads with emails (exclude unsubscribed)
-  let leads = await base44.asServiceRole.entities.Lead.filter(leadQuery, '-created_date', 500);
+  let leads = await base44.asServiceRole.entities.Lead.filter(leadQuery, '-created_date', 1000);
   leads = leads.filter(l => l.email && !(l.tags || []).includes('unsubscribed'));
 
   // Filter by tags if specified
   if (filters.tags && filters.tags.length > 0) {
     leads = leads.filter(l => (l.tags || []).some(t => filters.tags.includes(t)));
   }
+
+  // Filter by mailing lists if specified
+  const mailingListIds = campaign.mailing_list_ids || [];
+  if (mailingListIds.length > 0) {
+    leads = leads.filter(l => (l.mailing_list_ids || []).some(id => mailingListIds.includes(id)));
+  }
+
+  // Deduplicate by email
+  const seen = new Set();
+  leads = leads.filter(l => {
+    if (seen.has(l.email)) return false;
+    seen.add(l.email);
+    return true;
+  });
 
   // Update campaign status to sending
   await base44.asServiceRole.entities.EmailCampaign.update(campaign_id, {

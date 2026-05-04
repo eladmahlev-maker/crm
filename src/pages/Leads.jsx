@@ -10,6 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import PageHeader from '@/components/shared/PageHeader';
 import LeadSourceBadge from '@/components/shared/LeadSourceBadge';
 import LeadStatusBadge from '@/components/shared/LeadStatusBadge';
+import MailingListSelector from '@/components/shared/MailingListSelector';
 import { useToast } from '@/components/ui/use-toast';
 
 export default function Leads() {
@@ -20,7 +21,7 @@ export default function Leads() {
   const [filterSource, setFilterSource] = useState('all');
   const [showDialog, setShowDialog] = useState(false);
   const [selectedLead, setSelectedLead] = useState(null);
-  const [form, setForm] = useState({ name: '', phone: '', email: '', source: 'manual', status: 'new', notes: '' });
+  const [form, setForm] = useState({ name: '', phone: '', email: '', source: 'manual', status: 'new', notes: '', mailing_list_ids: [] });
   const { toast } = useToast();
 
   const loadLeads = async () => {
@@ -40,13 +41,13 @@ export default function Leads() {
 
   const openNew = () => {
     setSelectedLead(null);
-    setForm({ name: '', phone: '', email: '', source: 'manual', status: 'new', notes: '' });
+    setForm({ name: '', phone: '', email: '', source: 'manual', status: 'new', notes: '', mailing_list_ids: [] });
     setShowDialog(true);
   };
 
   const openEdit = (lead) => {
     setSelectedLead(lead);
-    setForm({ name: lead.name, phone: lead.phone || '', email: lead.email || '', source: lead.source || 'manual', status: lead.status || 'new', notes: lead.notes || '' });
+    setForm({ name: lead.name, phone: lead.phone || '', email: lead.email || '', source: lead.source || 'manual', status: lead.status || 'new', notes: lead.notes || '', mailing_list_ids: lead.mailing_list_ids || [] });
     setShowDialog(true);
   };
 
@@ -277,6 +278,12 @@ export default function Leads() {
               <Label>הערות</Label>
               <Textarea value={form.notes} onChange={e => setForm({...form, notes: e.target.value})} placeholder="הערות על הליד..." className="mt-1" rows={3} />
             </div>
+            <MailingListSelector
+              value={form.mailing_list_ids || []}
+              onChange={(ids) => setForm({ ...form, mailing_list_ids: ids })}
+              label="רשימות תפוצה"
+            />
+
             <div className="flex gap-3 pt-2">
               <Button onClick={saveLead} className="flex-1 gradient-primary text-white">שמור</Button>
               {selectedLead && (

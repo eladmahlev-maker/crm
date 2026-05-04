@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/components/ui/use-toast';
 import { Users } from 'lucide-react';
 import AIEmailWriter from '@/components/email/AIEmailWriter';
+import MailingListSelector from '@/components/shared/MailingListSelector';
 
 const SOURCES = ['facebook', 'instagram', 'linkedin', 'tiktok', 'website', 'manual', 'other'];
 const STATUSES = ['new', 'in_progress', 'qualified', 'closed_won', 'closed_lost'];
@@ -18,6 +19,7 @@ const STATUS_LABELS = { new: 'חדש', in_progress: 'בטיפול', qualified: '
 const EMPTY = {
   name: '', subject: '', html_content: '', from_name: '',
   segment_filters: { source: '', status: '', tags: [] },
+  mailing_list_ids: [],
 };
 
 export default function CampaignFormDialog({ open, onClose, editing, onSaved }) {
@@ -47,6 +49,9 @@ export default function CampaignFormDialog({ open, onClose, editing, onSaved }) 
     if (filters.tags && filters.tags.length > 0) {
       leads = leads.filter(l => (l.tags || []).some(t => filters.tags.includes(t)));
     }
+    if (form.mailing_list_ids && form.mailing_list_ids.length > 0) {
+      leads = leads.filter(l => (l.mailing_list_ids || []).some(id => form.mailing_list_ids.includes(id)));
+    }
     setPreviewCount(leads.length);
   };
 
@@ -75,10 +80,11 @@ export default function CampaignFormDialog({ open, onClose, editing, onSaved }) 
         </DialogHeader>
 
         <Tabs defaultValue="details">
-          <TabsList className="w-full grid grid-cols-3 mb-4">
+          <TabsList className="w-full grid grid-cols-4 mb-4">
             <TabsTrigger value="details">פרטים</TabsTrigger>
             <TabsTrigger value="content">תוכן המייל</TabsTrigger>
-            <TabsTrigger value="segment">פילוח קהל</TabsTrigger>
+            <TabsTrigger value="lists">רשימות תפוצה</TabsTrigger>
+            <TabsTrigger value="segment">פילוח נוסף</TabsTrigger>
           </TabsList>
 
           {/* Details */}
@@ -121,9 +127,20 @@ export default function CampaignFormDialog({ open, onClose, editing, onSaved }) 
             )}
           </TabsContent>
 
+          {/* Mailing Lists */}
+          <TabsContent value="lists" className="space-y-4">
+            <p className="text-xs text-muted-foreground">בחר רשימות תפוצה לשליחה. אם לא נבחרת רשימה — יישלח לכל הלידים על פי הפילטרים בלשונית "פילוח נוסף".</p>
+            <MailingListSelector
+              value={form.mailing_list_ids || []}
+              onChange={(ids) => set('mailing_list_ids', ids)}
+              label="שלח לרשימות"
+              helpText="ניתן לבחור יותר מרשימה אחת"
+            />
+          </TabsContent>
+
           {/* Segment */}
           <TabsContent value="segment" className="space-y-4">
-            <p className="text-xs text-muted-foreground">בחר את הקהל שיקבל את המייל. ריק = כל הלידים עם מייל.</p>
+            <p className="text-xs text-muted-foreground">סינון נוסף לפי מקור / סטטוס. ריק = כל הלידים עם מייל.</p>
 
             <div>
               <Label className="text-xs text-muted-foreground mb-2 block">מקור ליד</Label>

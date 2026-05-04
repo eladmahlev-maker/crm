@@ -445,7 +445,17 @@ function LeadFormSection({ page, design, heroBg, accent, heroText, font, radius,
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.name && !form.phone) return;
-    await base44.entities.Lead.create({ name: form.name, phone: form.phone, email: form.email, source: 'website', status: 'new' });
+    const leadData = {
+      name: form.name,
+      phone: form.phone,
+      email: form.email,
+      source: 'website',
+      status: 'new',
+    };
+    if (page?.mailing_list_ids && page.mailing_list_ids.length > 0) {
+      leadData.mailing_list_ids = page.mailing_list_ids;
+    }
+    await base44.entities.Lead.create(leadData);
     if (page) {
       await base44.entities.LandingPage.update(page.id, { conversions: (page.conversions || 0) + 1 });
     }
