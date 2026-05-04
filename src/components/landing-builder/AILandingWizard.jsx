@@ -34,6 +34,7 @@ const PROFESSIONS = [
   { value: 'webdesigner',   label: '🎨 מעצב אתרים',      desc: 'עיצוב ובניית אתרים' },
   { value: 'seo',          label: '📈 מקדם אתרים (SEO)', desc: 'קידום אורגני ופרסום' },
   { value: 'developer',    label: '💻 מתכנת',             desc: 'פיתוח תוכנה ואפליקציות' },
+  { value: 'event_planner', label: '🎉 מנהל אירועים',     desc: 'הפקה וניהול אירועים' },
   { value: 'other',        label: '✨ אחר',               desc: 'כל עסק אחר' },
 ];
 
@@ -134,6 +135,15 @@ const PROFESSION_QUESTIONS = {
     { key: 'audience', label: 'למי מיועד השירות?', placeholder: 'לדוגמה: סטארטאפים, עסקים שרוצים דיגיטציה, יזמים...' },
     { key: 'contact', label: 'דרכי התקשרות', placeholder: 'טלפון, אימייל, GitHub, לינקדאין...' },
     { key: 'cta_action', label: 'מה הפעולה שרוצים מהמבקר?', placeholder: 'לדוגמה: קבע שיחת היכרות חינם' },
+  ],
+  event_planner: [
+    { key: 'business_name', label: 'שם העסק / שם המפיק', placeholder: 'לדוגמה: הפקות שלומי — אירועים מושלמים' },
+    { key: 'specialty', label: 'אילו סוגי אירועים אתם מפיקים?', placeholder: 'לדוגמה: חתונות, בר/בת מצווה, אירועי חברה, ימי הולדת...' },
+    { key: 'experience', label: 'ניסיון ומה מייחד אתכם?', placeholder: 'לדוגמה: 12 שנה, 500+ אירועים, ספקים בלעדיים, ליווי A-Z' },
+    { key: 'area', label: 'אזורי שירות', placeholder: 'לדוגמה: כל הארץ, גני אירועים, אולמות, מקומות מיוחדים' },
+    { key: 'audience', label: 'למי מיועד השירות?', placeholder: 'לדוגמה: זוגות, חברות, משפחות שרוצות אירוע יוקרתי...' },
+    { key: 'contact', label: 'דרכי התקשרות', placeholder: 'טלפון, וואטסאפ, אינסטגרם...' },
+    { key: 'cta_action', label: 'מה הפעולה שרוצים מהמבקר?', placeholder: 'לדוגמה: קבעו פגישת ייעוץ חינם' },
   ],
   other: [
     { key: 'business_name', label: 'שם העסק', placeholder: 'שם העסק שלך' },
