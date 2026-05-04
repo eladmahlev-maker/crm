@@ -163,24 +163,28 @@ export default function NavbarBlock({ block, design, isEditing }) {
   const mergedHamColor = mergeWithHero ? '#fff' : v.hamColor;
 
   // Pill variant — wrap whole bar in a floating pill container
-  if (v.isPill && !mergeWithHero) {
+  if (v.isPill) {
+    const pillBg = mergeWithHero
+      ? 'transparent'
+      : (block.bg_color_custom || 'linear-gradient(135deg, #f1f5f9, #e2e8f0)');
     return (
       <nav style={{
-        background: 'linear-gradient(135deg, #f1f5f9, #e2e8f0)',
+        background: pillBg,
         padding: '12px 20px',
         fontFamily: `'${font}', sans-serif`,
-        position: isEditing ? 'relative' : 'sticky',
+        position: isEditing ? 'relative' : (mergeWithHero ? 'absolute' : 'sticky'),
         top: isEditing ? undefined : 0,
-        zIndex: isEditing ? 10 : 50,
-        ...(block.bg_color_custom && { background: block.bg_color_custom }),
+        left: mergeWithHero ? 0 : undefined,
+        right: mergeWithHero ? 0 : undefined,
+        zIndex: isEditing ? 10 : (mergeWithHero ? 30 : 50),
       }}>
         <PillNavInner
           block={block}
           v={v}
           links={links}
           accent={accent}
-          finalBrandColor={finalBrandColor}
-          finalLinkColor={finalLinkColor}
+          finalBrandColor={mergeWithHero ? (block.text_color_custom || '#0f172a') : finalBrandColor}
+          finalLinkColor={mergeWithHero ? (block.text_color_custom ? `${block.text_color_custom}cc` : '#475569') : finalLinkColor}
           mobileOpen={mobileOpen}
           setMobileOpen={setMobileOpen}
           font={font}

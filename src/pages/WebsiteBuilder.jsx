@@ -338,12 +338,12 @@ export default function WebsiteBuilder() {
                             )}
                             <div style={{
                               ...(block.type === 'navbar' ? { outline: '2px dashed rgba(99,102,241,0.6)', outlineOffset: '-2px' } : {}),
-                              ...(isMergedNavbar ? { position: 'relative', height: 64, overflow: 'visible' } : {}),
+                              ...(isMergedNavbar ? { background: 'linear-gradient(135deg, #050818, #1e1b4b)' } : {}),
                             }}>
                               <BlockRenderer block={block} design={design} isEditing={true} />
                             </div>
                             {isMergedNavbar && (
-                              <div className="absolute top-1 right-1 z-20 bg-indigo-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-lg pointer-events-none">
+                              <div className="absolute top-2 right-2 z-30 bg-indigo-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-lg pointer-events-none">
                                 ממוזג עם הירו ↓
                               </div>
                             )}
