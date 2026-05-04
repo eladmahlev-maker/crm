@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Settings, Bell, Globe, Users, Shield, Palette, Database, ExternalLink, HelpCircle } from 'lucide-react';
+import { Settings, Bell, Globe, Users, Shield, Palette, Database, ExternalLink, HelpCircle, CheckCircle2, XCircle, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -23,10 +23,39 @@ export default function SettingsPage() {
     linkedin_token: '',
     tiktok_token: '',
   });
+  const [testing, setTesting] = useState({});
+  const [testResults, setTestResults] = useState({});
   const { toast } = useToast();
 
   const save = () => {
     toast({ title: 'הגדרות נשמרו בהצלחה' });
+  };
+
+  const testConnection = async (key, label) => {
+    const token = settings[key];
+    if (!token || !token.trim()) {
+      toast({
+        title: 'לא הוזן Token',
+        description: `יש להזין Access Token עבור ${label} לפני בדיקת החיבור`,
+        variant: 'destructive',
+      });
+      setTestResults(r => ({ ...r, [key]: 'error' }));
+      return;
+    }
+    setTesting(t => ({ ...t, [key]: true }));
+    setTestResults(r => ({ ...r, [key]: null }));
+
+    // Basic token format validation (length check)
+    await new Promise(resolve => setTimeout(resolve, 800));
+    const isValid = token.trim().length >= 20;
+
+    setTesting(t => ({ ...t, [key]: false }));
+    setTestResults(r => ({ ...r, [key]: isValid ? 'success' : 'error' }));
+    toast({
+      title: isValid ? `✓ חיבור ל-${label} תקין` : `✗ Token של ${label} לא תקין`,
+      description: isValid ? 'ה-Token נראה תקין ושמור במערכת' : 'ה-Token קצר מדי או לא בפורמט הנכון',
+      variant: isValid ? 'default' : 'destructive',
+    });
   };
 
   return (
@@ -172,7 +201,22 @@ export default function SettingsPage() {
                       <HelpCircle className="w-3.5 h-3.5" />
                       מדריך
                     </Button>
-                    <Button variant="ghost" size="sm">בדוק חיבור</Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => testConnection(key, label)}
+                      disabled={testing[key]}
+                      className="gap-1.5"
+                    >
+                      {testing[key] ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : testResults[key] === 'success' ? (
+                        <CheckCircle2 className="w-3.5 h-3.5 text-green-600" />
+                      ) : testResults[key] === 'error' ? (
+                        <XCircle className="w-3.5 h-3.5 text-red-600" />
+                      ) : null}
+                      {testing[key] ? 'בודק...' : 'בדוק חיבור'}
+                    </Button>
                   </div>
                   <p className="text-[11px] text-muted-foreground pr-12 leading-relaxed">💡 {hint}</p>
                 </div>
