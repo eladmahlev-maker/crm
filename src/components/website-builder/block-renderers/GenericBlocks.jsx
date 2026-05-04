@@ -1,5 +1,7 @@
 // About, FAQ, Team, CTA, Gallery, Steps, LogoBar, Video blocks
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { injectBlockAnimations } from './blockAnimations.jsx';
+import { getButtonAnimClass } from './buttonAnimations';
 
 export function AboutBlock({ block, design }) {
   const accent = design?.accentColor || '#6366f1';
@@ -21,6 +23,125 @@ export function AboutBlock({ block, design }) {
                 <p style={{ color: '#64748b', fontSize: '0.9rem', lineHeight: 1.7 }}>{v.desc}</p>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  // ─── Vision & Mission split ───
+  if (block.variant === 'vision_mission') {
+    return (
+      <section style={{ background: '#fff', padding: '96px 0 0', fontFamily: `'${font}', sans-serif` }}>
+        {block.title && (
+          <h2 style={{ fontSize: '2.5rem', fontWeight: 900, color: darkText, textAlign: 'center', marginBottom: '4rem', letterSpacing: '-0.03em', padding: '0 40px' }}>{block.title}</h2>
+        )}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))', gap: 0 }}>
+          {[
+            { title: block.vision_title, text: block.vision_text, image: block.vision_image, label: 'חזון', color: accent },
+            { title: block.mission_title, text: block.mission_text, image: block.mission_image, label: 'שליחות', color: '#ec4899' },
+          ].map((item, i) => (
+            <div key={i} style={{
+              position: 'relative', minHeight: 460, padding: '4rem 3rem',
+              background: item.image ? `linear-gradient(135deg, rgba(15,23,42,0.85), rgba(15,23,42,0.6)), url(${item.image}) center/cover` : `linear-gradient(135deg, ${item.color}, ${item.color}cc)`,
+              color: '#fff', display: 'flex', flexDirection: 'column', justifyContent: 'center',
+            }}>
+              <div style={{ display: 'inline-block', alignSelf: 'flex-start', background: 'rgba(255,255,255,0.2)', backdropFilter: 'blur(8px)', borderRadius: 100, padding: '6px 16px', fontSize: '0.7rem', fontWeight: 800, letterSpacing: '0.1em', marginBottom: '1.5rem', textTransform: 'uppercase' }}>{item.label}</div>
+              <h3 style={{ fontSize: '2rem', fontWeight: 900, marginBottom: '1.25rem', letterSpacing: '-0.025em' }}>{item.title}</h3>
+              <p style={{ fontSize: '1.05rem', lineHeight: 1.8, opacity: 0.95, maxWidth: 500 }}>{item.text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  // ─── Timeline ───
+  if (block.variant === 'timeline') {
+    return (
+      <section style={{ background: lightBg, padding: '96px 40px', fontFamily: `'${font}', sans-serif` }}>
+        <div style={{ maxWidth: 900, margin: '0 auto' }}>
+          <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
+            {block.title && <h2 style={{ fontSize: '2.5rem', fontWeight: 900, color: darkText, marginBottom: '0.75rem', letterSpacing: '-0.03em' }}>{block.title}</h2>}
+            {block.subtitle && <p style={{ color: '#64748b', fontSize: '1.1rem' }}>{block.subtitle}</p>}
+          </div>
+          <div style={{ position: 'relative', paddingRight: 40 }}>
+            {/* vertical line */}
+            <div style={{ position: 'absolute', right: 18, top: 8, bottom: 8, width: 2, background: `linear-gradient(to bottom, ${accent}, ${accent}33)` }} />
+            {(block.milestones || []).map((m, i) => (
+              <div key={i} style={{ position: 'relative', marginBottom: i < (block.milestones?.length || 0) - 1 ? '2.5rem' : 0 }}>
+                <div style={{ position: 'absolute', right: -28, top: 4, width: 40, height: 40, borderRadius: '50%', background: `linear-gradient(135deg, ${accent}, ${accent}cc)`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 800, fontSize: '0.7rem', boxShadow: `0 4px 16px ${accent}55`, border: '4px solid #fff' }}>
+                  ✓
+                </div>
+                <div style={{ background: '#fff', borderRadius: 16, padding: '1.5rem 1.75rem', boxShadow: '0 4px 20px rgba(0,0,0,0.05)', border: '1px solid rgba(0,0,0,0.04)', marginRight: 28 }}>
+                  <div style={{ fontSize: '0.85rem', fontWeight: 800, color: accent, marginBottom: '0.4rem', letterSpacing: '0.05em' }}>{m.year}</div>
+                  <h3 style={{ fontWeight: 700, color: darkText, marginBottom: '0.5rem', fontSize: '1.15rem' }}>{m.title}</h3>
+                  <p style={{ color: '#64748b', fontSize: '0.95rem', lineHeight: 1.7 }}>{m.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  // ─── Stats focus (image + stats grid) ───
+  if (block.variant === 'stats_focus') {
+    return (
+      <section style={{ background: '#fff', padding: '96px 40px', fontFamily: `'${font}', sans-serif` }}>
+        <div style={{ maxWidth: 1100, margin: '0 auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '4rem', alignItems: 'center' }}>
+          <div>
+            {block.title && <h2 style={{ fontSize: '2.5rem', fontWeight: 900, color: darkText, marginBottom: '1rem', letterSpacing: '-0.03em', lineHeight: 1.15 }}>{block.title}</h2>}
+            {block.subtitle && <p style={{ color: accent, fontSize: '1rem', fontWeight: 700, marginBottom: '1.5rem' }}>{block.subtitle}</p>}
+            {block.content && <p style={{ color: '#475569', fontSize: '1rem', lineHeight: 1.8, marginBottom: '2.5rem' }}>{block.content}</p>}
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '1.5rem' }}>
+              {(block.stats || []).map((s, i) => (
+                <div key={i} style={{ borderRight: `3px solid ${accent}`, paddingRight: '1rem' }}>
+                  <div style={{ fontSize: '2.5rem', fontWeight: 900, color: darkText, letterSpacing: '-0.03em', lineHeight: 1 }}>{s.value}</div>
+                  <div style={{ fontSize: '0.85rem', color: '#64748b', fontWeight: 600, marginTop: '0.4rem' }}>{s.label}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+          {block.image && (
+            <div style={{ position: 'relative' }}>
+              <img src={block.image} alt="" style={{ width: '100%', borderRadius: 24, boxShadow: '0 30px 80px rgba(0,0,0,0.15)' }} />
+              <div style={{ position: 'absolute', inset: -8, borderRadius: 28, border: `2px solid ${accent}`, opacity: 0.3, pointerEvents: 'none', transform: 'translate(12px, 12px)' }} />
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  }
+
+  // ─── Quote card (founder quote with bg image) ───
+  if (block.variant === 'quote_card') {
+    return (
+      <section style={{
+        position: 'relative', padding: '120px 40px', fontFamily: `'${font}', sans-serif`,
+        background: block.bg_image
+          ? `linear-gradient(135deg, rgba(5,8,24,0.85), rgba(30,27,75,0.85)), url(${block.bg_image}) center/cover fixed`
+          : `linear-gradient(135deg, #050818, #1e1b4b)`,
+        overflow: 'hidden',
+      }}>
+        <div style={{ position: 'absolute', inset: 0, backgroundImage: `radial-gradient(ellipse at 50% 50%, ${accent}22 0%, transparent 60%)`, pointerEvents: 'none' }} />
+        <div style={{ maxWidth: 880, margin: '0 auto', textAlign: 'center', position: 'relative', zIndex: 1 }}>
+          {block.title && <p style={{ color: accent, fontSize: '0.85rem', fontWeight: 800, letterSpacing: '0.15em', textTransform: 'uppercase', marginBottom: '1.5rem' }}>{block.title}</p>}
+          <div style={{ fontSize: '5rem', color: accent, lineHeight: 0.5, marginBottom: '1rem', fontFamily: 'serif' }}>"</div>
+          <blockquote style={{ fontSize: 'clamp(1.3rem, 2.5vw, 1.85rem)', fontWeight: 500, color: '#fff', lineHeight: 1.5, marginBottom: '2.5rem', fontStyle: 'italic', letterSpacing: '-0.01em' }}>
+            {block.quote}
+          </blockquote>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '1rem', background: 'rgba(255,255,255,0.06)', backdropFilter: 'blur(12px)', borderRadius: 100, padding: '0.7rem 1.5rem 0.7rem 0.7rem', border: '1px solid rgba(255,255,255,0.1)' }}>
+            {block.avatar ? (
+              <img src={block.avatar} alt={block.author} style={{ width: 48, height: 48, borderRadius: '50%', objectFit: 'cover', border: `2px solid ${accent}` }} />
+            ) : (
+              <div style={{ width: 48, height: 48, borderRadius: '50%', background: accent, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 900 }}>{block.author?.[0]}</div>
+            )}
+            <div style={{ textAlign: 'right' }}>
+              <div style={{ color: '#fff', fontWeight: 700, fontSize: '0.95rem' }}>{block.author}</div>
+              <div style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem' }}>{block.role}</div>
+            </div>
           </div>
         </div>
       </section>
@@ -143,6 +264,8 @@ export function CTABlock({ block, design }) {
   const accent = design?.accentColor || '#6366f1';
   const font = design?.fontFamily || 'Heebo';
   const darkText = design?.darkText || '#0f172a';
+  const animClass = getButtonAnimClass(block.button_animation);
+  useEffect(() => { injectBlockAnimations(); }, []);
 
   const bgMap = {
     accent: `linear-gradient(135deg, ${accent} 0%, ${accent}cc 100%)`,
@@ -163,7 +286,7 @@ export function CTABlock({ block, design }) {
             {block.subtitle && <p style={{ color: subtitleColor, fontSize: '0.95rem' }}>{block.subtitle}</p>}
           </div>
           {block.cta_primary && (
-            <a href="#lead-form" style={{ display: 'inline-block', background: '#fff', color: accent, borderRadius: 12, padding: '0.85rem 2rem', fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap', fontSize: '0.95rem', boxShadow: '0 4px 20px rgba(0,0,0,0.15)' }}>
+            <a href="#lead-form" className={animClass} style={{ '--wb-btn-glow': `${accent}aa`, display: 'inline-block', background: '#fff', color: accent, borderRadius: 12, padding: '0.85rem 2rem', fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap', fontSize: '0.95rem', boxShadow: '0 4px 20px rgba(0,0,0,0.15)' }}>
               {block.cta_primary}
             </a>
           )}
@@ -180,12 +303,12 @@ export function CTABlock({ block, design }) {
         {block.subtitle && <p style={{ color: subtitleColor, fontSize: '1.1rem', lineHeight: 1.7, marginBottom: '2.5rem' }}>{block.subtitle}</p>}
         <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
           {block.cta_primary && (
-            <a href="#lead-form" style={{ display: 'inline-block', background: isDark ? '#fff' : `linear-gradient(135deg, ${accent}, ${accent}cc)`, color: isDark ? accent : '#fff', borderRadius: 14, padding: '1rem 2.5rem', fontWeight: 700, fontSize: '1rem', textDecoration: 'none', boxShadow: isDark ? '0 8px 30px rgba(0,0,0,0.2)' : `0 8px 30px ${accent}44` }}>
+            <a href="#lead-form" className={animClass} style={{ '--wb-btn-glow': `${accent}aa`, display: 'inline-block', background: isDark ? '#fff' : `linear-gradient(135deg, ${accent}, ${accent}cc)`, color: isDark ? accent : '#fff', borderRadius: 14, padding: '1rem 2.5rem', fontWeight: 700, fontSize: '1rem', textDecoration: 'none', boxShadow: isDark ? '0 8px 30px rgba(0,0,0,0.2)' : `0 8px 30px ${accent}44` }}>
               {block.cta_primary}
             </a>
           )}
           {block.cta_secondary && (
-            <a href="#" style={{ display: 'inline-block', background: 'transparent', color: titleColor, border: `2px solid ${isDark ? 'rgba(255,255,255,0.3)' : accent}`, borderRadius: 14, padding: '1rem 2.5rem', fontWeight: 600, fontSize: '1rem', textDecoration: 'none' }}>
+            <a href="#" className={animClass} style={{ display: 'inline-block', background: 'transparent', color: titleColor, border: `2px solid ${isDark ? 'rgba(255,255,255,0.3)' : accent}`, borderRadius: 14, padding: '1rem 2.5rem', fontWeight: 600, fontSize: '1rem', textDecoration: 'none' }}>
               {block.cta_secondary}
             </a>
           )}

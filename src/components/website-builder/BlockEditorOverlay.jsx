@@ -6,6 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import ProductPickerPanel from './ProductPickerPanel';
 import ImageUploadField from '@/components/shared/ImageUploadField';
+import { BUTTON_ANIMATIONS } from './block-renderers/buttonAnimations';
 
 // Floating toolbar above a block
 export function BlockToolbar({ onMoveUp, onMoveDown, onDelete, onEdit, dragHandleProps }) {
@@ -252,7 +253,39 @@ const SKIP_FIELDS = new Set([
   'id', 'type', 'variant', 'templateId', 'bg_style', 'hide_on', 'heading_tags',
   // Navbar-specific (handled by NavbarSettings)
   'merge_with_hero', 'bg_color_custom', 'text_color_custom',
+  // Button animation — handled by ButtonAnimationSelector
+  'button_animation',
 ]);
+
+// Button animation selector — shown for any block with a CTA button
+function ButtonAnimationSelector({ value = 'none', onChange }) {
+  return (
+    <div className="rounded-xl border border-purple-200 bg-purple-50/50 p-3 space-y-2">
+      <div className="flex items-start gap-2">
+        <span className="text-base leading-none">✨</span>
+        <div className="flex-1">
+          <Label className="text-xs font-bold text-purple-900 block mb-0.5">אנימציית כפתורים</Label>
+          <p className="text-[10px] text-purple-700/70">בחר אפקט לכפתורי הקריאה לפעולה (CTA)</p>
+        </div>
+      </div>
+      <div className="grid grid-cols-3 gap-1.5">
+        {BUTTON_ANIMATIONS.map(anim => (
+          <button
+            key={anim.id}
+            onClick={() => onChange(anim.id)}
+            className={`px-2 py-1.5 rounded-lg text-[10px] font-semibold border transition-all ${
+              (value || 'none') === anim.id
+                ? 'border-purple-500 bg-purple-500 text-white shadow-sm'
+                : 'border-purple-200 bg-white text-purple-900 hover:border-purple-400'
+            }`}
+          >
+            {anim.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 // Device visibility selector
 function DeviceVisibilityEditor({ value = [], onChange }) {
@@ -359,6 +392,17 @@ export function BlockContentEditor({ block, onChange, onClose }) {
         {block.type === 'navbar' && (
           <>
             <NavbarSettings data={data} update={update} />
+            <div className="border-t border-border pt-3" />
+          </>
+        )}
+
+        {/* Button animation selector — shown for blocks with CTAs */}
+        {['hero', 'cta', 'pricing', 'contact', 'features', 'about', 'navbar', 'blog'].includes(block.type) && (
+          <>
+            <ButtonAnimationSelector
+              value={data.button_animation || 'none'}
+              onChange={v => update('button_animation', v)}
+            />
             <div className="border-t border-border pt-3" />
           </>
         )}

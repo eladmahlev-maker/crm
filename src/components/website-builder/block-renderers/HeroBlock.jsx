@@ -1,6 +1,12 @@
+import { useEffect } from 'react';
+import { injectBlockAnimations } from './blockAnimations.jsx';
+import { getButtonAnimClass } from './buttonAnimations';
+
 export default function HeroBlock({ block, design, editing, onUpdate }) {
   const accent = design?.accentColor || '#6366f1';
   const font = design?.fontFamily || 'Heebo';
+  const animClass = getButtonAnimClass(block.button_animation);
+  useEffect(() => { injectBlockAnimations(); }, []);
 
   const variants = {
     centered: (
@@ -27,12 +33,12 @@ export default function HeroBlock({ block, design, editing, onUpdate }) {
           </p>
           <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
             {block.cta_primary && (
-              <a href="#lead-form" style={{ display: 'inline-block', background: `linear-gradient(135deg, ${accent}, ${accent}cc)`, color: '#fff', borderRadius: 14, padding: '0.9rem 2.5rem', fontWeight: 700, fontSize: '1rem', textDecoration: 'none', boxShadow: `0 8px 30px ${accent}44` }}>
+              <a href="#lead-form" className={animClass} style={{ '--wb-btn-glow': `${accent}aa`, display: 'inline-block', background: `linear-gradient(135deg, ${accent}, ${accent}cc)`, color: '#fff', borderRadius: 14, padding: '0.9rem 2.5rem', fontWeight: 700, fontSize: '1rem', textDecoration: 'none', boxShadow: `0 8px 30px ${accent}44`, backgroundImage: block.button_animation === 'shimmer' ? `linear-gradient(90deg, ${accent}, ${accent}cc, ${accent}, ${accent}cc)` : undefined }}>
                 {block.cta_primary}
               </a>
             )}
             {block.cta_secondary && (
-              <a href="#" style={{ display: 'inline-block', background: 'rgba(255,255,255,0.08)', color: design?.textColor || '#fff', borderRadius: 14, padding: '0.9rem 2.5rem', fontWeight: 600, fontSize: '1rem', textDecoration: 'none', border: '1px solid rgba(255,255,255,0.15)' }}>
+              <a href="#" className={animClass} style={{ display: 'inline-block', background: 'rgba(255,255,255,0.08)', color: design?.textColor || '#fff', borderRadius: 14, padding: '0.9rem 2.5rem', fontWeight: 600, fontSize: '1rem', textDecoration: 'none', border: '1px solid rgba(255,255,255,0.15)' }}>
                 {block.cta_secondary}
               </a>
             )}
@@ -56,12 +62,12 @@ export default function HeroBlock({ block, design, editing, onUpdate }) {
             <p style={{ fontSize: '1.05rem', color: '#64748b', marginBottom: '2rem', lineHeight: 1.75 }}>{block.subtitle}</p>
             <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
               {block.cta_primary && (
-                <a href="#lead-form" style={{ display: 'inline-block', background: accent, color: '#fff', borderRadius: 12, padding: '0.8rem 2rem', fontWeight: 700, textDecoration: 'none', fontSize: '0.95rem' }}>
+                <a href="#lead-form" className={animClass} style={{ '--wb-btn-glow': `${accent}aa`, display: 'inline-block', background: accent, color: '#fff', borderRadius: 12, padding: '0.8rem 2rem', fontWeight: 700, textDecoration: 'none', fontSize: '0.95rem' }}>
                   {block.cta_primary}
                 </a>
               )}
               {block.cta_secondary && (
-                <a href="#" style={{ display: 'inline-block', border: `2px solid ${accent}`, color: accent, borderRadius: 12, padding: '0.8rem 2rem', fontWeight: 600, textDecoration: 'none', fontSize: '0.95rem' }}>
+                <a href="#" className={animClass} style={{ display: 'inline-block', border: `2px solid ${accent}`, color: accent, borderRadius: 12, padding: '0.8rem 2rem', fontWeight: 600, textDecoration: 'none', fontSize: '0.95rem' }}>
                   {block.cta_secondary}
                 </a>
               )}
@@ -100,12 +106,12 @@ export default function HeroBlock({ block, design, editing, onUpdate }) {
           <p style={{ fontSize: '1.1rem', color: '#94a3b8', marginBottom: '2.5rem', lineHeight: 1.8, maxWidth: 560, margin: '0 auto 2.5rem' }}>{block.subtitle}</p>
           <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
             {block.cta_primary && (
-              <a href="#lead-form" style={{ display: 'inline-block', background: `linear-gradient(135deg, ${accent}, ${accent}99)`, color: '#fff', borderRadius: 14, padding: '0.9rem 2.5rem', fontWeight: 700, fontSize: '1rem', textDecoration: 'none', boxShadow: `0 8px 32px ${accent}44` }}>
+              <a href="#lead-form" className={animClass} style={{ '--wb-btn-glow': `${accent}aa`, display: 'inline-block', background: `linear-gradient(135deg, ${accent}, ${accent}99)`, color: '#fff', borderRadius: 14, padding: '0.9rem 2.5rem', fontWeight: 700, fontSize: '1rem', textDecoration: 'none', boxShadow: `0 8px 32px ${accent}44` }}>
                 {block.cta_primary}
               </a>
             )}
             {block.cta_secondary && (
-              <a href="#" style={{ display: 'inline-block', background: 'rgba(255,255,255,0.06)', color: '#e2e8f0', borderRadius: 14, padding: '0.9rem 2.5rem', fontWeight: 600, fontSize: '1rem', textDecoration: 'none', border: '1px solid rgba(255,255,255,0.1)' }}>
+              <a href="#" className={animClass} style={{ display: 'inline-block', background: 'rgba(255,255,255,0.06)', color: '#e2e8f0', borderRadius: 14, padding: '0.9rem 2.5rem', fontWeight: 600, fontSize: '1rem', textDecoration: 'none', border: '1px solid rgba(255,255,255,0.1)' }}>
                 {block.cta_secondary}
               </a>
             )}
@@ -130,8 +136,8 @@ export default function HeroBlock({ block, design, editing, onUpdate }) {
             </div>
           )}
           <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', marginTop: '2rem', flexWrap: 'wrap' }}>
-            {block.cta_primary && <a href="#lead-form" style={{ display: 'inline-block', background: accent, color: '#fff', borderRadius: 14, padding: '0.9rem 2.5rem', fontWeight: 700, textDecoration: 'none' }}>{block.cta_primary}</a>}
-            {block.cta_secondary && <a href="#" style={{ display: 'inline-block', background: 'rgba(255,255,255,0.08)', color: '#e2e8f0', borderRadius: 14, padding: '0.9rem 2.5rem', fontWeight: 600, textDecoration: 'none', border: '1px solid rgba(255,255,255,0.1)' }}>{block.cta_secondary}</a>}
+            {block.cta_primary && <a href="#lead-form" className={animClass} style={{ '--wb-btn-glow': `${accent}aa`, display: 'inline-block', background: accent, color: '#fff', borderRadius: 14, padding: '0.9rem 2.5rem', fontWeight: 700, textDecoration: 'none' }}>{block.cta_primary}</a>}
+            {block.cta_secondary && <a href="#" className={animClass} style={{ display: 'inline-block', background: 'rgba(255,255,255,0.08)', color: '#e2e8f0', borderRadius: 14, padding: '0.9rem 2.5rem', fontWeight: 600, textDecoration: 'none', border: '1px solid rgba(255,255,255,0.1)' }}>{block.cta_secondary}</a>}
           </div>
         </div>
       </section>

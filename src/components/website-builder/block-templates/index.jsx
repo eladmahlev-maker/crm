@@ -449,6 +449,81 @@ export const BLOCK_TEMPLATES = [
       ]
     }
   },
+  {
+    id: 'about_vision_mission',
+    category: 'about',
+    variant: 3,
+    label: 'חזון ושליחות',
+    thumbnail: '🎯',
+    defaultData: {
+      type: 'about',
+      variant: 'vision_mission',
+      title: 'מי אנחנו',
+      vision_title: 'החזון שלנו',
+      vision_text: 'להיות החברה המובילה בתחום ולשנות את חייהם של אלפי לקוחות. אנחנו רואים עתיד שבו כל אחד יוכל להגיע למיטב הפוטנציאל שלו.',
+      vision_image: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=800',
+      mission_title: 'השליחות שלנו',
+      mission_text: 'לספק את הפתרונות הטובים ביותר, החדשניים ביותר והמותאמים ביותר לצרכי הלקוח. אנחנו מאמינים בעבודה קשה, יושר וחדשנות.',
+      mission_image: 'https://images.unsplash.com/photo-1552664730-d307ca884978?w=800',
+    }
+  },
+  {
+    id: 'about_timeline',
+    category: 'about',
+    variant: 4,
+    label: 'ציר זמן',
+    thumbnail: '📅',
+    defaultData: {
+      type: 'about',
+      variant: 'timeline',
+      title: 'הסיפור שלנו',
+      subtitle: 'אבני דרך לאורך השנים',
+      milestones: [
+        { year: '2018', title: 'הקמת החברה', desc: 'התחלנו עם חזון לשנות את התעשייה' },
+        { year: '2020', title: 'לקוח ה-100', desc: 'הגענו לאבן דרך משמעותית עם מאות לקוחות מרוצים' },
+        { year: '2022', title: 'הרחבה לחו"ל', desc: 'הרחבנו את הפעילות לשווקים בינלאומיים' },
+        { year: '2024', title: 'פריצת דרך', desc: 'השקת המוצר החדשני שלנו שמשנה את כללי המשחק' },
+      ]
+    }
+  },
+  {
+    id: 'about_stats_focus',
+    category: 'about',
+    variant: 5,
+    label: 'אודות עם דגש מספרים',
+    thumbnail: '📊',
+    defaultData: {
+      type: 'about',
+      variant: 'stats_focus',
+      title: 'המספרים שמספרים את הסיפור',
+      subtitle: 'שנים של עבודה קשה והצלחות',
+      content: 'אנחנו מאמינים שהמספרים מדברים בעד עצמם. הנה מה שהשגנו עד היום בזכות הלקוחות הנפלאים שלנו והעבודה הקשה של הצוות.',
+      image: 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=800',
+      stats: [
+        { value: '500+', label: 'לקוחות' },
+        { value: '15K', label: 'פרויקטים' },
+        { value: '98%', label: 'שביעות רצון' },
+        { value: '24/7', label: 'תמיכה' },
+      ]
+    }
+  },
+  {
+    id: 'about_quote_card',
+    category: 'about',
+    variant: 6,
+    label: 'אודות עם ציטוט מנכ"ל',
+    thumbnail: '💬',
+    defaultData: {
+      type: 'about',
+      variant: 'quote_card',
+      title: 'מילה ממייסד החברה',
+      quote: 'הקמנו את החברה מתוך אמונה אמיתית שאפשר לעשות את זה אחרת — באיכות גבוהה יותר, בשירות אישי יותר, ובמחיר הוגן יותר. וזה בדיוק מה שאנחנו עושים כל יום.',
+      author: 'ישראל ישראלי',
+      role: 'מייסד ומנכ"ל',
+      avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200',
+      bg_image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1200',
+    }
+  },
 
   // ═══════════════════════════════════════════
   // FEATURES
@@ -1438,6 +1513,61 @@ export const BLOCK_TEMPLATES = [
       variant: 'featured',
       title: 'מהבלוג',
       count: 4,
+    }
+  },
+  {
+    id: 'blog_magazine',
+    category: 'blog',
+    variant: 3,
+    label: 'בלוג מגזין',
+    thumbnail: '📰',
+    defaultData: {
+      type: 'blog',
+      variant: 'magazine',
+      title: 'מגזין הבלוג',
+      subtitle: 'התוכן הכי חם והכי עדכני',
+      count: 5,
+    }
+  },
+  {
+    id: 'blog_list',
+    category: 'blog',
+    variant: 4,
+    label: 'בלוג רשימה',
+    thumbnail: '📋',
+    defaultData: {
+      type: 'blog',
+      variant: 'list',
+      title: 'מאמרים אחרונים',
+      subtitle: 'קרא, למד והתעדכן',
+      count: 5,
+    }
+  },
+  {
+    id: 'blog_minimal',
+    category: 'blog',
+    variant: 5,
+    label: 'בלוג מינימלי',
+    thumbnail: '✨',
+    defaultData: {
+      type: 'blog',
+      variant: 'minimal',
+      title: 'הבלוג שלנו',
+      count: 4,
+    }
+  },
+  {
+    id: 'blog_dark_cards',
+    category: 'blog',
+    variant: 6,
+    label: 'בלוג כהה',
+    thumbnail: '🌑',
+    defaultData: {
+      type: 'blog',
+      variant: 'dark_cards',
+      title: 'מהבלוג שלנו',
+      subtitle: 'תובנות, מדריכים ועדכונים',
+      count: 3,
     }
   },
 
