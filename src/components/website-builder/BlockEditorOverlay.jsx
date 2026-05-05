@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import ProductPickerPanel from './ProductPickerPanel';
 import ImageUploadField from '@/components/shared/ImageUploadField';
 import { BUTTON_ANIMATIONS } from './block-renderers/buttonAnimations';
+import BlockTypographyEditor from './BlockTypographyEditor';
 
 // Floating toolbar above a block
 export function BlockToolbar({ onMoveUp, onMoveDown, onDelete, onEdit, dragHandleProps }) {
@@ -257,6 +258,8 @@ const SKIP_FIELDS = new Set([
   'button_animation',
   // Hover glow — handled by HoverGlowSelector
   'enable_hover_glow', 'hover_glow_color',
+  // Typography — handled by BlockTypographyEditor
+  'typography',
 ]);
 
 // Hover Glow selector — for blocks with cards
@@ -447,6 +450,17 @@ export function BlockContentEditor({ block, onChange, onClose }) {
             <ButtonAnimationSelector
               value={data.button_animation || 'none'}
               onChange={v => update('button_animation', v)}
+            />
+            <div className="border-t border-border pt-3" />
+          </>
+        )}
+
+        {/* Per-block typography override — shown for all content blocks */}
+        {!['navbar', 'footer'].includes(block.type) && (
+          <>
+            <BlockTypographyEditor
+              value={data.typography || {}}
+              onChange={v => update('typography', v)}
             />
             <div className="border-t border-border pt-3" />
           </>

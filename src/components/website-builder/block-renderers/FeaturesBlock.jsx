@@ -1,20 +1,20 @@
 import { useEffect } from 'react';
 import { getHoverGlowProps } from './hoverGlow.jsx';
 import { injectBlockAnimations } from './blockAnimations.jsx';
+import { resolveTypography, ensureFontLoaded } from '@/lib/typography';
 
-export default function FeaturesBlock({ block, design }) {
+function FeaturesBlockInner({ block, design, typo }) {
   const accent = design?.accentColor || '#6366f1';
-  const font = design?.fontFamily || 'Heebo';
   const lightBg = design?.lightBg || '#f8fafc';
   const darkText = design?.darkText || '#0f172a';
-  const baseFont = `'${font}', sans-serif`;
+  const baseFont = typo.baseFont;
   const glow = getHoverGlowProps(block);
   useEffect(() => { injectBlockAnimations(); }, []);
 
   const Header = ({ light = false, center = true }) => (
     <div style={{ textAlign: center ? 'center' : 'right', marginBottom: '3.5rem' }}>
-      {block.title && <h2 style={{ fontSize: '2.4rem', fontWeight: 900, color: light ? '#fff' : darkText, letterSpacing: '-0.03em', marginBottom: '0.75rem', lineHeight: 1.1 }}>{block.title}</h2>}
-      {block.subtitle && <p style={{ color: light ? 'rgba(255,255,255,0.7)' : '#64748b', fontSize: '1.1rem' }}>{block.subtitle}</p>}
+      {block.title && <h2 style={{ fontSize: '2.4rem', fontWeight: typo.headingWeight, color: light ? '#fff' : darkText, letterSpacing: '-0.03em', marginBottom: '0.75rem', lineHeight: 1.1 }}>{block.title}</h2>}
+      {block.subtitle && <p style={{ color: light ? 'rgba(255,255,255,0.7)' : '#64748b', fontSize: '1.1rem', fontWeight: typo.bodyWeight }}>{block.subtitle}</p>}
     </div>
   );
 
@@ -265,12 +265,24 @@ export default function FeaturesBlock({ block, design }) {
           {(block.items || []).map((item, i) => (
             <div key={i} className={glow.className} style={{ background: '#fff', borderRadius: 20, padding: '2rem', boxShadow: '0 4px 24px rgba(0,0,0,0.07)', ...glow.style }}>
               <div style={{ fontSize: '2rem', marginBottom: '1rem' }}>{item.icon}</div>
-              <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: darkText, marginBottom: '0.5rem' }}>{item.title}</h3>
-              <p style={{ color: '#64748b', fontSize: '0.9rem', lineHeight: 1.7 }}>{item.desc}</p>
+              <h3 style={{ fontSize: '1.05rem', fontWeight: typo.headingWeight, color: darkText, marginBottom: '0.5rem' }}>{item.title}</h3>
+              <p style={{ color: '#64748b', fontSize: '0.9rem', lineHeight: 1.7, fontWeight: typo.bodyWeight }}>{item.desc}</p>
             </div>
           ))}
         </div>
       </div>
     </section>
+  );
+}
+
+// Wrapper that applies the typography scale via em-based font-size on the outer div.
+// All inner rem/em/clamp font sizes scale automatically.
+export default function FeaturesBlock({ block, design }) {
+  const typo = resolveTypography(design, block);
+  useEffect(() => { ensureFontLoaded(typo.font); }, [typo.font]);
+  return (
+    <div style={{ fontSize: `${typo.scaleFactor}em`, fontFamily: typo.baseFont }}>
+      <FeaturesBlockInner block={block} design={design} typo={typo} />
+    </div>
   );
 }

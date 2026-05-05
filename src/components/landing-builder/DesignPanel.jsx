@@ -5,17 +5,8 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-
-const FONT_OPTIONS = [
-  { value: 'Heebo', label: 'Heebo (ברירת מחדל)' },
-  { value: 'Assistant', label: 'Assistant' },
-  { value: 'Rubik', label: 'Rubik' },
-  { value: 'Frank Ruhl Libre', label: 'Frank Ruhl Libre' },
-  { value: 'Noto Sans Hebrew', label: 'Noto Sans Hebrew' },
-  { value: 'Inter', label: 'Inter (לטינית)' },
-  { value: 'Playfair Display', label: 'Playfair Display (אלגנטי)' },
-  { value: 'Poppins', label: 'Poppins (מודרני)' },
-];
+import { FONT_OPTIONS, SCALE_OPTIONS, WEIGHT_OPTIONS, ensureFontLoaded } from '@/lib/typography';
+import { useEffect } from 'react';
 
 const COLOR_PRESETS = [
   { label: 'אינדיגו', bg: '#1e1b4b', bg2: '#312e81', accent: '#6366f1', text: '#ffffff' },
@@ -288,43 +279,53 @@ export default function DesignPanel({ design, onChange }) {
       {/* Typography */}
       <Section title="טיפוגרפיה" icon={Type}>
         <div>
-          <Label className="text-xs text-muted-foreground">פונט ראשי</Label>
-          <Select value={design.fontFamily || 'Heebo'} onValueChange={v => update('fontFamily', v)}>
+          <Label className="text-xs text-muted-foreground">פונט ראשי (גלובלי)</Label>
+          <Select value={design.fontFamily || 'Heebo'} onValueChange={v => { update('fontFamily', v); ensureFontLoaded(v); }}>
             <SelectTrigger className="mt-1 h-8 text-xs">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {FONT_OPTIONS.map(f => (
+              <div className="px-2 py-1 text-[10px] font-bold text-muted-foreground">עברית</div>
+              {FONT_OPTIONS.filter(f => f.lang === 'he').map(f => (
+                <SelectItem key={f.value} value={f.value} style={{ fontFamily: f.value }}>
+                  {f.label}
+                </SelectItem>
+              ))}
+              <div className="px-2 py-1 text-[10px] font-bold text-muted-foreground">אנגלית</div>
+              {FONT_OPTIONS.filter(f => f.lang === 'en').map(f => (
                 <SelectItem key={f.value} value={f.value} style={{ fontFamily: f.value }}>
                   {f.label}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
+          <p className="text-[10px] text-muted-foreground mt-1">ניתן לדרוס פר-בלוק בעורך הבלוק</p>
+        </div>
+        <div>
+          <Label className="text-xs text-muted-foreground">סקייל טקסט גלובלי</Label>
+          <Select value={design.textScale || 'md'} onValueChange={v => update('textScale', v)}>
+            <SelectTrigger className="mt-1 h-8 text-xs"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {SCALE_OPTIONS.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
+            </SelectContent>
+          </Select>
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <Label className="text-xs text-muted-foreground">גודל כותרת</Label>
-            <Select value={design.headingSize || '4xl'} onValueChange={v => update('headingSize', v)}>
+            <Label className="text-xs text-muted-foreground">משקל כותרת</Label>
+            <Select value={String(design.headingWeight ?? 900)} onValueChange={v => update('headingWeight', Number(v))}>
               <SelectTrigger className="mt-1 h-8 text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="2xl">קטן (2xl)</SelectItem>
-                <SelectItem value="3xl">בינוני (3xl)</SelectItem>
-                <SelectItem value="4xl">גדול (4xl)</SelectItem>
-                <SelectItem value="5xl">XL (5xl)</SelectItem>
-                <SelectItem value="6xl">XXL (6xl)</SelectItem>
+                {WEIGHT_OPTIONS.map(w => <SelectItem key={w.value} value={String(w.value)}>{w.label}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>
           <div>
-            <Label className="text-xs text-muted-foreground">עיבוי טקסט</Label>
-            <Select value={design.fontWeight || 'black'} onValueChange={v => update('fontWeight', v)}>
+            <Label className="text-xs text-muted-foreground">משקל גוף</Label>
+            <Select value={String(design.bodyWeight ?? 400)} onValueChange={v => update('bodyWeight', Number(v))}>
               <SelectTrigger className="mt-1 h-8 text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="normal">רגיל</SelectItem>
-                <SelectItem value="semibold">Semi Bold</SelectItem>
-                <SelectItem value="bold">Bold</SelectItem>
-                <SelectItem value="black">Black (כבד)</SelectItem>
+                {WEIGHT_OPTIONS.map(w => <SelectItem key={w.value} value={String(w.value)}>{w.label}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>

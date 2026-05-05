@@ -20,12 +20,14 @@ import SchemaGeneratorPanel from '@/components/website-builder/SchemaGeneratorPa
 import SitemapPanel from '@/components/website-builder/SitemapPanel';
 import CityPagesPanel from '@/components/website-builder/CityPagesPanel';
 import LLMsTxtPanel from '@/components/website-builder/LLMsTxtPanel';
+import { ensureFontLoaded } from '@/lib/typography';
 
 const DEFAULT_DESIGN = {
   bgColor: '#050818', bgColor2: '#1e1b4b', accentColor: '#6366f1',
   textColor: '#ffffff', lightBg: '#f8fafc', darkText: '#0f172a',
   fontFamily: 'Heebo', headingSize: '6xl', fontWeight: 'black',
   borderRadius: '2xl', btnStyle: 'gradient',
+  textScale: 'md', headingWeight: 900, bodyWeight: 400,
 };
 
 export default function WebsiteBuilder() {
@@ -117,6 +119,15 @@ export default function WebsiteBuilder() {
   };
 
   const design = website?.global_design || DEFAULT_DESIGN;
+
+  // Load all fonts referenced by the design + per-block overrides
+  useEffect(() => {
+    if (design.fontFamily) ensureFontLoaded(design.fontFamily);
+    blocks.forEach(b => {
+      if (b?.typography?.font) ensureFontLoaded(b.typography.font);
+    });
+  }, [design.fontFamily, blocks]);
+
   const updateDesign = async (newDesign) => {
     setWebsite(w => ({ ...w, global_design: newDesign }));
     await base44.entities.Website.update(websiteId, { global_design: newDesign });
