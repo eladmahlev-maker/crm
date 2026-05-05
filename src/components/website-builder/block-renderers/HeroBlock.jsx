@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { injectBlockAnimations } from './blockAnimations.jsx';
 import { getButtonAnimClass } from './buttonAnimations';
+import { HeroLuxe, HeroBreeze, HeroLoqo } from './HeroVariantsExtra';
 
 export default function HeroBlock({ block, design, editing, onUpdate }) {
   const accent = design?.accentColor || '#6366f1';
@@ -9,6 +10,11 @@ export default function HeroBlock({ block, design, editing, onUpdate }) {
   useEffect(() => { injectBlockAnimations(); }, []);
 
   const baseFont = `'${font}', sans-serif`;
+
+  // ─── Premium image-based variants ───
+  if (block.variant === 'luxe')   return <HeroLuxe   block={block} design={design} />;
+  if (block.variant === 'breeze') return <HeroBreeze block={block} design={design} />;
+  if (block.variant === 'loqo')   return <HeroLoqo   block={block} design={design} />;
 
   // ─── 1. CENTERED — gradient soft, classic centered layout ───
   if (block.variant === 'centered') {

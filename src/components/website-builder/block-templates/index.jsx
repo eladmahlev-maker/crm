@@ -408,6 +408,60 @@ export const BLOCK_TEMPLATES = [
       bg_style: 'animated',
     }
   },
+  {
+    id: 'hero_luxe',
+    category: 'hero',
+    variant: 11,
+    label: 'Hero Luxe (בלוב + כרטיסיות)',
+    thumbnail: '💗',
+    defaultData: {
+      type: 'hero',
+      variant: 'luxe',
+      badge: 'Hi, there!',
+      title: 'LUXE כאן בשבילך',
+      subtitle: 'אני כאן ומוכן לעזור לך ליצור מוצרים דיגיטליים יצירתיים',
+      cta_primary: "Let's Discuss",
+      cta_secondary: '',
+      image: '',
+      stat1_value: '2K+', stat1_label: 'Projects',
+      stat2_value: '4.8', stat2_label: 'Satisfaction',
+      stat3_value: 'Product Designer', stat3_label: '5 Years',
+    }
+  },
+  {
+    id: 'hero_breeze',
+    category: 'hero',
+    variant: 12,
+    label: 'Hero Breeze (הילה עגולה)',
+    thumbnail: '🌸',
+    defaultData: {
+      type: 'hero',
+      variant: 'breeze',
+      badge: 'Trendy Collections',
+      title: "Lets Create your Style",
+      subtitle: 'מציאת הסגנון המושלם שמתאים בדיוק לך, עם תוצאות מקצועיות וטרנדיות.',
+      cta_primary: 'Shop Now',
+      cta_secondary: '25% OFF',
+      image: '',
+    }
+  },
+  {
+    id: 'hero_loqo',
+    category: 'hero',
+    variant: 13,
+    label: 'Hero Loqo (חלל זוהר)',
+    thumbnail: '🔮',
+    defaultData: {
+      type: 'hero',
+      variant: 'loqo',
+      badge: '',
+      title: 'AI-powered DESIGN strategist',
+      subtitle: 'שותף ה-AI שלך שיעזור לך לחלום, ליצור ולסיעור מוחות עיצובי.',
+      cta_primary: 'Get Started for FREE!',
+      cta_secondary: 'Learn More',
+      image: '',
+    }
+  },
 
   // ═══════════════════════════════════════════
   // ABOUT
