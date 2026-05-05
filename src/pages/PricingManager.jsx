@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Plus, Trash2, Edit, GripVertical, Star, Zap, Crown, Rocket, Sparkles, Gem } from 'lucide-react';
 import { useToast } from '@/components/ui/use-toast';
 
@@ -26,15 +27,19 @@ const EMPTY_PLAN = {
 
 export default function PricingManager() {
   const [plans, setPlans] = useState([]);
+  const [allFeatures, setAllFeatures] = useState([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(null);
-  const [featuresText, setFeaturesText] = useState('');
   const { toast } = useToast();
 
   const load = async () => {
     setLoading(true);
-    const data = await base44.entities.PricingPlan.list('order', 50);
-    setPlans(data);
+    const [plansData, featuresData] = await Promise.all([
+      base44.entities.PricingPlan.list('order', 50),
+      base44.entities.Feature.list('order', 100),
+    ]);
+    setPlans(plansData);
+    setAllFeatures(featuresData);
     setLoading(false);
   };
 
@@ -42,13 +47,19 @@ export default function PricingManager() {
 
   const openEdit = (plan) => {
     const p = plan || { ...EMPTY_PLAN, order: plans.length };
-    setEditing(p);
-    setFeaturesText((p.features || []).join('\n'));
+    setEditing({ ...p, features: p.features || [] });
+  };
+
+  const toggleFeature = (featureName) => {
+    setEditing(e => {
+      const current = e.features || [];
+      const exists = current.includes(featureName);
+      return { ...e, features: exists ? current.filter(f => f !== featureName) : [...current, featureName] };
+    });
   };
 
   const save = async () => {
-    const features = featuresText.split('\n').map(s => s.trim()).filter(Boolean);
-    const data = { ...editing, features, price: Number(editing.price) || 0, order: Number(editing.order) || 0 };
+    const data = { ...editing, features: editing.features || [], price: Number(editing.price) || 0, order: Number(editing.order) || 0 };
     delete data.id;
     delete data.created_date;
     delete data.updated_date;
@@ -202,13 +213,31 @@ export default function PricingManager() {
               </div>
 
               <div>
-                <Label>פיצ'רים (שורה לכל פיצ'ר)</Label>
-                <Textarea
-                  rows={8}
-                  value={featuresText}
-                  onChange={e => setFeaturesText(e.target.value)}
-                  placeholder="3 דפי נחיתה&#10;עד 500 לידים&#10;תמיכה בצ׳אט"
-                />
+                <div className="flex items-center justify-between mb-2">
+                  <Label>פיצ'רים הכלולים במסלול</Label>
+                  <a href="/feature-manager" className="text-xs text-primary hover:underline">ניהול פיצ'רים →</a>
+                </div>
+                {allFeatures.length === 0 ? (
+                  <div className="border border-dashed border-border rounded-lg p-4 text-center text-sm text-muted-foreground">
+                    אין עדיין פיצ'רים. <a href="/feature-manager" className="text-primary hover:underline">צור פיצ'רים תחילה</a>
+                  </div>
+                ) : (
+                  <div className="border border-border rounded-lg max-h-64 overflow-y-auto divide-y divide-border">
+                    {allFeatures.map(f => {
+                      const checked = (editing.features || []).includes(f.name);
+                      return (
+                        <label key={f.id} className="flex items-start gap-3 p-3 hover:bg-muted/40 cursor-pointer">
+                          <Checkbox checked={checked} onCheckedChange={() => toggleFeature(f.name)} className="mt-0.5" />
+                          <div className="flex-1">
+                            <div className="text-sm font-medium">{f.name}</div>
+                            {f.description && <div className="text-xs text-muted-foreground">{f.description}</div>}
+                          </div>
+                        </label>
+                      );
+                    })}
+                  </div>
+                )}
+                <p className="text-xs text-muted-foreground mt-1">{(editing.features || []).length} פיצ'רים נבחרו</p>
               </div>
 
               <div className="flex items-center gap-6">

@@ -1,0 +1,26 @@
+{
+  "name": "Feature",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "\u05e9\u05dd \u05d4\u05e4\u05d9\u05e6'\u05e8"
+    },
+    "description": {
+      "type": "string",
+      "description": "\u05ea\u05d9\u05d0\u05d5\u05e8 \u05e7\u05e6\u05e8"
+    },
+    "icon": {
+      "type": "string",
+      "description": "\u05e9\u05dd \u05d0\u05d9\u05d9\u05e7\u05d5\u05df \u05de-Lucide React (\u05dc\u05d3\u05d5\u05d2\u05de\u05d4: Check, Star, Zap)"
+    },
+    "order": {
+      "type": "number",
+      "default": 0,
+      "description": "\u05e1\u05d3\u05e8 \u05ea\u05e6\u05d5\u05d2\u05d4"
+    }
+  },
+  "required": [
+    "name"
+  ]
+}
