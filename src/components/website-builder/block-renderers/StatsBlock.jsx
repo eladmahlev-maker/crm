@@ -1,4 +1,4 @@
-import { getHoverGlowProps } from './hoverGlow';
+import { getHoverGlowProps } from './hoverGlow.js';
 import { injectBlockAnimations } from './blockAnimations.jsx';
 import { useEffect } from 'react';
 
