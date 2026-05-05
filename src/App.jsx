@@ -32,12 +32,14 @@ import BioPublic from '@/pages/BioPublic';
 import CourseRegistrationPreview from '@/pages/CourseRegistrationPreview';
 import PlatformLanding from '@/pages/PlatformLanding';
 import MailingLists from '@/pages/MailingLists';
+import PrivacyPolicy from '@/pages/PrivacyPolicy';
 
 const PublicRoutes = () => (
   <Routes>
     <Route path="/" element={<PlatformLanding />} />
     <Route path="/welcome" element={<PlatformLanding />} />
     <Route path="/bio/:username" element={<BioPublic />} />
+    <Route path="/privacy-policy" element={<PrivacyPolicy />} />
     <Route path="/landing-page-preview" element={<LandingPagePreview />} />
     <Route path="/website-preview" element={<WebsitePreview />} />
     <Route path="/blog-post-preview" element={<BlogPostPreview />} />
@@ -91,6 +93,7 @@ const AuthenticatedApp = () => {
       </Route>
       <Route path="/bio-builder" element={<BioBuilder />} />
       <Route path="/bio/:username" element={<BioPublic />} />
+      <Route path="/privacy-policy" element={<PrivacyPolicy />} />
       <Route path="/landing-page-preview" element={<LandingPagePreview />} />
       <Route path="/website-builder" element={<WebsiteBuilder />} />
       <Route path="/website-preview" element={<WebsitePreview />} />
