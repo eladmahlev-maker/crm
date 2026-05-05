@@ -104,25 +104,31 @@ Deno.serve(async (req) => {
 
         if (!leadgenId) continue;
 
-        let fields = { name: 'ליד מפייסבוק', email: '', phone: '', extra: {} };
+        let fields = { name: '', email: '', phone: '', extra: {} };
+        let isTestLead = false;
 
         if (pageAccessToken) {
           const details = await fetchLeadDetails(leadgenId, pageAccessToken);
-          if (details) {
+          if (details && details.field_data) {
             fields = parseFieldData(details.field_data);
+          } else {
+            // Failed to fetch — likely a test event with fake leadgen_id
+            isTestLead = true;
           }
+        } else {
+          isTestLead = true;
         }
 
         const lead = await base44.asServiceRole.entities.Lead.create({
-          name: fields.name || 'ליד מפייסבוק',
+          name: fields.name || (isTestLead ? `ליד בדיקה מפייסבוק (${new Date().toLocaleString('he-IL')})` : 'ליד מפייסבוק'),
           email: fields.email,
           phone: fields.phone,
           source: 'facebook',
           status: 'new',
           campaign: adId || formId || '',
-          notes: Object.keys(fields.extra).length
-            ? 'שדות נוספים: ' + JSON.stringify(fields.extra)
-            : '',
+          notes: isTestLead
+            ? `🧪 אירוע בדיקה מפייסבוק.\nLeadgen ID: ${leadgenId}\nForm ID: ${formId || 'N/A'}\nAd ID: ${adId || 'N/A'}\n\nכשליד אמיתי יגיע, הוא יכלול שם, מייל וטלפון.`
+            : (Object.keys(fields.extra).length ? 'שדות נוספים: ' + JSON.stringify(fields.extra) : ''),
         });
         created.push(lead.id);
       }
