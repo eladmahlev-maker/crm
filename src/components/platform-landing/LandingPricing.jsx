@@ -1,69 +1,28 @@
-import { Check, Zap, Crown, Rocket } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Check, Zap, Crown, Rocket, Star, Sparkles, Gem } from 'lucide-react';
+import { base44 } from '@/api/base44Client';
+import PayPalCheckoutDialog from './PayPalCheckoutDialog';
 
-const PLANS = [
-  {
-    name: 'סטארטר',
-    icon: Zap,
-    price: 97,
-    period: 'חודש',
-    desc: 'לעסקים שמתחילים את המסע הדיגיטלי',
-    color: '#6366f1',
-    popular: false,
-    features: [
-      '3 דפי נחיתה',
-      'אתר אחד עם 5 עמודים',
-      'עד 500 לידים',
-      'דיוור עד 1,000 מיילים / חודש',
-      'דף ביו אחד',
-      'תמיכה בצ׳אט',
-      'תבניות מעוצבות',
-    ],
-  },
-  {
-    name: 'צמיחה',
-    icon: Crown,
-    price: 197,
-    period: 'חודש',
-    desc: 'לעסקים שרוצים לצמוח מהר',
-    color: '#a855f7',
-    popular: true,
-    features: [
-      'דפי נחיתה ללא הגבלה',
-      '3 אתרים עם עמודים ללא הגבלה',
-      'עד 5,000 לידים',
-      'דיוור עד 10,000 מיילים / חודש',
-      'חנות דיגיטלית',
-      '3 קורסים אונליין',
-      'CRM מלא + אוטומציות',
-      'דפי ביו ללא הגבלה',
-      'דומיין מותאם אישית',
-      'תמיכה בעדיפות',
-    ],
-  },
-  {
-    name: 'אנטרפרייז',
-    icon: Rocket,
-    price: 497,
-    period: 'חודש',
-    desc: 'לעסקים גדולים וסוכנויות',
-    color: '#ec4899',
-    popular: false,
-    features: [
-      'הכל ללא הגבלה',
-      'אתרים, דפים, קורסים ללא הגבלה',
-      'לידים ללא הגבלה',
-      'דיוור ללא הגבלה',
-      'מספר משתמשים (צוות)',
-      'White Label',
-      'API מלא',
-      'מנהל לקוח ייעודי',
-      'SLA 99.99%',
-      'הדרכה אישית',
-    ],
-  },
+const ICONS = { Zap, Crown, Rocket, Star, Sparkles, Gem };
+
+const FALLBACK_PLANS = [
+  { name: 'סטארטר', icon: 'Zap', price: 97, currency: 'ILS', period: 'חודש', description: 'לעסקים שמתחילים', color: '#6366f1', popular: false, features: ['3 דפי נחיתה', 'עד 500 לידים', 'תמיכה בצ׳אט'], cta_text: 'התחל עכשיו' },
+  { name: 'צמיחה', icon: 'Crown', price: 197, currency: 'ILS', period: 'חודש', description: 'לעסקים שרוצים לצמוח', color: '#a855f7', popular: true, features: ['דפי נחיתה ללא הגבלה', 'עד 5,000 לידים', 'CRM מלא'], cta_text: 'התחל עכשיו' },
+  { name: 'אנטרפרייז', icon: 'Rocket', price: 497, currency: 'ILS', period: 'חודש', description: 'לעסקים גדולים', color: '#ec4899', popular: false, features: ['הכל ללא הגבלה', 'White Label', 'מנהל לקוח ייעודי'], cta_text: 'דבר איתנו' },
 ];
 
-export default function LandingPricing({ onLogin }) {
+const currencySymbol = (c) => c === 'USD' ? '$' : c === 'EUR' ? '€' : '₪';
+
+export default function LandingPricing() {
+  const [plans, setPlans] = useState(FALLBACK_PLANS);
+  const [checkoutPlan, setCheckoutPlan] = useState(null);
+
+  useEffect(() => {
+    base44.entities.PricingPlan.filter({ is_active: true }, 'order', 20)
+      .then(data => { if (data && data.length > 0) setPlans(data); })
+      .catch(() => {});
+  }, []);
+
   return (
     <section id="pricing" style={{ padding: '120px 24px', position: 'relative' }}>
       <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, transparent 0%, rgba(99,102,241,0.03) 50%, transparent 100%)', pointerEvents: 'none' }} />
@@ -82,10 +41,10 @@ export default function LandingPricing({ onLogin }) {
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 24, alignItems: 'start' }}>
-          {PLANS.map((plan, i) => {
-            const Icon = plan.icon;
+          {plans.map((plan, i) => {
+            const Icon = ICONS[plan.icon] || Zap;
             return (
-              <div key={i} style={{
+              <div key={plan.id || i} style={{
                 padding: plan.popular ? '4px' : 0,
                 borderRadius: plan.popular ? 24 : 0,
                 background: plan.popular ? `linear-gradient(135deg, ${plan.color}, ${plan.color}88)` : 'none',
@@ -112,16 +71,16 @@ export default function LandingPricing({ onLogin }) {
                     </div>
                     <div>
                       <h3 style={{ fontSize: 20, fontWeight: 800, color: '#fff', margin: 0, letterSpacing: '-0.02em' }}>{plan.name}</h3>
-                      <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.4)', margin: 0 }}>{plan.desc}</p>
+                      <p style={{ fontSize: 13, color: 'rgba(255,255,255,0.4)', margin: 0 }}>{plan.description || plan.desc}</p>
                     </div>
                   </div>
 
                   <div style={{ marginBottom: 24, display: 'flex', alignItems: 'baseline', gap: 4 }}>
-                    <span style={{ fontSize: 48, fontWeight: 950, color: '#fff', letterSpacing: '-0.04em', lineHeight: 1 }}>₪{plan.price}</span>
+                    <span style={{ fontSize: 48, fontWeight: 950, color: '#fff', letterSpacing: '-0.04em', lineHeight: 1 }}>{currencySymbol(plan.currency)}{plan.price}</span>
                     <span style={{ fontSize: 15, color: 'rgba(255,255,255,0.35)', fontWeight: 600 }}>/ {plan.period}</span>
                   </div>
 
-                  <button onClick={onLogin} style={{
+                  <button onClick={() => setCheckoutPlan(plan)} style={{
                     width: '100%', padding: '14px', borderRadius: 14,
                     background: plan.popular ? `linear-gradient(135deg, ${plan.color}, #ec4899)` : 'rgba(255,255,255,0.06)',
                     border: plan.popular ? 'none' : '1px solid rgba(255,255,255,0.12)',
@@ -133,11 +92,11 @@ export default function LandingPricing({ onLogin }) {
                     onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-2px)'; if (plan.popular) e.currentTarget.style.boxShadow = `0 16px 40px ${plan.color}66`; }}
                     onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0)'; if (plan.popular) e.currentTarget.style.boxShadow = `0 8px 32px ${plan.color}44`; }}
                   >
-                    התחל 14 יום חינם
+                    {plan.cta_text || 'התחל עכשיו'}
                   </button>
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                    {plan.features.map((f, j) => (
+                    {(plan.features || []).map((f, j) => (
                       <div key={j} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                         <Check size={15} color={plan.color} style={{ flexShrink: 0 }} />
                         <span style={{ fontSize: 14, color: 'rgba(255,255,255,0.6)', fontWeight: 500 }}>{f}</span>
@@ -150,6 +109,8 @@ export default function LandingPricing({ onLogin }) {
           })}
         </div>
       </div>
+
+      <PayPalCheckoutDialog open={!!checkoutPlan} onClose={() => setCheckoutPlan(null)} plan={checkoutPlan} />
     </section>
   );
 }

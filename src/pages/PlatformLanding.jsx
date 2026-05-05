@@ -35,7 +35,7 @@ export default function PlatformLanding() {
       <LandingStats />
       <LandingFeatures />
       <LandingTestimonials />
-      <LandingPricing onLogin={handleLogin} />
+      <LandingPricing />
       <LandingFAQ />
       <LandingCTA onLogin={handleLogin} />
       <LandingFooter />

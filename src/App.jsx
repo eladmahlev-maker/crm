@@ -33,6 +33,7 @@ import CourseRegistrationPreview from '@/pages/CourseRegistrationPreview';
 import PlatformLanding from '@/pages/PlatformLanding';
 import MailingLists from '@/pages/MailingLists';
 import PrivacyPolicy from '@/pages/PrivacyPolicy';
+import PricingManager from '@/pages/PricingManager';
 
 const PublicRoutes = () => (
   <Routes>
@@ -85,6 +86,7 @@ const AuthenticatedApp = () => {
         <Route path="/automation" element={<Automation />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/pricing-manager" element={<PricingManager />} />
         <Route path="/courses" element={<Courses />} />
         <Route path="/store" element={<Store />} />
         <Route path="/email-campaigns" element={<EmailCampaigns />} />
