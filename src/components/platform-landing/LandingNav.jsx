@@ -60,6 +60,20 @@ export default function LandingNav({ onLogin }) {
           >
             התחל בחינם →
           </button>
+          <button onClick={onLogin} className="hidden md:inline-flex" style={{
+            padding: '10px 22px', borderRadius: 12,
+            background: 'rgba(255,255,255,0.06)',
+            color: '#fff', border: '1px solid rgba(255,255,255,0.15)',
+            fontSize: 14, fontWeight: 700,
+            cursor: 'pointer',
+            transition: 'all 0.2s ease', letterSpacing: '-0.01em',
+            backdropFilter: 'blur(10px)',
+          }}
+            onMouseEnter={e => { e.target.style.background = 'rgba(255,255,255,0.12)'; e.target.style.borderColor = 'rgba(255,255,255,0.3)'; }}
+            onMouseLeave={e => { e.target.style.background = 'rgba(255,255,255,0.06)'; e.target.style.borderColor = 'rgba(255,255,255,0.15)'; }}
+          >
+            התחברות
+          </button>
           <button onClick={() => setMobileOpen(!mobileOpen)} className="md:hidden" style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', padding: 8 }}>
             {mobileOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
@@ -75,6 +89,9 @@ export default function LandingNav({ onLogin }) {
             ))}
             <button onClick={onLogin} style={{ marginTop: 8, padding: '12px', borderRadius: 12, background: 'linear-gradient(135deg, #6366f1, #a855f7)', color: '#fff', border: 'none', fontSize: 15, fontWeight: 800, cursor: 'pointer' }}>
               התחל בחינם →
+            </button>
+            <button onClick={onLogin} style={{ padding: '12px', borderRadius: 12, background: 'rgba(255,255,255,0.06)', color: '#fff', border: '1px solid rgba(255,255,255,0.15)', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
+              התחברות
             </button>
           </div>
         </div>
