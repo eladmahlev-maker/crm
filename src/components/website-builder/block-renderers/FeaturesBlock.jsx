@@ -1,9 +1,15 @@
+import { useEffect } from 'react';
+import { getHoverGlowProps } from './hoverGlow.jsx';
+import { injectBlockAnimations } from './blockAnimations.jsx';
+
 export default function FeaturesBlock({ block, design }) {
   const accent = design?.accentColor || '#6366f1';
   const font = design?.fontFamily || 'Heebo';
   const lightBg = design?.lightBg || '#f8fafc';
   const darkText = design?.darkText || '#0f172a';
   const baseFont = `'${font}', sans-serif`;
+  const glow = getHoverGlowProps(block);
+  useEffect(() => { injectBlockAnimations(); }, []);
 
   const Header = ({ light = false, center = true }) => (
     <div style={{ textAlign: center ? 'center' : 'right', marginBottom: '3.5rem' }}>
@@ -20,7 +26,7 @@ export default function FeaturesBlock({ block, design }) {
           <Header />
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1.5rem' }}>
             {(block.items || []).map((item, i) => (
-              <div key={i} style={{ background: '#fff', borderRadius: 20, padding: '2rem', boxShadow: '0 4px 24px rgba(0,0,0,0.07)', border: '1px solid rgba(0,0,0,0.05)', position: 'relative', overflow: 'hidden' }}>
+              <div key={i} className={glow.className} style={{ background: '#fff', borderRadius: 20, padding: '2rem', boxShadow: '0 4px 24px rgba(0,0,0,0.07)', border: '1px solid rgba(0,0,0,0.05)', position: 'relative', overflow: 'hidden', ...glow.style }}>
                 <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 3, background: `linear-gradient(90deg, ${accent}, ${accent}44)` }} />
                 <div style={{ fontSize: '2rem', marginBottom: '1.25rem' }}>{item.icon}</div>
                 <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: darkText, marginBottom: '0.5rem' }}>{item.title}</h3>
@@ -64,7 +70,7 @@ export default function FeaturesBlock({ block, design }) {
           {block.title && <h2 style={{ fontSize: '2rem', fontWeight: 800, color: darkText, textAlign: 'center', marginBottom: '2.5rem', letterSpacing: '-0.025em' }}>{block.title}</h2>}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '0.75rem' }}>
             {(block.items || []).map((item, i) => (
-              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', background: '#fff', borderRadius: 12, padding: '0.9rem 1.25rem', border: '1px solid rgba(0,0,0,0.05)', boxShadow: '0 2px 8px rgba(0,0,0,0.04)' }}>
+              <div key={i} className={glow.className} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', background: '#fff', borderRadius: 12, padding: '0.9rem 1.25rem', border: '1px solid rgba(0,0,0,0.05)', boxShadow: '0 2px 8px rgba(0,0,0,0.04)', ...glow.style }}>
                 <div style={{ width: 28, height: 28, borderRadius: '50%', background: `${accent}15`, border: `1px solid ${accent}25`, display: 'flex', alignItems: 'center', justifyContent: 'center', color: accent, fontWeight: 900, fontSize: '0.85rem', flexShrink: 0 }}>✓</div>
                 <span style={{ color: darkText, fontSize: '0.92rem', fontWeight: 500 }}>{item}</span>
               </div>
@@ -85,7 +91,7 @@ export default function FeaturesBlock({ block, design }) {
           <Header light />
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.25rem' }}>
             {(block.items || []).map((item, i) => (
-              <div key={i} style={{ background: 'rgba(255,255,255,0.12)', backdropFilter: 'blur(20px) saturate(180%)', WebkitBackdropFilter: 'blur(20px) saturate(180%)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: 20, padding: '2rem', boxShadow: '0 8px 30px rgba(0,0,0,0.1)' }}>
+              <div key={i} className={glow.className} style={{ background: 'rgba(255,255,255,0.12)', backdropFilter: 'blur(20px) saturate(180%)', WebkitBackdropFilter: 'blur(20px) saturate(180%)', border: '1px solid rgba(255,255,255,0.2)', borderRadius: 20, padding: '2rem', boxShadow: '0 8px 30px rgba(0,0,0,0.1)', ...glow.style }}>
                 <div style={{ width: 48, height: 48, borderRadius: 12, background: 'rgba(255,255,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.4rem', marginBottom: '1rem' }}>{item.icon}</div>
                 <h3 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#fff', marginBottom: '0.5rem' }}>{item.title}</h3>
                 <p style={{ color: 'rgba(255,255,255,0.85)', fontSize: '0.9rem', lineHeight: 1.7 }}>{item.desc}</p>
@@ -108,7 +114,7 @@ export default function FeaturesBlock({ block, design }) {
             {items.map((item, i) => {
               const isLarge = item.size === 'large';
               return (
-                <div key={i} style={{
+                <div key={i} className={glow.className} style={{
                   gridColumn: isLarge ? 'span 2' : 'span 1',
                   background: i % 3 === 0 ? `linear-gradient(135deg, ${accent}, ${accent}cc)` : '#fff',
                   color: i % 3 === 0 ? '#fff' : darkText,
@@ -117,6 +123,7 @@ export default function FeaturesBlock({ block, design }) {
                   border: i % 3 === 0 ? 'none' : '1px solid rgba(0,0,0,0.05)',
                   display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
                   position: 'relative', overflow: 'hidden',
+                  ...glow.style,
                 }}>
                   {i % 3 === 0 && <div style={{ position: 'absolute', top: '-30%', left: '-20%', width: 200, height: 200, background: 'rgba(255,255,255,0.15)', borderRadius: '50%', filter: 'blur(40px)' }} />}
                   <div style={{ fontSize: '2rem', position: 'relative' }}>{item.icon}</div>
@@ -143,7 +150,7 @@ export default function FeaturesBlock({ block, design }) {
           <Header light />
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.5rem' }}>
             {(block.items || []).map((item, i) => (
-              <div key={i} style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 20, padding: '2rem', textAlign: 'center' }}>
+              <div key={i} className={glow.className} style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 20, padding: '2rem', textAlign: 'center', ...glow.style }}>
                 <div style={{ width: 64, height: 64, borderRadius: 16, background: `linear-gradient(135deg, ${accent}, ${accent}66)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.6rem', margin: '0 auto 1.25rem', boxShadow: `0 8px 30px ${accent}55` }}>{item.icon}</div>
                 <h3 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#fff', marginBottom: '0.5rem' }}>{item.title}</h3>
                 <p style={{ color: '#94a3b8', fontSize: '0.9rem', lineHeight: 1.7 }}>{item.desc}</p>
@@ -163,7 +170,7 @@ export default function FeaturesBlock({ block, design }) {
           <Header />
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2.5rem' }}>
             {(block.items || []).map((item, i) => (
-              <div key={i} style={{ display: 'flex', gap: '2rem', alignItems: 'flex-start', paddingBottom: '2rem', borderBottom: i < (block.items?.length - 1) ? '1px solid #f1f5f9' : 'none' }}>
+              <div key={i} className={glow.className} style={{ display: 'flex', gap: '2rem', alignItems: 'flex-start', paddingBottom: '2rem', borderBottom: i < (block.items?.length - 1) ? '1px solid #f1f5f9' : 'none', borderRadius: 12, ...glow.style }}>
                 <div style={{ fontSize: '4rem', fontWeight: 900, color: accent, letterSpacing: '-0.05em', lineHeight: 0.9, flexShrink: 0, opacity: 0.9, fontFamily: 'Georgia, serif' }}>0{i + 1}</div>
                 <div style={{ flex: 1 }}>
                   <h3 style={{ fontSize: '1.3rem', fontWeight: 800, color: darkText, marginBottom: '0.6rem', letterSpacing: '-0.02em' }}>{item.title}</h3>
@@ -185,7 +192,7 @@ export default function FeaturesBlock({ block, design }) {
           <Header />
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '2rem' }}>
             {(block.items || []).map((item, i) => (
-              <div key={i} style={{ textAlign: 'center', padding: '1.5rem' }}>
+              <div key={i} className={glow.className} style={{ textAlign: 'center', padding: '1.5rem', borderRadius: 16, ...glow.style }}>
                 <div style={{ width: 84, height: 84, borderRadius: '50%', background: `radial-gradient(circle, ${accent}22 0%, ${accent}05 100%)`, border: `2px solid ${accent}30`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '2rem', margin: '0 auto 1.25rem' }}>{item.icon}</div>
                 <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: darkText, marginBottom: '0.5rem' }}>{item.title}</h3>
                 <p style={{ color: '#64748b', fontSize: '0.9rem', lineHeight: 1.7 }}>{item.desc}</p>
@@ -207,7 +214,7 @@ export default function FeaturesBlock({ block, design }) {
           <Header light />
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem' }}>
             {(block.items || []).map((item, i) => (
-              <div key={i} style={{ background: 'linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02))', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 24, padding: '2.5rem', position: 'relative', overflow: 'hidden' }}>
+              <div key={i} className={glow.className} style={{ background: 'linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02))', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 24, padding: '2.5rem', position: 'relative', overflow: 'hidden', ...glow.style }}>
                 <div style={{ position: 'absolute', top: '-30%', right: '-30%', width: 200, height: 200, borderRadius: '50%', background: `radial-gradient(circle, ${accent}55 0%, transparent 70%)`, filter: 'blur(40px)' }} />
                 <div style={{ position: 'relative' }}>
                   <div style={{ fontSize: '2.5rem', marginBottom: '1.25rem', filter: `drop-shadow(0 0 20px ${accent}88)` }}>{item.icon}</div>
@@ -234,7 +241,7 @@ export default function FeaturesBlock({ block, design }) {
             {block.title && <h2 style={{ fontSize: '2.2rem', fontWeight: 900, color: darkText, marginBottom: '2rem', letterSpacing: '-0.03em', lineHeight: 1.15 }}>{block.title}</h2>}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
               {(block.items || []).map((item, i) => (
-                <div key={i} style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start' }}>
+                <div key={i} className={glow.className} style={{ display: 'flex', gap: '1rem', alignItems: 'flex-start', borderRadius: 12, padding: '0.5rem', ...glow.style }}>
                   <div style={{ width: 36, height: 36, borderRadius: 10, background: `linear-gradient(135deg, ${accent}, ${accent}cc)`, color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1rem', fontWeight: 900, flexShrink: 0, boxShadow: `0 4px 12px ${accent}55` }}>{item.icon || '✓'}</div>
                   <div>
                     <h3 style={{ fontSize: '1.05rem', fontWeight: 800, color: darkText, marginBottom: '0.25rem' }}>{item.title}</h3>
@@ -256,7 +263,7 @@ export default function FeaturesBlock({ block, design }) {
         <Header />
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1.5rem' }}>
           {(block.items || []).map((item, i) => (
-            <div key={i} style={{ background: '#fff', borderRadius: 20, padding: '2rem', boxShadow: '0 4px 24px rgba(0,0,0,0.07)' }}>
+            <div key={i} className={glow.className} style={{ background: '#fff', borderRadius: 20, padding: '2rem', boxShadow: '0 4px 24px rgba(0,0,0,0.07)', ...glow.style }}>
               <div style={{ fontSize: '2rem', marginBottom: '1rem' }}>{item.icon}</div>
               <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: darkText, marginBottom: '0.5rem' }}>{item.title}</h3>
               <p style={{ color: '#64748b', fontSize: '0.9rem', lineHeight: 1.7 }}>{item.desc}</p>

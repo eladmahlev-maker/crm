@@ -13,6 +13,8 @@ export function AboutBlock({ block, design }) {
   const darkText = design?.darkText || '#0f172a';
   const lightBg = design?.lightBg || '#f8fafc';
   const baseFont = `'${font}', sans-serif`;
+  const glow = getHoverGlowProps(block);
+  useEffect(() => { injectBlockAnimations(); }, []);
 
   if (block.variant === 'values') {
     return (
@@ -22,7 +24,7 @@ export function AboutBlock({ block, design }) {
           {block.subtitle && <p style={{ color: '#64748b', marginBottom: '3rem', fontSize: '1.05rem' }}>{block.subtitle}</p>}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.5rem' }}>
             {(block.values || []).map((v, i) => (
-              <div key={i} style={{ background: lightBg, borderRadius: 20, padding: '2rem', border: '1px solid rgba(0,0,0,0.05)' }}>
+              <div key={i} className={glow.className} style={{ background: lightBg, borderRadius: 20, padding: '2rem', border: '1px solid rgba(0,0,0,0.05)', ...glow.style }}>
                 <div style={{ fontSize: '2.5rem', marginBottom: '1rem' }}>{v.icon}</div>
                 <h3 style={{ fontWeight: 700, color: darkText, marginBottom: '0.5rem' }}>{v.title}</h3>
                 <p style={{ color: '#64748b', fontSize: '0.9rem', lineHeight: 1.7 }}>{v.desc}</p>
