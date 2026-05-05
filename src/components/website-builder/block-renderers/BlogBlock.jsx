@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { getHoverGlowProps } from './hoverGlow.js';
+import { getHoverGlowProps } from './hoverGlow.jsx';
 import { injectBlockAnimations } from './blockAnimations.jsx';
 
 export default function BlogBlock({ block, design, pageId }) {

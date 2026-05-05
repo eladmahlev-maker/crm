@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { injectBlockAnimations } from './blockAnimations.jsx';
 import { getButtonAnimClass } from './buttonAnimations';
-import { getHoverGlowProps } from './hoverGlow.js';
+import { getHoverGlowProps } from './hoverGlow.jsx';
 
 // ═══════════════════════════════════════════
 // ABOUT

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { getHoverGlowProps } from './hoverGlow.js';
+import { getHoverGlowProps } from './hoverGlow.jsx';
 import { injectBlockAnimations } from './blockAnimations.jsx';
 
 function UrgencyTimer({ minutes, accent, font }) {
