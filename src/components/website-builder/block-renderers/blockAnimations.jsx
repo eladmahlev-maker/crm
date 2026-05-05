@@ -71,6 +71,29 @@ export function injectBlockAnimations() {
       background-size: 40px 40px;
     }
 
+    /* ─── Hover Glow — colored aura on card hover ─── */
+    .wb-hover-glow {
+      position: relative;
+      transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+    .wb-hover-glow::after {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: inherit;
+      background: radial-gradient(circle at 50% 50%, var(--wb-hover-glow-color, rgba(99,102,241,0.55)), transparent 70%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+      z-index: -1;
+      filter: blur(20px);
+    }
+    .wb-hover-glow:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 20px 60px var(--wb-hover-glow-color, rgba(99,102,241,0.45));
+    }
+    .wb-hover-glow:hover::after { opacity: 1; }
+
     /* ─── Button animations (selectable per CTA) ─── */
     @keyframes wb-btn-pulse {
       0%, 100% { transform: scale(1); }

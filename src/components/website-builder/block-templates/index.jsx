@@ -1400,6 +1400,60 @@ export const BLOCK_TEMPLATES = [
       ]
     }
   },
+  {
+    id: 'stats_dark_glow',
+    category: 'stats',
+    variant: 3,
+    label: 'סטטיסטיקות זוהרות',
+    thumbnail: '✨',
+    defaultData: {
+      type: 'stats',
+      variant: 'dark_glow',
+      title: 'הצלחה במספרים',
+      items: [
+        { value: '10K+', label: 'לקוחות פעילים', icon: '🚀' },
+        { value: '99%', label: 'שביעות רצון', icon: '⭐' },
+        { value: '24/7', label: 'תמיכה זמינה', icon: '💬' },
+        { value: '50+', label: 'מדינות', icon: '🌍' },
+      ]
+    }
+  },
+  {
+    id: 'stats_big_numbers',
+    category: 'stats',
+    variant: 4,
+    label: 'מספרים ענקיים',
+    thumbnail: '🔢',
+    defaultData: {
+      type: 'stats',
+      variant: 'big_numbers',
+      title: 'הישגים מרשימים',
+      items: [
+        { value: '500+', label: 'פרויקטים' },
+        { value: '98%', label: 'שביעות רצון' },
+        { value: '15Y', label: 'ניסיון' },
+        { value: '24/7', label: 'תמיכה' },
+      ]
+    }
+  },
+  {
+    id: 'stats_gradient_boxes',
+    category: 'stats',
+    variant: 5,
+    label: 'תיבות גרדיאנט',
+    thumbnail: '🌈',
+    defaultData: {
+      type: 'stats',
+      variant: 'gradient_boxes',
+      title: 'התוצאות שלנו',
+      items: [
+        { value: '300%', label: 'צמיחה', icon: '📈' },
+        { value: '5K+', label: 'משתמשים', icon: '👥' },
+        { value: '#1', label: 'בתחום', icon: '🏆' },
+        { value: '4.9★', label: 'ביקורות', icon: '⭐' },
+      ]
+    }
+  },
 
   // ═══════════════════════════════════════════
   // TEAM
@@ -1419,6 +1473,61 @@ export const BLOCK_TEMPLATES = [
         { name: 'ישראל ישראלי', role: 'מייסד ומנכ"ל', image: '', bio: '' },
         { name: 'שרה כהן', role: 'מנהלת שיווק', image: '', bio: '' },
         { name: 'דוד לוי', role: 'מפתח ראשי', image: '', bio: '' },
+      ]
+    }
+  },
+  {
+    id: 'team_portraits',
+    category: 'team',
+    variant: 2,
+    label: 'דיוקנאות גדולים',
+    thumbnail: '🎨',
+    defaultData: {
+      type: 'team',
+      variant: 'portraits',
+      title: 'הפנים שמאחורי המותג',
+      subtitle: 'הכירו את הצוות שלנו',
+      members: [
+        { name: 'ישראל ישראלי', role: 'מייסד ומנכ"ל', image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400', bio: 'יזם סדרתי עם 15 שנות ניסיון' },
+        { name: 'שרה כהן', role: 'מנהלת שיווק', image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=400', bio: 'מומחית למיתוג דיגיטלי' },
+        { name: 'דוד לוי', role: 'מפתח ראשי', image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400', bio: 'מנהל הצוות הטכנולוגי' },
+      ]
+    }
+  },
+  {
+    id: 'team_dark_cards',
+    category: 'team',
+    variant: 3,
+    label: 'צוות כהה זוהר',
+    thumbnail: '🌑',
+    defaultData: {
+      type: 'team',
+      variant: 'dark_cards',
+      title: 'הצוות המוביל',
+      subtitle: 'אנשי המקצוע שעומדים מאחורי ההצלחה',
+      members: [
+        { name: 'ישראל ישראלי', role: 'CEO', image: '', bio: 'מוביל את החזון' },
+        { name: 'שרה כהן', role: 'CMO', image: '', bio: 'מנהלת אסטרטגיה' },
+        { name: 'דוד לוי', role: 'CTO', image: '', bio: 'אחראי הטכנולוגיה' },
+        { name: 'רחל מאיר', role: 'COO', image: '', bio: 'תפעול וצמיחה' },
+      ]
+    }
+  },
+  {
+    id: 'team_minimal',
+    category: 'team',
+    variant: 4,
+    label: 'צוות מינימלי',
+    thumbnail: '✨',
+    defaultData: {
+      type: 'team',
+      variant: 'minimal',
+      title: 'הצוות שלנו',
+      members: [
+        { name: 'ישראל ישראלי', role: 'מייסד', image: '' },
+        { name: 'שרה כהן', role: 'שיווק', image: '' },
+        { name: 'דוד לוי', role: 'טכנולוגיה', image: '' },
+        { name: 'רחל מאיר', role: 'תפעול', image: '' },
       ]
     }
   },
@@ -1460,6 +1569,63 @@ export const BLOCK_TEMPLATES = [
         { q: 'שאלה 2?', a: 'תשובה מפורטת לשאלה השנייה.' },
         { q: 'שאלה 3?', a: 'תשובה מפורטת לשאלה השלישית.' },
         { q: 'שאלה 4?', a: 'תשובה מפורטת לשאלה הרביעית.' },
+      ]
+    }
+  },
+  {
+    id: 'faq_dark_glass',
+    category: 'faq',
+    variant: 3,
+    label: 'שאלות כהות זוהרות',
+    thumbnail: '🌌',
+    defaultData: {
+      type: 'faq',
+      variant: 'dark_glass',
+      title: 'שאלות נפוצות',
+      subtitle: 'התשובות לשאלות הנפוצות ביותר',
+      items: [
+        { q: 'איך מתחילים?', a: 'תהליך פשוט בשלושה שלבים: נרשמים, מגדירים, ומתחילים.' },
+        { q: 'כמה זמן זה לוקח?', a: 'תוך 10 דקות תהיה מוכן לחלוטין לעבודה.' },
+        { q: 'יש התחייבות?', a: 'אין התחייבות — ניתן לבטל בכל עת ללא קנסות.' },
+        { q: 'יש תמיכה?', a: 'כן! צוות מומחים זמין 24/7 לכל שאלה.' },
+      ]
+    }
+  },
+  {
+    id: 'faq_split',
+    category: 'faq',
+    variant: 4,
+    label: 'שאלות מפוצלות',
+    thumbnail: '⚖️',
+    defaultData: {
+      type: 'faq',
+      variant: 'split',
+      title: 'יש לך שאלות? יש לנו תשובות.',
+      subtitle: 'מצאנו את הזמן לאסוף את השאלות הכי נפוצות ולענות עליהן בפירוט מלא.',
+      items: [
+        { q: 'איך זה עובד?', a: 'תהליך פשוט וקל לכל אחד.' },
+        { q: 'כמה זה עולה?', a: 'יש לנו מספר תוכניות מתאימות לכל תקציב.' },
+        { q: 'יש ניסיון חינם?', a: 'כן, ניתן להתנסות 14 יום בחינם ללא כרטיס אשראי.' },
+        { q: 'איך מבטלים?', a: 'ניתן לבטל בכל עת מההגדרות, ללא שאלות.' },
+      ]
+    }
+  },
+  {
+    id: 'faq_boxed',
+    category: 'faq',
+    variant: 5,
+    label: 'שאלות בקופסאות',
+    thumbnail: '📦',
+    defaultData: {
+      type: 'faq',
+      variant: 'boxed',
+      title: 'מענה לכל השאלות',
+      subtitle: 'כל מה שצריך לדעת',
+      items: [
+        { q: 'מהי המערכת?', a: 'מערכת מקיפה לניהול עסק קטן עד גדול.' },
+        { q: 'אילו אינטגרציות יש?', a: 'מעל 50 אינטגרציות עם הכלים הפופולריים בשוק.' },
+        { q: 'האם המידע מאובטח?', a: 'כן! אנחנו עומדים בכל תקני האבטחה הבינלאומיים.' },
+        { q: 'יש אפליקציה?', a: 'כן, יש אפליקציה לאייפון ולאנדרואיד.' },
       ]
     }
   },
@@ -1513,6 +1679,36 @@ export const BLOCK_TEMPLATES = [
       cta_secondary: 'שלח מייל',
       phone: '050-0000000',
       bg: 'light',
+    }
+  },
+  {
+    id: 'cta_glow',
+    category: 'cta',
+    variant: 4,
+    label: 'CTA זוהר פרימיום',
+    thumbnail: '🌌',
+    defaultData: {
+      type: 'cta',
+      variant: 'glow',
+      title: 'הגיע הזמן לשנות הכל',
+      subtitle: 'הצטרף לאלפי לקוחות מרוצים והתחל את המסע שלך עוד היום',
+      cta_primary: 'התחל בחינם',
+      cta_secondary: 'צפה בדמו',
+    }
+  },
+  {
+    id: 'cta_card',
+    category: 'cta',
+    variant: 5,
+    label: 'CTA כרטיס מרחף',
+    thumbnail: '💎',
+    defaultData: {
+      type: 'cta',
+      variant: 'card',
+      title: 'מוכן להתחיל את המסע?',
+      subtitle: 'הצטרף עוד היום וקבל גישה מיידית לכל הכלים שצריך כדי להצליח.',
+      cta_primary: 'התחל עכשיו',
+      cta_secondary: 'למד עוד',
     }
   },
 
@@ -1642,6 +1838,49 @@ export const BLOCK_TEMPLATES = [
       video_url: '',
     }
   },
+  {
+    id: 'video_dark_glow',
+    category: 'video',
+    variant: 2,
+    label: 'וידאו זוהר כהה',
+    thumbnail: '🌌',
+    defaultData: {
+      type: 'video',
+      variant: 'dark_glow',
+      title: 'צפה בסרטון התדמית',
+      subtitle: 'חוויה ויזואלית מרהיבה',
+      video_url: '',
+    }
+  },
+  {
+    id: 'video_split',
+    category: 'video',
+    variant: 3,
+    label: 'וידאו מפוצל',
+    thumbnail: '🎞️',
+    defaultData: {
+      type: 'video',
+      variant: 'split',
+      title: 'ראה את המוצר בפעולה',
+      subtitle: 'הצג את היתרונות שלך עם וידאו משכנע שמסביר הכל ב-2 דקות.',
+      cta_primary: 'התחל עכשיו',
+      video_url: '',
+    }
+  },
+  {
+    id: 'video_framed',
+    category: 'video',
+    variant: 4,
+    label: 'וידאו במסגרת',
+    thumbnail: '🖼️',
+    defaultData: {
+      type: 'video',
+      variant: 'framed',
+      title: 'הסיפור שלנו',
+      subtitle: 'הכירו את הצוות והחזון',
+      video_url: '',
+    }
+  },
 
   // ═══════════════════════════════════════════
   // STEPS
@@ -1752,10 +1991,7 @@ export const BLOCK_TEMPLATES = [
   },
 ];
 
-export function getTemplatesByCategory(categoryId) {
-  return BLOCK_TEMPLATES.filter(t => t.category === categoryId);
-}
-
-export function getTemplateById(id) {
-  return BLOCK_TEMPLATES.find(t => t.id === id);
-}
+import { EXTRA_TEMPLATES } from './extraTemplates.jsx';
+const ALL = [...BLOCK_TEMPLATES, ...EXTRA_TEMPLATES];
+export function getTemplatesByCategory(categoryId) { return ALL.filter(t => t.category === categoryId); }
+export function getTemplateById(id) { return ALL.find(t => t.id === id); }

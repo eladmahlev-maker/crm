@@ -255,7 +255,52 @@ const SKIP_FIELDS = new Set([
   'merge_with_hero', 'bg_color_custom', 'text_color_custom',
   // Button animation — handled by ButtonAnimationSelector
   'button_animation',
+  // Hover glow — handled by HoverGlowSelector
+  'enable_hover_glow', 'hover_glow_color',
 ]);
+
+// Hover Glow selector — for blocks with cards
+function HoverGlowSelector({ enabled, color, onToggle, onColorChange }) {
+  return (
+    <div className="rounded-xl border border-pink-200 bg-pink-50/50 p-3 space-y-2">
+      <div className="flex items-start gap-2">
+        <span className="text-base leading-none">✨</span>
+        <div className="flex-1">
+          <Label className="text-xs font-bold text-pink-900 block mb-0.5">זוהר במעבר עכבר (Hover Glow)</Label>
+          <p className="text-[10px] text-pink-700/70">אפקט הילה צבעונית כשהמשתמש עובר עם העכבר על הכרטיסיות</p>
+        </div>
+      </div>
+      <label className="flex items-center gap-2 p-2 rounded-lg bg-white border border-pink-200 cursor-pointer hover:border-pink-400 transition-colors">
+        <input
+          type="checkbox"
+          checked={!!enabled}
+          onChange={e => onToggle(e.target.checked)}
+          className="w-4 h-4 accent-pink-600 cursor-pointer"
+        />
+        <span className="text-xs font-semibold text-foreground">הפעל אפקט זוהר</span>
+      </label>
+      {enabled && (
+        <div className="space-y-1 pt-1">
+          <Label className="text-[10px] text-muted-foreground">צבע הזוהר</Label>
+          <div className="flex gap-1.5 items-center">
+            <input
+              type="color"
+              value={color || '#6366f1'}
+              onChange={e => onColorChange(e.target.value)}
+              className="w-8 h-8 rounded border border-border cursor-pointer"
+            />
+            <Input
+              value={color || ''}
+              onChange={e => onColorChange(e.target.value)}
+              placeholder="#6366f1"
+              className="h-8 text-xs flex-1 font-mono"
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 // Button animation selector — shown for any block with a CTA button
 function ButtonAnimationSelector({ value = 'none', onChange }) {
@@ -402,6 +447,19 @@ export function BlockContentEditor({ block, onChange, onClose }) {
             <ButtonAnimationSelector
               value={data.button_animation || 'none'}
               onChange={v => update('button_animation', v)}
+            />
+            <div className="border-t border-border pt-3" />
+          </>
+        )}
+
+        {/* Hover Glow selector — shown for blocks with cards */}
+        {['features', 'testimonials', 'pricing', 'team', 'stats', 'blog', 'gallery', 'faq', 'steps', 'logo_bar', 'ecommerce', 'video'].includes(block.type) && (
+          <>
+            <HoverGlowSelector
+              enabled={data.enable_hover_glow}
+              color={data.hover_glow_color}
+              onToggle={v => update('enable_hover_glow', v)}
+              onColorChange={v => update('hover_glow_color', v)}
             />
             <div className="border-t border-border pt-3" />
           </>

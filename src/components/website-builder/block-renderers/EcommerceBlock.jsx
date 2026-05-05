@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
+import { getHoverGlowProps } from './hoverGlow';
+import { injectBlockAnimations } from './blockAnimations.jsx';
 
 function UrgencyTimer({ minutes, accent, font }) {
   const [secs, setSecs] = useState(minutes * 60);
@@ -41,6 +43,11 @@ export default function EcommerceBlock({ block, design }) {
   const currency = block.currency || '₪';
   const validCoupon = block.coupon_code || '';
   const couponDiscount = block.coupon_discount || 10;
+  const glow = getHoverGlowProps(block);
+  useEffect(() => { injectBlockAnimations(); }, []);
+  const variant = block.variant || 'grid';
+  const isDark = variant === 'premium_dark';
+  const isLuxury = variant === 'premium_luxury';
 
   const categories = ['all', ...new Set(products.filter(p => p.category).map(p => p.category))];
   const filteredProducts = activeCategory === 'all' ? products : products.filter(p => p.category === activeCategory);
@@ -154,12 +161,26 @@ export default function EcommerceBlock({ block, design }) {
     .eco-bundle-btn:hover { border-color: ${accent}80; }
   `;
 
+  // Background depends on variant
+  const sectionBg = isDark
+    ? '#0a0118'
+    : isLuxury
+    ? `linear-gradient(180deg, ${lightBg} 0%, #fff 100%)`
+    : lightBg;
+
+  const titleColor = isDark ? '#fff' : darkText;
+  const subtitleColor = isDark ? '#94a3b8' : '#64748b';
+
   return (
-    <section style={{ background: lightBg, padding: '4rem 20px', fontFamily: `'${font}', sans-serif` }}>
+    <section style={{ background: sectionBg, padding: isDark || isLuxury ? '6rem 20px' : '4rem 20px', fontFamily: `'${font}', sans-serif`, position: 'relative', overflow: 'hidden' }}>
       <style>{css}</style>
-      <div style={{ maxWidth: 1100, margin: '0 auto' }}>
-        {block.title && <h2 style={{ fontSize: '2rem', fontWeight: 800, color: darkText, textAlign: 'center', marginBottom: '0.5rem' }}>{block.title}</h2>}
-        {block.subtitle && <p style={{ color: '#64748b', textAlign: 'center', marginBottom: '2rem' }}>{block.subtitle}</p>}
+      {isDark && <div style={{ position: 'absolute', top: '10%', left: '10%', width: 400, height: 400, borderRadius: '50%', background: `radial-gradient(circle, ${accent}33 0%, transparent 70%)`, filter: 'blur(80px)', pointerEvents: 'none' }} />}
+      {isDark && <div style={{ position: 'absolute', bottom: '10%', right: '10%', width: 400, height: 400, borderRadius: '50%', background: 'radial-gradient(circle, #ec489922 0%, transparent 70%)', filter: 'blur(80px)', pointerEvents: 'none' }} />}
+      <div style={{ maxWidth: 1100, margin: '0 auto', position: 'relative', zIndex: 1 }}>
+        {isLuxury && <div style={{ textAlign: 'center', fontSize: '0.75rem', fontWeight: 800, color: accent, letterSpacing: '0.2em', textTransform: 'uppercase', marginBottom: '1rem' }}>— Premium Collection —</div>}
+        {block.title && <h2 style={{ fontSize: isLuxury ? '3rem' : '2rem', fontWeight: isLuxury ? 300 : 800, color: titleColor, textAlign: 'center', marginBottom: '0.5rem', letterSpacing: '-0.03em' }}>{block.title}</h2>}
+        {isLuxury && <div style={{ width: 60, height: 2, background: accent, margin: '1rem auto' }} />}
+        {block.subtitle && <p style={{ color: subtitleColor, textAlign: 'center', marginBottom: '2rem', fontSize: isLuxury ? '1.1rem' : '1rem' }}>{block.subtitle}</p>}
 
         {/* Category filter */}
         {categories.length > 1 && (
@@ -184,7 +205,16 @@ export default function EcommerceBlock({ block, design }) {
             const chosenBundle = selectedBundles[pid];
 
             return (
-              <div key={i} style={{ background: '#fff', borderRadius: 18, overflow: 'hidden', boxShadow: '0 4px 24px rgba(0,0,0,0.07)', border: '1px solid rgba(0,0,0,0.05)', display: 'flex', flexDirection: 'column' }}>
+              <div key={i} className={glow.className} style={{
+                background: isDark ? 'rgba(255,255,255,0.04)' : '#fff',
+                backdropFilter: isDark ? 'blur(12px)' : 'none',
+                borderRadius: isLuxury ? 8 : 18,
+                overflow: 'hidden',
+                boxShadow: isDark ? '0 8px 30px rgba(0,0,0,0.3)' : isLuxury ? '0 12px 40px rgba(0,0,0,0.08)' : '0 4px 24px rgba(0,0,0,0.07)',
+                border: isDark ? '1px solid rgba(255,255,255,0.08)' : '1px solid rgba(0,0,0,0.05)',
+                display: 'flex', flexDirection: 'column',
+                ...glow.style,
+              }}>
                 {/* Image */}
                 {activeImg ? (
                   <img src={activeImg} alt={product.name} loading="lazy" style={{ width: '100%', aspectRatio: '4/3', objectFit: 'cover' }} />
@@ -206,8 +236,8 @@ export default function EcommerceBlock({ block, design }) {
                   {product.badge && (
                     <span style={{ background: `${accent}15`, color: accent, fontSize: '0.72rem', fontWeight: 700, padding: '0.2rem 0.6rem', borderRadius: 6, display: 'inline-block', width: 'fit-content' }}>{product.badge}</span>
                   )}
-                  <h3 style={{ fontWeight: 700, color: darkText, fontSize: '0.95rem', margin: 0 }}>{product.name}</h3>
-                  {product.desc && <p style={{ color: '#94a3b8', fontSize: '0.8rem', lineHeight: 1.5, margin: 0 }}>{product.desc}</p>}
+                  <h3 style={{ fontWeight: 700, color: isDark ? '#fff' : darkText, fontSize: '0.95rem', margin: 0 }}>{product.name}</h3>
+                  {product.desc && <p style={{ color: isDark ? '#94a3b8' : '#94a3b8', fontSize: '0.8rem', lineHeight: 1.5, margin: 0 }}>{product.desc}</p>}
 
                   {/* Variants */}
                   {variants.map(v => (

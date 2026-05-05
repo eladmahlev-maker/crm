@@ -1,11 +1,16 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
+import { getHoverGlowProps } from './hoverGlow';
+import { injectBlockAnimations } from './blockAnimations.jsx';
 
 export default function BlogBlock({ block, design, pageId }) {
   const accent = design?.accentColor || '#6366f1';
   const font = design?.fontFamily || 'Heebo';
   const darkText = design?.darkText || '#0f172a';
   const lightBg = design?.lightBg || '#f8fafc';
+  const glow = getHoverGlowProps(block);
+
+  useEffect(() => { injectBlockAnimations(); }, []);
 
   const [posts, setPosts] = useState([]);
 
@@ -30,6 +35,81 @@ export default function BlogBlock({ block, design, pageId }) {
   };
 
   const displayPosts = posts.length > 0 ? posts : PLACEHOLDER_POSTS.slice(0, block.count || 3);
+
+  // ─── PREMIUM_GRADIENT — dark cards with gradient overlay & big typography ───
+  if (block.variant === 'premium_gradient') {
+    return (
+      <section style={{ background: '#0a0118', padding: '110px 40px', fontFamily: `'${font}', sans-serif`, position: 'relative', overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', top: '15%', right: '-5%', width: 450, height: 450, borderRadius: '50%', background: `radial-gradient(circle, ${accent}33 0%, transparent 70%)`, filter: 'blur(80px)' }} />
+        <div style={{ position: 'absolute', bottom: '15%', left: '-5%', width: 450, height: 450, borderRadius: '50%', background: 'radial-gradient(circle, #ec489933 0%, transparent 70%)', filter: 'blur(80px)' }} />
+        <div style={{ maxWidth: 1200, margin: '0 auto', position: 'relative', zIndex: 1 }}>
+          <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
+            <div style={{ display: 'inline-block', background: `${accent}22`, border: `1px solid ${accent}55`, borderRadius: 100, padding: '5px 16px', fontSize: '0.72rem', fontWeight: 800, color: accent, marginBottom: '1.25rem', letterSpacing: '0.1em', textTransform: 'uppercase' }}>Latest Articles</div>
+            {block.title && <h2 style={{ fontSize: 'clamp(2.5rem, 5vw, 3.5rem)', fontWeight: 900, marginBottom: '0.75rem', letterSpacing: '-0.04em', lineHeight: 1.05 }}>
+              <span style={{ background: `linear-gradient(135deg, #fff 0%, ${accent} 70%)`, WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>{block.title}</span>
+            </h2>}
+            {block.subtitle && <p style={{ color: '#94a3b8', fontSize: '1.15rem' }}>{block.subtitle}</p>}
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '1.75rem' }}>
+            {displayPosts.map((post, i) => (
+              <article key={i} onClick={() => handlePostClick(post)} className={glow.className}
+                style={{ background: 'rgba(255,255,255,0.04)', backdropFilter: 'blur(12px)', borderRadius: 24, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.08)', cursor: 'pointer', ...glow.style }}
+              >
+                <div style={{ height: 240, position: 'relative', overflow: 'hidden' }}>
+                  <img src={post.cover_image || post.image} alt={post.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(10,1,24,0.95) 0%, transparent 60%)' }} />
+                  <div style={{ position: 'absolute', top: 16, right: 16, background: `linear-gradient(135deg, ${accent}, #ec4899)`, color: '#fff', borderRadius: 8, padding: '5px 12px', fontSize: '0.72rem', fontWeight: 800, boxShadow: `0 4px 16px ${accent}77`, letterSpacing: '0.04em' }}>{post.category}</div>
+                </div>
+                <div style={{ padding: '1.75rem' }}>
+                  <h3 style={{ fontWeight: 800, color: '#fff', fontSize: '1.25rem', lineHeight: 1.35, marginBottom: '0.75rem', letterSpacing: '-0.02em' }}>{post.title}</h3>
+                  <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '0.92rem', lineHeight: 1.7, marginBottom: '1.5rem' }}>{post.excerpt}</p>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: '1.25rem', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+                    <span style={{ fontSize: '0.78rem', color: 'rgba(255,255,255,0.5)' }}>{post.published_date || post.date}</span>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.85rem', color: accent, fontWeight: 700 }}>קרא <span style={{ fontSize: '1.1rem' }}>←</span></span>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  // ─── PREMIUM_LUXURY — large hero image with floating card ───
+  if (block.variant === 'premium_luxury') {
+    return (
+      <section style={{ background: '#fff', padding: '110px 40px', fontFamily: `'${font}', sans-serif` }}>
+        <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+          <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
+            <div style={{ fontSize: '0.72rem', fontWeight: 800, color: accent, letterSpacing: '0.2em', textTransform: 'uppercase', marginBottom: '1rem' }}>— מהבלוג —</div>
+            {block.title && <h2 style={{ fontSize: 'clamp(2.5rem, 5vw, 3.5rem)', fontWeight: 300, color: darkText, marginBottom: '0.75rem', letterSpacing: '-0.04em' }}>{block.title}</h2>}
+            <div style={{ width: 60, height: 2, background: accent, margin: '1rem auto' }} />
+            {block.subtitle && <p style={{ color: '#64748b', fontSize: '1.1rem', fontWeight: 300 }}>{block.subtitle}</p>}
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: '2.5rem' }}>
+            {displayPosts.map((post, i) => (
+              <article key={i} onClick={() => handlePostClick(post)} className={glow.className}
+                style={{ cursor: 'pointer', ...glow.style }}
+              >
+                <div style={{ position: 'relative', overflow: 'hidden', borderRadius: 8, marginBottom: '1.5rem', aspectRatio: '4/3' }}>
+                  <img src={post.cover_image || post.image} alt={post.title} style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.6s ease' }} />
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', marginBottom: '0.85rem' }}>
+                  <span style={{ fontSize: '0.7rem', color: accent, fontWeight: 800, letterSpacing: '0.12em', textTransform: 'uppercase' }}>{post.category}</span>
+                  <span style={{ width: 30, height: 1, background: '#cbd5e1' }} />
+                  <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>{post.published_date || post.date}</span>
+                </div>
+                <h3 style={{ fontSize: '1.6rem', fontWeight: 700, color: darkText, lineHeight: 1.25, marginBottom: '0.75rem', letterSpacing: '-0.02em' }}>{post.title}</h3>
+                <p style={{ color: '#64748b', fontSize: '0.98rem', lineHeight: 1.75, marginBottom: '1.25rem' }}>{post.excerpt}</p>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, color: darkText, fontSize: '0.88rem', fontWeight: 700, borderBottom: `2px solid ${darkText}`, paddingBottom: 4 }}>קרא את המאמר <span style={{ fontSize: '1.1rem' }}>←</span></span>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   // ─── MAGAZINE: large hero post + side stack ───
   if (block.variant === 'magazine') {
@@ -240,10 +320,10 @@ export default function BlogBlock({ block, design, pageId }) {
         )}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem' }}>
           {displayPosts.map((post, i) => (
-            <article key={i} onClick={() => handlePostClick(post)}
-              style={{ background: '#fff', borderRadius: 20, overflow: 'hidden', border: '1px solid #e2e8f0', cursor: 'pointer', transition: 'transform 0.2s, box-shadow 0.2s' }}
-              onMouseOver={e => { e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.boxShadow = '0 20px 40px rgba(0,0,0,0.1)'; }}
-              onMouseOut={e => { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = 'none'; }}
+            <article key={i} onClick={() => handlePostClick(post)} className={glow.className}
+              style={{ background: '#fff', borderRadius: 20, overflow: 'hidden', border: '1px solid #e2e8f0', cursor: 'pointer', transition: 'transform 0.2s, box-shadow 0.2s', ...glow.style }}
+              onMouseOver={e => { if (!block.enable_hover_glow) { e.currentTarget.style.transform = 'translateY(-4px)'; e.currentTarget.style.boxShadow = '0 20px 40px rgba(0,0,0,0.1)'; } }}
+              onMouseOut={e => { if (!block.enable_hover_glow) { e.currentTarget.style.transform = 'translateY(0)'; e.currentTarget.style.boxShadow = 'none'; } }}
             >
               <div style={{ height: 200, overflow: 'hidden' }}>
                 <img src={post.cover_image || post.image} alt={post.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
