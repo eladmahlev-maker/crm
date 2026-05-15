@@ -9,7 +9,7 @@ import AppLayout from '@/components/layout/AppLayout';
 
 // Pages
 import Dashboard from '@/pages/Dashboard';
-import Leads from '@/pages/Leads.jsx';
+import Leads from '@/pages/Leads';
 import Tasks from '@/pages/Tasks';
 import ContentPlanner from '@/pages/ContentPlanner';
 import LandingPages from '@/pages/LandingPages';
