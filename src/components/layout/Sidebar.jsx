@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, Users, FileText, Calendar,
-  BarChart3, Settings, Zap, Target, CheckSquare, LogOut, Globe, Menu, X, ShieldCheck, GraduationCap, ShoppingBag, MailOpen, Link2, Mail, Crown
+  BarChart3, Settings, Zap, Target, CheckSquare, LogOut, Globe, Menu, X, ShieldCheck, GraduationCap, ShoppingBag, MailOpen, Link2, Mail, Crown, DollarSign
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 
@@ -91,6 +91,19 @@ function NavContent({ onLinkClick }) {
           >
             <Crown className="w-4 h-4 flex-shrink-0 text-amber-400" strokeWidth={1.75} />
             <span className="font-medium text-sm">תוכנית הלקוח</span>
+          </Link>
+        )}
+        {isAdmin && (
+          <Link
+            to="/plan-manager"
+            onClick={onLinkClick}
+            className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all duration-150 group cursor-pointer ${
+              location.pathname === '/plan-manager' ? 'text-white' : 'text-amber-400/70 hover:text-amber-300 hover:bg-white/6'
+            }`}
+            style={location.pathname === '/plan-manager' ? { background: 'rgba(255,200,0,0.1)', boxShadow: 'inset 0 0 0 1px rgba(255,200,0,0.12)' } : {}}
+          >
+            <DollarSign className="w-4 h-4 flex-shrink-0 text-amber-400" strokeWidth={1.75} />
+            <span className="font-medium text-sm">ניהול תוכניות</span>
           </Link>
         )}
         {isAdmin && (

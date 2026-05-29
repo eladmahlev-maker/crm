@@ -1,8 +1,27 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Check, Sparkles } from 'lucide-react';
 import { PLAN_LIST } from '@/lib/plans';
+import { base44 } from '@/api/base44Client';
 
 export default function LandingPricing({ onLogin }) {
+  const [plans, setPlans] = useState(PLAN_LIST);
+
+  useEffect(() => {
+    base44.entities.PricingPlan.filter({ is_active: true }, 'order').then(data => {
+      if (data && data.length > 0) {
+        setPlans(data.map(p => ({
+          id: p.plan_id,
+          name: p.name,
+          tagline: p.tagline,
+          price: p.price,
+          color: p.color || '#6366f1',
+          popular: p.popular,
+          highlights: p.highlights || [],
+        })));
+      }
+    }).catch(() => {});
+  }, []);
+
   return (
     <section id="pricing" style={{ position: 'relative', padding: '120px 20px', background: '#030712', overflow: 'hidden' }}>
       {/* Background effects */}
@@ -38,7 +57,7 @@ export default function LandingPricing({ onLogin }) {
 
         {/* Plans grid */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '28px', alignItems: 'stretch' }}>
-          {PLAN_LIST.map((plan, i) => (
+          {plans.map((plan, i) => (
             <div
               key={plan.id}
               style={{
