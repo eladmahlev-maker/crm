@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Settings, Bell, Globe, Users, Shield, Palette, Database, ExternalLink, HelpCircle, CheckCircle2, XCircle, Loader2 } from 'lucide-react';
+import { Settings, Bell, Globe, Users, Shield, Palette, Database, ExternalLink, HelpCircle, CheckCircle2, XCircle, Loader2, Mail } from 'lucide-react';
+import ResendSettingsTab from '@/components/settings/ResendSettingsTab.jsx';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -79,6 +80,10 @@ export default function SettingsPage() {
           <TabsTrigger value="team" className="rounded-lg gap-2 data-[state=active]:bg-primary data-[state=active]:text-white">
             <Users className="w-4 h-4" />
             צוות
+          </TabsTrigger>
+          <TabsTrigger value="resend" className="rounded-lg gap-2 data-[state=active]:bg-primary data-[state=active]:text-white">
+            <Mail className="w-4 h-4" />
+            דיוור (Resend)
           </TabsTrigger>
         </TabsList>
 
@@ -263,6 +268,10 @@ export default function SettingsPage() {
               />
             </div>
           </div>
+        </TabsContent>
+
+        <TabsContent value="resend">
+          <ResendSettingsTab />
         </TabsContent>
 
         <TabsContent value="team">

@@ -1,9 +1,34 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
 
+const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY');
+const RESEND_FROM_EMAIL = Deno.env.get('RESEND_FROM_EMAIL');
+const RESEND_FROM_NAME_DEFAULT = Deno.env.get('RESEND_FROM_NAME') || 'מערכת הדיוור';
+
+async function sendViaResend({ to, subject, html, fromName }) {
+  const from = `${fromName || RESEND_FROM_NAME_DEFAULT} <${RESEND_FROM_EMAIL}>`;
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${RESEND_API_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ from, to, subject, html }),
+  });
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Resend ${res.status}: ${errText}`);
+  }
+  return res.json();
+}
+
 Deno.serve(async (req) => {
   const base44 = createClientFromRequest(req);
   const user = await base44.auth.me();
   if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+
+  if (!RESEND_API_KEY || !RESEND_FROM_EMAIL) {
+    return Response.json({ error: 'Resend not configured. Missing RESEND_API_KEY or RESEND_FROM_EMAIL.' }, { status: 500 });
+  }
 
   const { campaign_id, to_email } = await req.json();
   if (!campaign_id || !to_email) return Response.json({ error: 'Missing params' }, { status: 400 });
@@ -21,7 +46,7 @@ Deno.serve(async (req) => {
     .map(line => line.trim() === '' ? '<br/>' : `<p style="margin:0 0 12px 0;line-height:1.7;">${line}</p>`)
     .join('');
 
-  const fromName = campaign.from_name || 'מערכת הדיוור';
+  const fromName = campaign.from_name || RESEND_FROM_NAME_DEFAULT;
   const isEnglish = /^[\x00-\x7F\s]+$/.test(fromName);
   const headerAlign = isEnglish ? 'center' : 'right';
 
@@ -55,11 +80,11 @@ Deno.serve(async (req) => {
 </body>
 </html>`;
 
-  await base44.asServiceRole.integrations.Core.SendEmail({
+  await sendViaResend({
     to: to_email,
     subject: `[ניסיון] ${campaign.subject}`,
-    body: htmlBody,
-    from_name: campaign.from_name || 'מערכת הדיוור',
+    html: htmlBody,
+    fromName: campaign.from_name || RESEND_FROM_NAME_DEFAULT,
   });
 
   return Response.json({ success: true });
