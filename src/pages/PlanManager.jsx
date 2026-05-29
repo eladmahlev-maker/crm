@@ -8,7 +8,7 @@ import { Switch } from '@/components/ui/switch';
 import { Plus, Trash2, Save, Loader2, Star, Sparkles, RotateCcw } from 'lucide-react';
 import { PLAN_LIST, PLANS } from '@/lib/plans';
 import { useToast } from '@/components/ui/use-toast';
-import PlanFeaturesEditor from '@/components/admin/PlanFeaturesEditor';
+import PlanFeaturesEditor from '@/components/admin/PlanFeaturesEditor.jsx';
 
 const emptyPlan = {
   plan_id: '',
