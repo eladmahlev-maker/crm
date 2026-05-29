@@ -8,6 +8,7 @@ import ProductPickerPanel from './ProductPickerPanel';
 import ImageUploadField from '@/components/shared/ImageUploadField';
 import { BUTTON_ANIMATIONS } from './block-renderers/buttonAnimations';
 import BlockTypographyEditor from './BlockTypographyEditor';
+import PricingPlansEditor from './PricingPlansEditor';
 
 // Floating toolbar above a block
 export function BlockToolbar({ onMoveUp, onMoveDown, onDelete, onEdit, dragHandleProps }) {
@@ -502,6 +503,17 @@ export function BlockContentEditor({ block, onChange, onClose }) {
         {Object.entries(data).map(([key, val]) => {
           if (SKIP_FIELDS.has(key)) return null;
           if (key === '_product_ids') return null;
+
+          // Pricing plans — specialized editor
+          if (block.type === 'pricing' && key === 'plans' && Array.isArray(val)) {
+            return (
+              <PricingPlansEditor
+                key={key}
+                plans={val}
+                onChange={v => update(key, v)}
+              />
+            );
+          }
 
           // Array of objects
           if (Array.isArray(val) && (val.length === 0 || typeof val[0] === 'object')) {
