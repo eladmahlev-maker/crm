@@ -29,6 +29,8 @@ import MailingLists from '@/pages/MailingLists';
 import AdminLogin from '@/pages/AdminLogin';
 import PlanSelection from '@/pages/PlanSelection';
 import PlanManager from '@/pages/PlanManager';
+import Forms from '@/pages/Forms';
+import PublicForm from '@/pages/PublicForm';
 
 // Public/Preview pages
 import LandingPagePreview from '@/pages/LandingPagePreview';
@@ -48,7 +50,7 @@ const RESERVED_PATHS = new Set([
   'courses', 'store', 'email-campaigns', 'mailing-lists', 'bio-pages',
   'bio-builder', 'bio', 'website-builder', 'website-preview',
   'landing-page-preview', 'blog-post-preview', 'course-registration-preview',
-  'go360', 'welcome', 'privacy-policy',
+  'go360', 'welcome', 'privacy-policy', 'forms', 'form',
 ]);
 
 // Smart slug router for /:slug - skips reserved paths
@@ -67,6 +69,7 @@ const PublicRoutes = () => (
     <Route path="/privacy-policy" element={<PrivacyPolicy />} />
     <Route path="/bio/:username" element={<BioPublic />} />
     <Route path="/courses/:slug" element={<PublicCoursePage />} />
+    <Route path="/form/:slug" element={<PublicForm />} />
     <Route path="/landing-page-preview" element={<LandingPagePreview />} />
     <Route path="/website-preview" element={<WebsitePreview />} />
     <Route path="/blog-post-preview" element={<BlogPostPreview />} />
@@ -122,6 +125,7 @@ const AuthenticatedApp = () => {
         <Route path="/email-campaigns" element={<EmailCampaigns />} />
         <Route path="/mailing-lists" element={<MailingLists />} />
         <Route path="/bio-pages" element={<BioPages />} />
+        <Route path="/forms" element={<Forms />} />
       </Route>
 
       {/* Builder/editor full-screen */}
@@ -136,6 +140,7 @@ const AuthenticatedApp = () => {
       <Route path="/privacy-policy" element={<PrivacyPolicy />} />
       <Route path="/bio/:username" element={<BioPublic />} />
       <Route path="/courses/:slug" element={<PublicCoursePage />} />
+      <Route path="/form/:slug" element={<PublicForm />} />
       <Route path="/landing-page-preview" element={<LandingPagePreview />} />
       <Route path="/website-preview" element={<WebsitePreview />} />
       <Route path="/blog-post-preview" element={<BlogPostPreview />} />

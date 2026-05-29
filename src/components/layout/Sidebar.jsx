@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, Users, FileText, Calendar,
-  BarChart3, Settings, Zap, Target, CheckSquare, LogOut, Globe, Menu, X, ShieldCheck, GraduationCap, ShoppingBag, MailOpen, Link2, Mail, Crown, DollarSign
+  BarChart3, Settings, Zap, Target, CheckSquare, LogOut, Globe, Menu, X, ShieldCheck, GraduationCap, ShoppingBag, MailOpen, Link2, Mail, Crown, DollarSign, ClipboardList
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 
@@ -20,6 +20,7 @@ const navItems = [
   { path: '/email-campaigns', icon: MailOpen, label: 'דיוור' },
   { path: '/mailing-lists', icon: Mail, label: 'רשימות תפוצה' },
   { path: '/bio-pages', icon: Link2, label: 'דפי ביו' },
+  { path: '/forms', icon: ClipboardList, label: 'טפסים וסקרים' },
   { path: '/automation', icon: Zap, label: 'אוטומציות' },
   { path: '/settings', icon: Settings, label: 'הגדרות' },
 ];
