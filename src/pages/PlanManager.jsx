@@ -8,6 +8,7 @@ import { Switch } from '@/components/ui/switch';
 import { Plus, Trash2, Save, Loader2, Star, Sparkles } from 'lucide-react';
 import { PLAN_LIST } from '@/lib/plans';
 import { useToast } from '@/components/ui/use-toast';
+import PlanFeaturesEditor from '@/components/admin/PlanFeaturesEditor';
 
 const emptyPlan = {
   plan_id: '',
@@ -17,6 +18,7 @@ const emptyPlan = {
   color: '#6366f1',
   popular: false,
   highlights: [],
+  features: {},
   order: 0,
   is_active: true,
 };
@@ -50,6 +52,7 @@ export default function PlanManager() {
             color: p.color,
             popular: !!p.popular,
             highlights: p.highlights,
+            features: p.features || {},
             order: idx,
             is_active: true,
           })
@@ -178,7 +181,7 @@ export default function PlanManager() {
             </div>
 
             {/* Body */}
-            <div className="p-5 grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="p-5 grid grid-cols-1 lg:grid-cols-3 gap-5">
               {/* Left: basic info */}
               <div className="space-y-3">
                 <div>
@@ -224,10 +227,16 @@ export default function PlanManager() {
                 </div>
               </div>
 
+              {/* Middle: features/limits */}
+              <PlanFeaturesEditor
+                features={plan.features || {}}
+                onChange={(f) => updatePlan(plan.id, 'features', f)}
+              />
+
               {/* Right: highlights */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <Label className="text-xs">תכונות (Highlights)</Label>
+                  <Label className="text-xs">טקסטים להצגה (Highlights)</Label>
                   <Button size="sm" variant="ghost" onClick={() => addHighlight(plan.id)} className="gap-1 h-7 text-xs">
                     <Plus className="w-3 h-3" /> הוסף
                   </Button>
