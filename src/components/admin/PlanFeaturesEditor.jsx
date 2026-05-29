@@ -1,14 +1,13 @@
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { Infinity as InfinityIcon, Globe, FileText, GraduationCap, Link2, Mail, Zap, Users, Sparkles, BookOpen, ClipboardList, BarChart3 } from 'lucide-react';
+import { Infinity as InfinityIcon, Globe, FileText, GraduationCap, Link2, Mail, Zap, Users, Sparkles, ClipboardList, BarChart3 } from 'lucide-react';
 
 export const FEATURE_FIELDS = [
-  { key: 'websites', label: 'אתרים', icon: Globe },
+  { key: 'websites', label: 'אתרים (כולל בלוג)', icon: Globe },
   { key: 'landing_pages', label: 'דפי נחיתה', icon: FileText },
   { key: 'courses', label: 'קורסים', icon: GraduationCap },
   { key: 'bio_pages', label: 'דפי ביו', icon: Link2 },
-  { key: 'blog_posts', label: 'פוסטים בבלוג', icon: BookOpen },
   { key: 'forms', label: 'טפסים', icon: ClipboardList },
   { key: 'surveys', label: 'סקרים', icon: BarChart3 },
   { key: 'mailing_per_month', label: 'דיוור בחודש', icon: Mail },
