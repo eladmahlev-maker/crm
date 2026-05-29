@@ -5,8 +5,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
-import { Plus, Trash2, Save, Loader2, Star, Sparkles } from 'lucide-react';
-import { PLAN_LIST } from '@/lib/plans';
+import { Plus, Trash2, Save, Loader2, Star, Sparkles, RotateCcw } from 'lucide-react';
+import { PLAN_LIST, PLANS } from '@/lib/plans';
 import { useToast } from '@/components/ui/use-toast';
 import PlanFeaturesEditor from '@/components/admin/PlanFeaturesEditor';
 
@@ -109,6 +109,25 @@ export default function PlanManager() {
     setPlans(prev => [...prev, newPlan]);
   };
 
+  const handleLoadDefaults = (plan) => {
+    const defaults = PLANS[plan.plan_id];
+    if (!defaults) {
+      toast({ title: 'אין ברירות מחדל', description: `לתוכנית "${plan.plan_id}" אין תבנית מובנית`, variant: 'destructive' });
+      return;
+    }
+    setPlans(prev => prev.map(p => p.id === plan.id ? {
+      ...p,
+      name: defaults.name,
+      tagline: defaults.tagline,
+      price: defaults.price,
+      color: defaults.color,
+      popular: !!defaults.popular,
+      highlights: [...defaults.highlights],
+      features: { ...defaults.features },
+    } : p));
+    toast({ title: 'ברירות מחדל נטענו', description: 'אל תשכח ללחוץ "שמור"' });
+  };
+
   const handleDeletePlan = async (plan) => {
     if (!confirm(`למחוק את "${plan.name}"?`)) return;
     await base44.entities.PricingPlan.delete(plan.id);
@@ -170,6 +189,12 @@ export default function PlanManager() {
                 )}
               </div>
               <div className="flex items-center gap-2">
+                {PLANS[plan.plan_id] && (
+                  <Button size="sm" variant="outline" onClick={() => handleLoadDefaults(plan)} className="gap-1.5" title="טען ערכי ברירת מחדל מהקוד">
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    טען ברירות מחדל
+                  </Button>
+                )}
                 <Button size="sm" variant="ghost" onClick={() => handleDeletePlan(plan)} className="text-destructive hover:text-destructive">
                   <Trash2 className="w-4 h-4" />
                 </Button>
