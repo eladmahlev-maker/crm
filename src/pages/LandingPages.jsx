@@ -164,24 +164,6 @@ export default function LandingPages() {
         }
       />
 
-      {/* Templates showcase */}
-      <div className="bg-card rounded-2xl border border-border shadow-[0_20px_50px_rgba(0,0,0,0.05)] p-6 mb-6">
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-4">תבניות מוכנות</p>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-          {TEMPLATES.map(t => (
-            <button
-              key={t.id}
-              onClick={() => openNew(t.id)}
-              className="p-3.5 rounded-2xl border border-border/60 hover:border-primary/50 hover:bg-primary/5 hover:-translate-y-0.5 transition-all duration-300 text-center group shadow-sm hover:shadow-md"
-            >
-              <div className="text-2xl mb-1.5">{t.icon}</div>
-              <p className="text-xs font-semibold text-foreground group-hover:text-primary transition-colors">{t.name}</p>
-              <p className="text-[11px] text-muted-foreground mt-0.5 leading-tight">{t.desc}</p>
-            </button>
-          ))}
-        </div>
-      </div>
-
       {/* Pages list */}
       {loading ? (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">

@@ -27,6 +27,7 @@ import BioPages from '@/pages/BioPages';
 import BioBuilder from '@/pages/BioBuilder';
 import MailingLists from '@/pages/MailingLists';
 import AdminLogin from '@/pages/AdminLogin';
+import PlanSelection from '@/pages/PlanSelection';
 
 // Public/Preview pages
 import LandingPagePreview from '@/pages/LandingPagePreview';
@@ -113,6 +114,7 @@ const AuthenticatedApp = () => {
         <Route path="/automation" element={<Automation />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/admin-panel" element={<AdminDashboard />} />
+        <Route path="/plan-selection" element={<PlanSelection />} />
         <Route path="/courses" element={<Courses />} />
         <Route path="/store" element={<Store />} />
         <Route path="/email-campaigns" element={<EmailCampaigns />} />
