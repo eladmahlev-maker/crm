@@ -42,8 +42,7 @@ export default function PlanFeaturesEditor({ features = {}, onChange }) {
                   type="number"
                   value={isUnlimited ? '' : (value ?? '')}
                   onChange={e => updateFeature(f.key, e.target.value === '' ? 0 : Number(e.target.value))}
-                  disabled={isUnlimited}
-                  placeholder={isUnlimited ? '∞' : '0'}
+                  placeholder={isUnlimited ? '∞ ללא הגבלה' : '0'}
                   className="h-8 text-sm"
                 />
                 <Button
@@ -52,7 +51,7 @@ export default function PlanFeaturesEditor({ features = {}, onChange }) {
                   variant={isUnlimited ? 'default' : 'outline'}
                   onClick={() => updateFeature(f.key, isUnlimited ? 0 : -1)}
                   className="h-8 w-8 shrink-0"
-                  title="ללא הגבלה"
+                  title={isUnlimited ? 'בטל ללא הגבלה' : 'ללא הגבלה'}
                 >
                   <InfinityIcon className="w-3.5 h-3.5" />
                 </Button>
