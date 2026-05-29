@@ -40,10 +40,14 @@ export default function PlanFeaturesEditor({ features = {}, onChange }) {
               <div className="flex items-center gap-1.5">
                 <Input
                   type="number"
-                  value={isUnlimited ? '' : (value ?? '')}
-                  onChange={e => updateFeature(f.key, e.target.value === '' ? 0 : Number(e.target.value))}
-                  placeholder={isUnlimited ? '∞ ללא הגבלה' : '0'}
-                  className="h-8 text-sm"
+                  min="0"
+                  value={isUnlimited ? 0 : (Number.isFinite(value) ? value : 0)}
+                  onChange={e => {
+                    const num = e.target.value === '' ? 0 : Number(e.target.value);
+                    updateFeature(f.key, num);
+                  }}
+                  onFocus={e => e.target.select()}
+                  className={`h-8 text-sm ${isUnlimited ? 'text-muted-foreground italic' : ''}`}
                 />
                 <Button
                   type="button"
@@ -56,6 +60,9 @@ export default function PlanFeaturesEditor({ features = {}, onChange }) {
                   <InfinityIcon className="w-3.5 h-3.5" />
                 </Button>
               </div>
+              {isUnlimited && (
+                <p className="text-[10px] text-primary font-semibold mt-1">∞ ללא הגבלה</p>
+              )}
             </div>
           );
         })}
