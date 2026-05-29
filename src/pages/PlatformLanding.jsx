@@ -4,6 +4,7 @@ import LandingLogos from '@/components/platform-landing/LandingLogos';
 import LandingFeatures from '@/components/platform-landing/LandingFeatures';
 import LandingStats from '@/components/platform-landing/LandingStats';
 import LandingTestimonials from '@/components/platform-landing/LandingTestimonials';
+import LandingPricing from '@/components/platform-landing/LandingPricing';
 import LandingFAQ from '@/components/platform-landing/LandingFAQ';
 import LandingCTA from '@/components/platform-landing/LandingCTA';
 import LandingFooter from '@/components/platform-landing/LandingFooter';
@@ -35,6 +36,7 @@ export default function PlatformLanding() {
       <LandingStats />
       <LandingFeatures />
       <LandingTestimonials />
+      <LandingPricing onLogin={handleLogin} />
       <LandingFAQ />
       <LandingCTA onLogin={handleLogin} />
       <LandingFooter />
