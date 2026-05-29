@@ -3,7 +3,6 @@ import { Zap, Menu, X } from 'lucide-react';
 
 const LINKS = [
   { label: 'פיצ׳רים', href: '#features' },
-  { label: 'תמחור', href: '#pricing' },
   { label: 'לקוחות', href: '#testimonials' },
   { label: 'שאלות', href: '#faq' },
 ];
@@ -33,7 +32,7 @@ export default function LandingNav({ onLogin }) {
           <div style={{ width: 38, height: 38, borderRadius: 12, background: 'linear-gradient(135deg, #6366f1, #a855f7)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 24px rgba(99,102,241,0.5)' }}>
             <Zap size={18} color="#fff" strokeWidth={2.5} />
           </div>
-          <span style={{ fontSize: 20, fontWeight: 900, letterSpacing: '-0.03em', color: '#fff' }}>WiserPage</span>
+          <span style={{ fontSize: 20, fontWeight: 900, letterSpacing: '-0.03em', color: '#fff' }}>go360</span>
         </div>
 
         {/* Desktop links */}
@@ -58,21 +57,7 @@ export default function LandingNav({ onLogin }) {
             onMouseEnter={e => { e.target.style.transform = 'translateY(-2px)'; e.target.style.boxShadow = '0 8px 32px rgba(99,102,241,0.7)'; }}
             onMouseLeave={e => { e.target.style.transform = 'translateY(0)'; e.target.style.boxShadow = '0 4px 24px rgba(99,102,241,0.5)'; }}
           >
-            התחל בחינם →
-          </button>
-          <button onClick={onLogin} className="hidden md:inline-flex" style={{
-            padding: '10px 22px', borderRadius: 12,
-            background: 'rgba(255,255,255,0.06)',
-            color: '#fff', border: '1px solid rgba(255,255,255,0.15)',
-            fontSize: 14, fontWeight: 700,
-            cursor: 'pointer',
-            transition: 'all 0.2s ease', letterSpacing: '-0.01em',
-            backdropFilter: 'blur(10px)',
-          }}
-            onMouseEnter={e => { e.target.style.background = 'rgba(255,255,255,0.12)'; e.target.style.borderColor = 'rgba(255,255,255,0.3)'; }}
-            onMouseLeave={e => { e.target.style.background = 'rgba(255,255,255,0.06)'; e.target.style.borderColor = 'rgba(255,255,255,0.15)'; }}
-          >
-            התחברות
+            דבר איתנו →
           </button>
           <button onClick={() => setMobileOpen(!mobileOpen)} className="md:hidden" style={{ background: 'none', border: 'none', color: '#fff', cursor: 'pointer', padding: 8 }}>
             {mobileOpen ? <X size={22} /> : <Menu size={22} />}
@@ -88,10 +73,7 @@ export default function LandingNav({ onLogin }) {
               <a key={l.href} href={l.href} onClick={() => setMobileOpen(false)} style={{ color: 'rgba(255,255,255,0.8)', fontSize: 16, fontWeight: 600, textDecoration: 'none' }}>{l.label}</a>
             ))}
             <button onClick={onLogin} style={{ marginTop: 8, padding: '12px', borderRadius: 12, background: 'linear-gradient(135deg, #6366f1, #a855f7)', color: '#fff', border: 'none', fontSize: 15, fontWeight: 800, cursor: 'pointer' }}>
-              התחל בחינם →
-            </button>
-            <button onClick={onLogin} style={{ padding: '12px', borderRadius: 12, background: 'rgba(255,255,255,0.06)', color: '#fff', border: '1px solid rgba(255,255,255,0.15)', fontSize: 15, fontWeight: 700, cursor: 'pointer' }}>
-              התחברות
+              דבר איתנו →
             </button>
           </div>
         </div>

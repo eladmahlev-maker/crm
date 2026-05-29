@@ -3,7 +3,6 @@ import LandingHero from '@/components/platform-landing/LandingHero';
 import LandingLogos from '@/components/platform-landing/LandingLogos';
 import LandingFeatures from '@/components/platform-landing/LandingFeatures';
 import LandingStats from '@/components/platform-landing/LandingStats';
-import LandingPricing from '@/components/platform-landing/LandingPricing';
 import LandingTestimonials from '@/components/platform-landing/LandingTestimonials';
 import LandingFAQ from '@/components/platform-landing/LandingFAQ';
 import LandingCTA from '@/components/platform-landing/LandingCTA';
@@ -12,7 +11,8 @@ import LandingNav from '@/components/platform-landing/LandingNav';
 
 export default function PlatformLanding() {
   const handleLogin = () => {
-    base44.auth.redirectToLogin('/');
+    // CTA פונה ליצירת קשר/הזמנת המערכת — לא להתחברות
+    window.location.href = '#contact';
   };
 
   return (
@@ -35,7 +35,6 @@ export default function PlatformLanding() {
       <LandingStats />
       <LandingFeatures />
       <LandingTestimonials />
-      <LandingPricing />
       <LandingFAQ />
       <LandingCTA onLogin={handleLogin} />
       <LandingFooter />

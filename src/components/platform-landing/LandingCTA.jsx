@@ -22,7 +22,7 @@ export default function LandingCTA({ onLogin }) {
         </h2>
 
         <p style={{ fontSize: 17, color: 'rgba(255,255,255,0.5)', lineHeight: 1.7, marginBottom: 40, maxWidth: 520, marginInline: 'auto' }}>
-          הצטרף לאלפי עסקים שכבר בנו את הנוכחות הדיגיטלית שלהם עם WiserPage. 14 יום חינם, ללא כרטיס אשראי.
+          קבל מערכת מלאה מותאמת אישית לעסק שלך — אתר, דפי נחיתה, קורסים, CRM וכל מה שצריך.
         </p>
 
         <button onClick={onLogin} style={{
@@ -38,12 +38,12 @@ export default function LandingCTA({ onLogin }) {
           onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-4px) scale(1.03)'; e.currentTarget.style.boxShadow = '0 0 0 1px rgba(99,102,241,0.5), 0 28px 90px rgba(99,102,241,0.7), inset 0 1px 0 rgba(255,255,255,0.2)'; }}
           onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0) scale(1)'; e.currentTarget.style.boxShadow = '0 0 0 1px rgba(99,102,241,0.3), 0 20px 80px rgba(99,102,241,0.5), inset 0 1px 0 rgba(255,255,255,0.15)'; }}
         >
-          צור חשבון חינם עכשיו
+          קבל הצעת מחיר אישית
           <ArrowLeft size={20} />
         </button>
 
         <div style={{ display: 'flex', justifyContent: 'center', gap: 28, marginTop: 28, flexWrap: 'wrap' }}>
-          {['✓ 14 יום חינם', '✓ ללא כרטיס אשראי', '✓ ביטול בכל עת', '✓ תמיכה בעברית'].map(t => (
+          {['✓ התאמה אישית', '✓ הקמה מהירה', '✓ דומיין משלך', '✓ תמיכה בעברית'].map(t => (
             <span key={t} style={{ fontSize: 13, color: 'rgba(255,255,255,0.35)', fontWeight: 600 }}>{t}</span>
           ))}
         </div>

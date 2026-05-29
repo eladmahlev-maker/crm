@@ -2,12 +2,12 @@ import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard, Users, FileText, Calendar,
-  BarChart3, Settings, Zap, Target, CheckSquare, LogOut, Globe, Menu, X, ShieldCheck, GraduationCap, ShoppingBag, MailOpen, Link2, Mail, DollarSign, ListChecks
+  BarChart3, Settings, Zap, Target, CheckSquare, LogOut, Globe, Menu, X, ShieldCheck, GraduationCap, ShoppingBag, MailOpen, Link2, Mail
 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 
 const navItems = [
-  { path: '/', icon: LayoutDashboard, label: 'דשבורד' },
+  { path: '/dashboard', icon: LayoutDashboard, label: 'דשבורד' },
   { path: '/leads', icon: Users, label: 'לידים' },
   { path: '/tasks', icon: CheckSquare, label: 'משימות' },
   { path: '/content', icon: Calendar, label: 'תוכן & לו"ז' },
@@ -21,8 +21,6 @@ const navItems = [
   { path: '/mailing-lists', icon: Mail, label: 'רשימות תפוצה' },
   { path: '/bio-pages', icon: Link2, label: 'דפי ביו' },
   { path: '/automation', icon: Zap, label: 'אוטומציות' },
-  { path: '/pricing-manager', icon: DollarSign, label: 'מחירונים (דף הבית)' },
-  { path: '/feature-manager', icon: ListChecks, label: 'ניהול פיצ\'רים' },
   { path: '/settings', icon: Settings, label: 'הגדרות' },
 ];
 
@@ -84,12 +82,12 @@ function NavContent({ onLinkClick }) {
       <div className="px-3 py-4 space-y-0.5">
         {isAdmin && (
           <Link
-            to="/admin"
+            to="/admin-panel"
             onClick={onLinkClick}
             className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition-all duration-150 group cursor-pointer ${
-              location.pathname === '/admin' ? 'text-white' : 'text-amber-400/70 hover:text-amber-300 hover:bg-white/6'
+              location.pathname === '/admin-panel' ? 'text-white' : 'text-amber-400/70 hover:text-amber-300 hover:bg-white/6'
             }`}
-            style={location.pathname === '/admin' ? { background: 'rgba(255,200,0,0.1)', boxShadow: 'inset 0 0 0 1px rgba(255,200,0,0.12)' } : {}}
+            style={location.pathname === '/admin-panel' ? { background: 'rgba(255,200,0,0.1)', boxShadow: 'inset 0 0 0 1px rgba(255,200,0,0.12)' } : {}}
           >
             <ShieldCheck className="w-4 h-4 flex-shrink-0 text-amber-400" strokeWidth={1.75} />
             <span className="font-medium text-sm">ניהול אדמין</span>

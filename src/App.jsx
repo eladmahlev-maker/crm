@@ -7,7 +7,7 @@ import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import AppLayout from '@/components/layout/AppLayout';
 
-// Pages
+// Admin pages
 import Dashboard from '@/pages/Dashboard';
 import Leads from '@/pages/Leads';
 import Tasks from '@/pages/Tasks';
@@ -17,36 +17,60 @@ import Campaigns from '@/pages/Campaigns';
 import Reports from '@/pages/Reports';
 import Automation from '@/pages/Automation';
 import Settings from '@/pages/Settings';
-import LandingPagePreview from '@/pages/LandingPagePreview';
 import Websites from '@/pages/Websites';
 import WebsiteBuilder from '@/pages/WebsiteBuilder';
-import WebsitePreview from '@/pages/WebsitePreview';
-import BlogPostPreview from '@/pages/BlogPostPreview';
 import AdminDashboard from '@/pages/AdminDashboard';
 import Courses from '@/pages/Courses';
 import Store from '@/pages/Store';
 import EmailCampaigns from '@/pages/EmailCampaigns';
 import BioPages from '@/pages/BioPages';
 import BioBuilder from '@/pages/BioBuilder';
-import BioPublic from '@/pages/BioPublic';
-import CourseRegistrationPreview from '@/pages/CourseRegistrationPreview';
-import PlatformLanding from '@/pages/PlatformLanding';
 import MailingLists from '@/pages/MailingLists';
+import AdminLogin from '@/pages/AdminLogin';
+
+// Public/Preview pages
+import LandingPagePreview from '@/pages/LandingPagePreview';
+import WebsitePreview from '@/pages/WebsitePreview';
+import BlogPostPreview from '@/pages/BlogPostPreview';
+import CourseRegistrationPreview from '@/pages/CourseRegistrationPreview';
+import BioPublic from '@/pages/BioPublic';
+import PlatformLanding from '@/pages/PlatformLanding';
 import PrivacyPolicy from '@/pages/PrivacyPolicy';
-import PricingManager from '@/pages/PricingManager';
-import FeatureManager from '@/pages/FeatureManager';
+import PublicWebsite from '@/pages/PublicWebsite';
+import PublicLandingPage from '@/pages/PublicLandingPage';
+import PublicCoursePage from '@/pages/PublicCoursePage';
+
+const RESERVED_PATHS = new Set([
+  'admin', 'dashboard', 'leads', 'tasks', 'content', 'landing-pages',
+  'websites', 'campaigns', 'reports', 'automation', 'settings',
+  'courses', 'store', 'email-campaigns', 'mailing-lists', 'bio-pages',
+  'bio-builder', 'bio', 'website-builder', 'website-preview',
+  'landing-page-preview', 'blog-post-preview', 'course-registration-preview',
+  'go360', 'welcome', 'privacy-policy',
+]);
+
+// Smart slug router for /:slug - skips reserved paths
+function SlugRouter() {
+  const slug = window.location.pathname.replace(/^\//, '').split('/')[0];
+  if (RESERVED_PATHS.has(slug)) return <PageNotFound />;
+  return <PublicLandingPage />;
+}
 
 const PublicRoutes = () => (
   <Routes>
-    <Route path="/" element={<PlatformLanding />} />
+    <Route path="/" element={<PublicWebsite />} />
+    <Route path="/admin" element={<AdminLogin />} />
+    <Route path="/go360" element={<PlatformLanding />} />
     <Route path="/welcome" element={<PlatformLanding />} />
-    <Route path="/bio/:username" element={<BioPublic />} />
     <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+    <Route path="/bio/:username" element={<BioPublic />} />
+    <Route path="/courses/:slug" element={<PublicCoursePage />} />
     <Route path="/landing-page-preview" element={<LandingPagePreview />} />
     <Route path="/website-preview" element={<WebsitePreview />} />
     <Route path="/blog-post-preview" element={<BlogPostPreview />} />
     <Route path="/course-registration-preview" element={<CourseRegistrationPreview />} />
-    <Route path="*" element={<PlatformLanding />} />
+    <Route path="/:slug" element={<SlugRouter />} />
+    <Route path="*" element={<PageNotFound />} />
   </Routes>
 );
 
@@ -68,15 +92,17 @@ const AuthenticatedApp = () => {
     return <UserNotRegisteredError />;
   }
 
-  // If not authenticated — show landing page (no auto-redirect to login)
+  // Not authenticated → public routes only
   if (!isAuthenticated || authError?.type === 'auth_required') {
     return <PublicRoutes />;
   }
 
+  // Authenticated → admin panel + public routes
   return (
     <Routes>
+      {/* Admin panel */}
       <Route element={<AppLayout />}>
-        <Route path="/" element={<Dashboard />} />
+        <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/leads" element={<Leads />} />
         <Route path="/tasks" element={<Tasks />} />
         <Route path="/content" element={<ContentPlanner />} />
@@ -86,24 +112,31 @@ const AuthenticatedApp = () => {
         <Route path="/reports" element={<Reports />} />
         <Route path="/automation" element={<Automation />} />
         <Route path="/settings" element={<Settings />} />
-        <Route path="/admin" element={<AdminDashboard />} />
-        <Route path="/pricing-manager" element={<PricingManager />} />
-        <Route path="/feature-manager" element={<FeatureManager />} />
+        <Route path="/admin-panel" element={<AdminDashboard />} />
         <Route path="/courses" element={<Courses />} />
         <Route path="/store" element={<Store />} />
         <Route path="/email-campaigns" element={<EmailCampaigns />} />
         <Route path="/mailing-lists" element={<MailingLists />} />
         <Route path="/bio-pages" element={<BioPages />} />
       </Route>
+
+      {/* Builder/editor full-screen */}
       <Route path="/bio-builder" element={<BioBuilder />} />
-      <Route path="/bio/:username" element={<BioPublic />} />
-      <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-      <Route path="/landing-page-preview" element={<LandingPagePreview />} />
       <Route path="/website-builder" element={<WebsiteBuilder />} />
+
+      {/* Public/preview pages — still accessible when logged in */}
+      <Route path="/" element={<PublicWebsite />} />
+      <Route path="/admin" element={<AdminLogin />} />
+      <Route path="/go360" element={<PlatformLanding />} />
+      <Route path="/welcome" element={<PlatformLanding />} />
+      <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+      <Route path="/bio/:username" element={<BioPublic />} />
+      <Route path="/courses/:slug" element={<PublicCoursePage />} />
+      <Route path="/landing-page-preview" element={<LandingPagePreview />} />
       <Route path="/website-preview" element={<WebsitePreview />} />
       <Route path="/blog-post-preview" element={<BlogPostPreview />} />
       <Route path="/course-registration-preview" element={<CourseRegistrationPreview />} />
-      <Route path="/welcome" element={<PlatformLanding />} />
+      <Route path="/:slug" element={<SlugRouter />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );

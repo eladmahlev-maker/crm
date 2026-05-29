@@ -22,7 +22,7 @@ export default function LandingHero({ onLogin }) {
           animation: 'pl-fade-up 0.6s ease-out both',
         }}>
           <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#6366f1', boxShadow: '0 0 10px #6366f1' }} />
-          <span style={{ fontSize: 13, fontWeight: 700, color: '#a5b4fc', letterSpacing: '0.04em' }}>הפלטפורמה #1 לשיווק דיגיטלי בישראל</span>
+          <span style={{ fontSize: 13, fontWeight: 700, color: '#a5b4fc', letterSpacing: '0.04em' }}>go360 — מערכת מלאה לניהול העסק</span>
         </div>
 
         {/* Headline */}
@@ -33,9 +33,9 @@ export default function LandingHero({ onLogin }) {
           WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
           animation: 'pl-fade-up 0.6s ease-out 0.1s both',
         }}>
-          כל מה שצריך לבנות<br />
+          רוצה מערכת מלאה<br />
           <span style={{ background: 'linear-gradient(135deg, #6366f1, #a855f7, #ec4899)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
-            עסק דיגיטלי מנצח
+            לניהול העסק בהתאמה אישית?
           </span>
         </h1>
 
@@ -45,8 +45,8 @@ export default function LandingHero({ onLogin }) {
           maxWidth: 620, margin: '0 auto 48px', fontWeight: 400,
           animation: 'pl-fade-up 0.6s ease-out 0.2s both',
         }}>
-          דפי נחיתה, אתרים, חנות דיגיטלית, קורסים, CRM, דיוור ואוטומציות — הכל במקום אחד.
-          <br />בלי קוד. בלי סוכנויות. בלי כאב ראש.
+          אתר, דפי נחיתה, קורסים, CRM, דיוור ואוטומציות — מערכת אחת מותאמת אישית לעסק שלך.
+          <br />הכל בדומיין שלך. בלי חודשי המתנה. בלי כאב ראש.
         </p>
 
         {/* CTAs */}
@@ -63,7 +63,7 @@ export default function LandingHero({ onLogin }) {
             onMouseEnter={e => { e.currentTarget.style.transform = 'translateY(-4px) scale(1.02)'; e.currentTarget.style.boxShadow = '0 0 0 1px rgba(99,102,241,0.5), 0 24px 70px rgba(99,102,241,0.6), inset 0 1px 0 rgba(255,255,255,0.2)'; }}
             onMouseLeave={e => { e.currentTarget.style.transform = 'translateY(0) scale(1)'; e.currentTarget.style.boxShadow = '0 0 0 1px rgba(99,102,241,0.3), 0 16px 60px rgba(99,102,241,0.45), inset 0 1px 0 rgba(255,255,255,0.15)'; }}
           >
-            התחל ב-14 יום חינם
+            דבר איתנו עכשיו
             <ArrowLeft size={18} />
           </button>
 
@@ -85,7 +85,7 @@ export default function LandingHero({ onLogin }) {
 
         {/* Trust line */}
         <div style={{ display: 'flex', justifyContent: 'center', gap: 24, marginTop: 32, flexWrap: 'wrap', animation: 'pl-fade-up 0.6s ease-out 0.4s both' }}>
-          {['✓ ללא כרטיס אשראי', '✓ 14 יום חינם', '✓ ביטול בכל עת'].map(t => (
+          {['✓ התאמה אישית מלאה', '✓ דומיין משלך', '✓ הקמה מהירה'].map(t => (
             <span key={t} style={{ fontSize: 13, color: 'rgba(255,255,255,0.35)', fontWeight: 600 }}>{t}</span>
           ))}
         </div>

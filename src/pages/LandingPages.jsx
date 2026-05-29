@@ -45,6 +45,7 @@ const DEFAULT_DESIGN = {
 
 const DEFAULT_FORM = {
   name: '',
+  slug: '',
   template: 'vsl',
   headline: '',
   subheadline: '',
@@ -54,6 +55,11 @@ const DEFAULT_FORM = {
   blocks: [],
   mailing_list_ids: [],
 };
+
+const slugify = (s) => (s || '').toString().trim().toLowerCase()
+  .replace(/[\u0590-\u05FF]/g, c => c) // keep Hebrew
+  .replace(/\s+/g, '-')
+  .replace(/[^\w\u0590-\u05FF-]/g, '');
 
 export default function LandingPages() {
   const [pages, setPages] = useState([]);
@@ -82,7 +88,7 @@ export default function LandingPages() {
 
   const savePage = async () => {
     if (!form.name.trim()) return;
-    const payload = { ...form };
+    const payload = { ...form, slug: slugify(form.slug || form.name) };
     if (selectedPage) {
       await base44.entities.LandingPage.update(selectedPage.id, payload);
       toast({ title: 'דף עודכן בהצלחה' });
@@ -118,6 +124,7 @@ export default function LandingPages() {
     setSelectedPage(page);
     setForm({
       name: page.name || '',
+      slug: page.slug || '',
       template: page.template || 'vsl',
       headline: page.headline || '',
       subheadline: page.subheadline || '',
@@ -291,6 +298,19 @@ export default function LandingPages() {
                   <div>
                     <Label className="text-xs text-muted-foreground">שם הדף *</Label>
                     <Input value={form.name} onChange={e => setForm({...form, name: e.target.value})} placeholder="שם לזיהוי פנימי" className="mt-1 h-8 text-sm" />
+                  </div>
+                  <div>
+                    <Label className="text-xs text-muted-foreground">נתיב URL (slug)</Label>
+                    <Input
+                      value={form.slug}
+                      onChange={e => setForm({...form, slug: e.target.value})}
+                      placeholder={slugify(form.name) || 'my-page'}
+                      className="mt-1 h-8 text-sm"
+                      dir="ltr"
+                    />
+                    <p className="text-[10px] text-muted-foreground mt-1">
+                      הדף יהיה זמין בכתובת: <span className="font-mono">/{form.slug || slugify(form.name) || 'my-page'}</span>
+                    </p>
                   </div>
                   <div>
                     <Label className="text-xs text-muted-foreground">תבנית</Label>
