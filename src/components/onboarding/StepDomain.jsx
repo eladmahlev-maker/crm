@@ -18,9 +18,16 @@ export default function StepDomain({ onNext, onBack, onSkip }) {
   useEffect(() => {
     (async () => {
       const profiles = await base44.entities.BusinessProfile.list();
+      // Try to auto-detect the app's domain from the current browser URL
+      const currentHost = typeof window !== 'undefined' ? window.location.hostname : '';
+      const isBase44Preview = currentHost.includes('base44.app') || currentHost === 'localhost';
+      const autoDetected = !isBase44Preview ? currentHost.replace(/^www\./, '') : '';
+
       if (profiles?.[0]) {
         setProfileId(profiles[0].id);
-        setDomain(profiles[0].primary_domain || '');
+        setDomain(profiles[0].primary_domain || autoDetected || '');
+      } else if (autoDetected) {
+        setDomain(autoDetected);
       }
       setLoading(false);
     })();
@@ -92,7 +99,24 @@ export default function StepDomain({ onNext, onBack, onSkip }) {
         <p className="text-xs text-muted-foreground mt-2">
           ללא https:// וללא www — לדוגמה: <strong>eladmahlev.com</strong>
         </p>
+        {domain && (
+          <p className="text-xs text-emerald-600 mt-2 flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            זוהה אוטומטית מהאפליקציה שלך
+          </p>
+        )}
       </div>
+
+      {/* Admin access tip */}
+      {cleanDomain && (
+        <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 mb-4">
+          <p className="text-xs font-bold text-emerald-900 mb-1">🔐 גישה לניהול המערכת</p>
+          <p className="text-xs text-emerald-800">
+            תוכל תמיד להתחבר ולנהל את המערכת דרך:{' '}
+            <code className="bg-white px-2 py-0.5 rounded font-mono" dir="ltr">{cleanDomain}/admin</code>
+          </p>
+        </div>
+      )}
 
       {/* Link structure preview */}
       {cleanDomain && (

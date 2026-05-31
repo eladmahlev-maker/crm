@@ -4,18 +4,32 @@ import { base44 } from '@/api/base44Client';
 
 /**
  * האתר הראשי של העסק - מוצג ב-mydomain.com/
- * מציג את האתר הראשון שפורסם, או נופל בחזרה לדף הנחיתה של הפלטפורמה.
+ * עדיפות: 1) אתר מפורסם של הלקוח 2) אתר טיוטה של הלקוח 3) דף הנחיתה של הפלטפורמה (רק אם אין שום אתר).
  */
 export default function PublicWebsite() {
-  const [websiteId, setWebsiteId] = useState(null);
+  const [target, setTarget] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    base44.entities.Website.filter({ is_published: true }, '-created_date', 1).then(sites => {
-      if (sites && sites[0]) setWebsiteId(sites[0].id);
-      else setWebsiteId('none');
+    (async () => {
+      // Try published first
+      const published = await base44.entities.Website.filter({ is_published: true }, '-created_date', 1);
+      if (published?.[0]) {
+        setTarget(`/website-preview?id=${published[0].id}`);
+        setLoading(false);
+        return;
+      }
+      // Then any website (even draft)
+      const any = await base44.entities.Website.list('-created_date', 1);
+      if (any?.[0]) {
+        setTarget(`/website-preview?id=${any[0].id}`);
+        setLoading(false);
+        return;
+      }
+      // No website at all → platform landing
+      setTarget('/go360');
       setLoading(false);
-    });
+    })();
   }, []);
 
   if (loading) {
@@ -27,10 +41,5 @@ export default function PublicWebsite() {
     );
   }
 
-  // No published website → fall back to platform landing
-  if (websiteId === 'none') {
-    return <Navigate to="/go360" replace />;
-  }
-
-  return <Navigate to={`/website-preview?id=${websiteId}`} replace />;
+  return <Navigate to={target} replace />;
 }
