@@ -31,6 +31,7 @@ import PlanSelection from '@/pages/PlanSelection';
 import PlanManager from '@/pages/PlanManager';
 import Forms from '@/pages/Forms';
 import PublicForm from '@/pages/PublicForm';
+import Onboarding from '@/pages/Onboarding';
 
 // Public/Preview pages
 import LandingPagePreview from '@/pages/LandingPagePreview';
@@ -50,7 +51,7 @@ const RESERVED_PATHS = new Set([
   'courses', 'store', 'email-campaigns', 'mailing-lists', 'bio-pages',
   'bio-builder', 'bio', 'website-builder', 'website-preview',
   'landing-page-preview', 'blog-post-preview', 'course-registration-preview',
-  'go360', 'welcome', 'privacy-policy', 'forms', 'form',
+  'go360', 'welcome', 'privacy-policy', 'forms', 'form', 'onboarding',
 ]);
 
 // Smart slug router for /:slug - skips reserved paths
@@ -127,6 +128,9 @@ const AuthenticatedApp = () => {
         <Route path="/bio-pages" element={<BioPages />} />
         <Route path="/forms" element={<Forms />} />
       </Route>
+
+      {/* Onboarding wizard - full-screen */}
+      <Route path="/onboarding" element={<Onboarding />} />
 
       {/* Builder/editor full-screen */}
       <Route path="/bio-builder" element={<BioBuilder />} />
