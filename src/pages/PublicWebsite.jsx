@@ -26,8 +26,8 @@ export default function PublicWebsite() {
         setLoading(false);
         return;
       }
-      // No website at all → platform landing
-      setTarget('/go360');
+      // No website yet → send to admin login so the client can build one
+      setTarget('/admin');
       setLoading(false);
     })();
   }, []);
