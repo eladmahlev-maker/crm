@@ -2,9 +2,9 @@ import { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
 import BlockRenderer from '@/components/website-builder/BlockRenderer';
 
-export default function WebsitePreview() {
+export default function WebsitePreview({ websiteId: websiteIdProp } = {}) {
   const params = new URLSearchParams(window.location.search);
-  const websiteId = params.get('id');
+  const websiteId = websiteIdProp || params.get('id');
   const pageId = params.get('page');
 
   const [website, setWebsite] = useState(null);

@@ -1,24 +1,25 @@
 import { useState, useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
+import WebsitePreview from './WebsitePreview';
 
 /**
  * האתר הראשי של העסק - מוצג ב-mydomain.com/
- * עדיפות: 1) אתר מפורסם של הלקוח 2) אתר טיוטה של הלקוח 3) דף הנחיתה של הפלטפורמה (רק אם אין שום אתר).
+ * אם יש אתר מפורסם - מציג אותו ישירות (בלי redirect ל-/website-preview).
+ * אחרת - מפנה ל-/admin.
  */
 export default function PublicWebsite() {
-  const [target, setTarget] = useState(null);
+  const [websiteId, setWebsiteId] = useState(null);
+  const [noWebsite, setNoWebsite] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     (async () => {
-      // Show published website if exists
       const published = await base44.entities.Website.filter({ is_published: true }, '-created_date', 1);
       if (published?.[0]) {
-        setTarget(`/website-preview?id=${published[0].id}`);
+        setWebsiteId(published[0].id);
       } else {
-        // No published website → admin login
-        setTarget('/admin');
+        setNoWebsite(true);
       }
       setLoading(false);
     })();
@@ -33,5 +34,10 @@ export default function PublicWebsite() {
     );
   }
 
-  return <Navigate to={target} replace />;
+  if (noWebsite) {
+    return <Navigate to="/admin" replace />;
+  }
+
+  // Render the website inline at the root URL (no redirect, no ?id= in the URL)
+  return <WebsitePreview websiteId={websiteId} />;
 }
