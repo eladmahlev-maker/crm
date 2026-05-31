@@ -12,22 +12,14 @@ export default function PublicWebsite() {
 
   useEffect(() => {
     (async () => {
-      // Try published first
+      // Show published website if exists
       const published = await base44.entities.Website.filter({ is_published: true }, '-created_date', 1);
       if (published?.[0]) {
         setTarget(`/website-preview?id=${published[0].id}`);
-        setLoading(false);
-        return;
+      } else {
+        // No published website → admin login
+        setTarget('/admin');
       }
-      // Then any website (even draft)
-      const any = await base44.entities.Website.list('-created_date', 1);
-      if (any?.[0]) {
-        setTarget(`/website-preview?id=${any[0].id}`);
-        setLoading(false);
-        return;
-      }
-      // No website yet → send to admin login so the client can build one
-      setTarget('/admin');
       setLoading(false);
     })();
   }, []);
