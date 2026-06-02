@@ -20,7 +20,7 @@ import SchemaGeneratorPanel from '@/components/website-builder/SchemaGeneratorPa
 import SitemapPanel from '@/components/website-builder/SitemapPanel';
 import CityPagesPanel from '@/components/website-builder/CityPagesPanel';
 import LLMsTxtPanel from '@/components/website-builder/LLMsTxtPanel';
-import { ensureFontLoaded } from '@/lib/typography';
+import { ensureFontLoaded, buildTypographySpacingCss } from '@/lib/typography';
 
 const DEFAULT_DESIGN = {
   bgColor: '#050818', bgColor2: '#1e1b4b', accentColor: '#6366f1',
@@ -335,8 +335,12 @@ export default function WebsiteBuilder() {
         <div className="flex-1 bg-gray-950 overflow-auto flex justify-center p-4">
           <div
             style={{ width: viewWidths[viewMode], transition: 'width 0.3s ease', minHeight: '100%' }}
-            className="bg-white shadow-2xl"
+            className="bg-white shadow-2xl wb-canvas-root"
           >
+            {(() => {
+              const css = buildTypographySpacingCss('.wb-canvas-root', design.letterSpacing, design.lineHeight);
+              return css ? <style>{css}</style> : null;
+            })()}
             {blocks.length === 0 && (
               <div className="h-96 flex flex-col items-center justify-center text-gray-400 border-2 border-dashed border-gray-200">
                 <Layout className="w-12 h-12 mb-3 opacity-30" />

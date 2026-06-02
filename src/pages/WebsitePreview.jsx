@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
 import BlockRenderer from '@/components/website-builder/BlockRenderer';
+import { buildTypographySpacingCss } from '@/lib/typography';
 
 export default function WebsitePreview({ websiteId: websiteIdProp } = {}) {
   const params = new URLSearchParams(window.location.search);
@@ -78,8 +79,11 @@ export default function WebsitePreview({ websiteId: websiteIdProp } = {}) {
     setTimeout(() => setPopup(p => ({ ...p, visible: false })), 2000);
   };
 
+  const spacingCss = buildTypographySpacingCss('.wb-site-root', design.letterSpacing, design.lineHeight);
+
   return (
-    <div dir="rtl" style={{ fontFamily: `'${font}', sans-serif`, background: design.lightBg || '#fff', minHeight: '100vh', overflowX: 'hidden', maxWidth: '100vw' }}>
+    <div dir="rtl" className="wb-site-root" style={{ fontFamily: `'${font}', sans-serif`, background: design.lightBg || '#fff', minHeight: '100vh', overflowX: 'hidden', maxWidth: '100vw' }}>
+      {spacingCss && <style>{spacingCss}</style>}
       {/* Performance: preconnect */}
       <link rel="preconnect" href="https://fonts.googleapis.com" />
       <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

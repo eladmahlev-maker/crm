@@ -127,6 +127,18 @@ export function scaleFontSize(value, factor) {
   return value;
 }
 
+// Build a CSS rule that applies letter-spacing & line-height to all text elements
+// inside a scoped wrapper. Uses !important to override inline styles set by individual blocks.
+// Returns an object suitable for <style>{css}</style>.
+export function buildTypographySpacingCss(scope, letterSpacing, lineHeight) {
+  const ls = letterSpacing !== undefined && letterSpacing !== null && letterSpacing !== 0
+    ? `letter-spacing: ${letterSpacing}em !important;` : '';
+  const lh = lineHeight !== undefined && lineHeight !== null && lineHeight !== 1.4
+    ? `line-height: ${lineHeight} !important;` : '';
+  if (!ls && !lh) return '';
+  return `${scope} h1, ${scope} h2, ${scope} h3, ${scope} h4, ${scope} h5, ${scope} h6, ${scope} p, ${scope} span, ${scope} a, ${scope} li, ${scope} blockquote, ${scope} div { ${ls} ${lh} }`;
+}
+
 // Inject a Google Fonts link tag for the requested font (no-op if already present)
 export function ensureFontLoaded(fontName) {
   if (typeof document === 'undefined') return;
