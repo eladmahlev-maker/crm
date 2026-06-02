@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
-import { Plus, Eye, Save, Settings, Layout, Globe, ChevronLeft, FileText, Smartphone, Monitor, Tablet, BookOpen, Search, BarChart2, MessageCircle, ShoppingCart, Code, Map, MapPin, Bot } from 'lucide-react';
+import { Plus, Eye, Save, Settings, Layout, Globe, ChevronLeft, FileText, Smartphone, Monitor, Tablet, BookOpen, Search, BarChart2, MessageCircle, ShoppingCart, Code, Map, MapPin, Bot, Rocket, CheckCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -40,6 +40,7 @@ export default function WebsiteBuilder() {
   const [blocks, setBlocks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [publishing, setPublishing] = useState(false);
   const [selectedBlockId, setSelectedBlockId] = useState(null);
   const [editingBlock, setEditingBlock] = useState(null);
   const [viewMode, setViewMode] = useState('desktop'); // desktop | tablet | mobile
@@ -79,6 +80,28 @@ export default function WebsiteBuilder() {
     setActivePage(p => ({ ...p, blocks }));
     toast({ title: 'הדף נשמר בהצלחה' });
     setSaving(false);
+  };
+
+  const togglePublish = async () => {
+    if (!website) return;
+    setPublishing(true);
+    const newStatus = !website.is_published;
+    // Save current page blocks first
+    if (activePage) {
+      await base44.entities.Page.update(activePage.id, { blocks, is_published: newStatus });
+      setActivePage(p => ({ ...p, blocks, is_published: newStatus }));
+    }
+    // Publish/unpublish all pages of the website
+    const allPages = await base44.entities.Page.filter({ website_id: websiteId });
+    await Promise.all(allPages.map(p => base44.entities.Page.update(p.id, { is_published: newStatus })));
+    // Update website
+    await base44.entities.Website.update(websiteId, { is_published: newStatus });
+    setWebsite(w => ({ ...w, is_published: newStatus }));
+    toast({
+      title: newStatus ? '🎉 האתר פורסם בהצלחה!' : 'האתר הוסר מהפרסום',
+      description: newStatus ? 'האתר זמין כעת בדומיין שלך' : 'האתר חזר למצב טיוטה',
+    });
+    setPublishing(false);
   };
 
   const addBlock = (blockData) => {
@@ -189,10 +212,21 @@ export default function WebsiteBuilder() {
           <Eye className="w-3.5 h-3.5" />
           תצוגה מקדימה
         </Button>
-        <Button size="sm" onClick={saveCurrentPage} disabled={saving} className="gap-1.5 h-7 text-xs px-3" style={{ background: 'linear-gradient(135deg, #6366f1, #a855f7)' }}>
+        <Button size="sm" onClick={saveCurrentPage} disabled={saving} variant="ghost" className="gap-1.5 h-7 text-xs px-3 text-gray-300 hover:text-white">
           <Save className="w-3.5 h-3.5" />
           {saving ? 'שומר...' : 'שמור'}
         </Button>
+        {website?.is_published ? (
+          <Button size="sm" onClick={togglePublish} disabled={publishing} className="gap-1.5 h-7 text-xs px-3 bg-green-600 hover:bg-green-700 text-white">
+            <CheckCircle2 className="w-3.5 h-3.5" />
+            {publishing ? 'מעדכן...' : 'מפורסם'}
+          </Button>
+        ) : (
+          <Button size="sm" onClick={togglePublish} disabled={publishing} className="gap-1.5 h-7 text-xs px-3" style={{ background: 'linear-gradient(135deg, #6366f1, #a855f7)' }}>
+            <Rocket className="w-3.5 h-3.5" />
+            {publishing ? 'מפרסם...' : 'פרסם אתר'}
+          </Button>
+        )}
       </div>
 
       <div className="flex flex-1 overflow-hidden">
