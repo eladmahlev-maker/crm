@@ -5,7 +5,7 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FONT_OPTIONS, SCALE_OPTIONS, WEIGHT_OPTIONS, ensureFontLoaded } from '@/lib/typography';
+import { FONT_OPTIONS, SCALE_OPTIONS, WEIGHT_OPTIONS, LETTER_SPACING_OPTIONS, LINE_HEIGHT_OPTIONS, ensureFontLoaded } from '@/lib/typography';
 import { useEffect } from 'react';
 
 const COLOR_PRESETS = [
@@ -326,6 +326,26 @@ export default function DesignPanel({ design, onChange }) {
               <SelectTrigger className="mt-1 h-8 text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {WEIGHT_OPTIONS.map(w => <SelectItem key={w.value} value={String(w.value)}>{w.label}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <div>
+            <Label className="text-xs text-muted-foreground">רווח בין אותיות</Label>
+            <Select value={String(design.letterSpacing ?? 0)} onValueChange={v => update('letterSpacing', Number(v))}>
+              <SelectTrigger className="mt-1 h-8 text-xs"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {LETTER_SPACING_OPTIONS.map(l => <SelectItem key={l.value} value={String(l.value)}>{l.label}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label className="text-xs text-muted-foreground">גובה שורה</Label>
+            <Select value={String(design.lineHeight ?? 1.4)} onValueChange={v => update('lineHeight', Number(v))}>
+              <SelectTrigger className="mt-1 h-8 text-xs"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {LINE_HEIGHT_OPTIONS.map(l => <SelectItem key={l.value} value={String(l.value)}>{l.label}</SelectItem>)}
               </SelectContent>
             </Select>
           </div>

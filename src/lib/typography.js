@@ -52,6 +52,27 @@ export const WEIGHT_OPTIONS = [
   { value: 900, label: 'שחור (900)' },
 ];
 
+// Letter spacing (tracking) options — values in em
+export const LETTER_SPACING_OPTIONS = [
+  { value: -0.05, label: 'צפוף מאוד' },
+  { value: -0.025, label: 'צפוף' },
+  { value: 0, label: 'רגיל' },
+  { value: 0.025, label: 'מרווח' },
+  { value: 0.05, label: 'מרווח מאוד' },
+  { value: 0.1, label: 'רחב' },
+  { value: 0.15, label: 'רחב מאוד' },
+];
+
+// Line height options — unitless multipliers
+export const LINE_HEIGHT_OPTIONS = [
+  { value: 1.0, label: 'צמוד מאוד (1.0)' },
+  { value: 1.2, label: 'צמוד (1.2)' },
+  { value: 1.4, label: 'רגיל (1.4)' },
+  { value: 1.6, label: 'נוח (1.6)' },
+  { value: 1.8, label: 'מרווח (1.8)' },
+  { value: 2.0, label: 'מרווח מאוד (2.0)' },
+];
+
 // ────────────────────────────────────────────────────────────────
 // Resolve typography for a block — global design + per-block overrides
 // Returns: { font, scale, headingWeight, bodyWeight, scaleFactor, baseFont }
@@ -63,6 +84,8 @@ export function resolveTypography(design = {}, block = {}) {
   const scaleKey = t.scale || design.textScale || 'md';
   const headingWeight = t.headingWeight ?? design.headingWeight ?? 900;
   const bodyWeight = t.bodyWeight ?? design.bodyWeight ?? 400;
+  const letterSpacing = t.letterSpacing ?? design.letterSpacing ?? 0;
+  const lineHeight = t.lineHeight ?? design.lineHeight ?? 1.4;
 
   const scaleFactor = SCALE_OPTIONS.find(s => s.value === scaleKey)?.factor || 1.0;
 
@@ -71,6 +94,8 @@ export function resolveTypography(design = {}, block = {}) {
     scale: scaleKey,
     headingWeight,
     bodyWeight,
+    letterSpacing,
+    lineHeight,
     scaleFactor,
     baseFont: `'${font}', sans-serif`,
   };

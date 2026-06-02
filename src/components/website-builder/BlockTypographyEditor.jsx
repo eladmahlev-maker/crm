@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Type } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { FONT_OPTIONS, SCALE_OPTIONS, WEIGHT_OPTIONS, ensureFontLoaded } from '@/lib/typography';
+import { FONT_OPTIONS, SCALE_OPTIONS, WEIGHT_OPTIONS, LETTER_SPACING_OPTIONS, LINE_HEIGHT_OPTIONS, ensureFontLoaded } from '@/lib/typography';
 
 // Per-block typography overrides — empty values fall back to global design
 export default function BlockTypographyEditor({ value = {}, onChange }) {
@@ -81,6 +81,29 @@ export default function BlockTypographyEditor({ value = {}, onChange }) {
             <SelectContent>
               <SelectItem value="__inherit">— ירש —</SelectItem>
               {WEIGHT_OPTIONS.map(w => <SelectItem key={w.value} value={String(w.value)}>{w.label}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-2">
+        <div>
+          <Label className="text-[10px] text-muted-foreground mb-1 block">רווח בין אותיות</Label>
+          <Select value={String(value.letterSpacing ?? '__inherit')} onValueChange={v => update('letterSpacing', v === '__inherit' ? '' : Number(v))}>
+            <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="ירש" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__inherit">— ירש —</SelectItem>
+              {LETTER_SPACING_OPTIONS.map(l => <SelectItem key={l.value} value={String(l.value)}>{l.label}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+        <div>
+          <Label className="text-[10px] text-muted-foreground mb-1 block">גובה שורה</Label>
+          <Select value={String(value.lineHeight ?? '__inherit')} onValueChange={v => update('lineHeight', v === '__inherit' ? '' : Number(v))}>
+            <SelectTrigger className="h-8 text-xs"><SelectValue placeholder="ירש" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__inherit">— ירש —</SelectItem>
+              {LINE_HEIGHT_OPTIONS.map(l => <SelectItem key={l.value} value={String(l.value)}>{l.label}</SelectItem>)}
             </SelectContent>
           </Select>
         </div>
