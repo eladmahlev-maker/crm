@@ -1,11 +1,17 @@
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
 import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
-import UserNotRegisteredError from '@/components/UserNotRegisteredError';
+import ProtectedRoute from '@/components/ProtectedRoute';
 import AppLayout from '@/components/layout/AppLayout';
+
+// Auth pages
+import Login from '@/pages/Login';
+import Register from '@/pages/Register';
+import ForgotPassword from '@/pages/ForgotPassword';
+import ResetPassword from '@/pages/ResetPassword';
 
 // Admin pages
 import Dashboard from '@/pages/Dashboard';
@@ -53,6 +59,8 @@ const RESERVED_PATHS = new Set([
   'bio-builder', 'bio', 'website-builder', 'website-preview',
   'landing-page-preview', 'blog-post-preview', 'course-registration-preview',
   'go360', 'welcome', 'privacy-policy', 'forms', 'form', 'onboarding',
+  'login', 'register', 'forgot-password', 'reset-password',
+  'admin-panel', 'plan-selection', 'plan-manager', 'wireframe-wizard',
 ]);
 
 // Smart slug router for /:slug - skips reserved paths
@@ -62,27 +70,8 @@ function SlugRouter() {
   return <PublicLandingPage />;
 }
 
-const PublicRoutes = () => (
-  <Routes>
-    <Route path="/" element={<PublicWebsite />} />
-    <Route path="/admin" element={<AdminLogin />} />
-    <Route path="/go360" element={<PlatformLanding />} />
-    <Route path="/welcome" element={<PlatformLanding />} />
-    <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-    <Route path="/bio/:username" element={<BioPublic />} />
-    <Route path="/courses/:slug" element={<PublicCoursePage />} />
-    <Route path="/form/:slug" element={<PublicForm />} />
-    <Route path="/landing-page-preview" element={<LandingPagePreview />} />
-    <Route path="/website-preview" element={<WebsitePreview />} />
-    <Route path="/blog-post-preview" element={<BlogPostPreview />} />
-    <Route path="/course-registration-preview" element={<CourseRegistrationPreview />} />
-    <Route path="/:slug" element={<SlugRouter />} />
-    <Route path="*" element={<PageNotFound />} />
-  </Routes>
-);
-
-const AuthenticatedApp = () => {
-  const { isLoadingAuth, isLoadingPublicSettings, authError, isAuthenticated } = useAuth();
+const AppRoutes = () => {
+  const { isLoadingAuth, isLoadingPublicSettings, authError } = useAuth();
 
   if (isLoadingPublicSettings || isLoadingAuth) {
     return (
@@ -95,50 +84,26 @@ const AuthenticatedApp = () => {
     );
   }
 
+  // If app is private and user not registered, show the dedicated screen everywhere
   if (authError?.type === 'user_not_registered') {
-    return <UserNotRegisteredError />;
+    return (
+      <Routes>
+        <Route path="*" element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />} />
+      </Routes>
+    );
   }
 
-  // Not authenticated → public routes only
-  if (!isAuthenticated || authError?.type === 'auth_required') {
-    return <PublicRoutes />;
-  }
+  const loginRedirect = <Navigate to="/login" replace />;
 
-  // Authenticated → admin panel + public routes
   return (
     <Routes>
-      {/* Admin panel */}
-      <Route element={<AppLayout />}>
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/leads" element={<Leads />} />
-        <Route path="/tasks" element={<Tasks />} />
-        <Route path="/content" element={<ContentPlanner />} />
-        <Route path="/landing-pages" element={<LandingPages />} />
-        <Route path="/websites" element={<Websites />} />
-        <Route path="/campaigns" element={<Campaigns />} />
-        <Route path="/reports" element={<Reports />} />
-        <Route path="/automation" element={<Automation />} />
-        <Route path="/settings" element={<Settings />} />
-        <Route path="/admin-panel" element={<AdminDashboard />} />
-        <Route path="/plan-selection" element={<PlanSelection />} />
-        <Route path="/plan-manager" element={<PlanManager />} />
-        <Route path="/courses" element={<Courses />} />
-        <Route path="/store" element={<Store />} />
-        <Route path="/email-campaigns" element={<EmailCampaigns />} />
-        <Route path="/mailing-lists" element={<MailingLists />} />
-        <Route path="/bio-pages" element={<BioPages />} />
-        <Route path="/forms" element={<Forms />} />
-      </Route>
+      {/* Auth pages — public */}
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
 
-      {/* Onboarding wizard - full-screen */}
-      <Route path="/onboarding" element={<Onboarding />} />
-
-      {/* Builder/editor full-screen */}
-      <Route path="/bio-builder" element={<BioBuilder />} />
-      <Route path="/website-builder" element={<WebsiteBuilder />} />
-      <Route path="/wireframe-wizard" element={<WireframeWizard />} />
-
-      {/* Public/preview pages — still accessible when logged in */}
+      {/* Public pages */}
       <Route path="/" element={<PublicWebsite />} />
       <Route path="/admin" element={<AdminLogin />} />
       <Route path="/go360" element={<PlatformLanding />} />
@@ -151,6 +116,39 @@ const AuthenticatedApp = () => {
       <Route path="/website-preview" element={<WebsitePreview />} />
       <Route path="/blog-post-preview" element={<BlogPostPreview />} />
       <Route path="/course-registration-preview" element={<CourseRegistrationPreview />} />
+
+      {/* Protected admin panel routes */}
+      <Route element={<ProtectedRoute unauthenticatedElement={loginRedirect} />}>
+        <Route element={<AppLayout />}>
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/leads" element={<Leads />} />
+          <Route path="/tasks" element={<Tasks />} />
+          <Route path="/content" element={<ContentPlanner />} />
+          <Route path="/landing-pages" element={<LandingPages />} />
+          <Route path="/websites" element={<Websites />} />
+          <Route path="/campaigns" element={<Campaigns />} />
+          <Route path="/reports" element={<Reports />} />
+          <Route path="/automation" element={<Automation />} />
+          <Route path="/settings" element={<Settings />} />
+          <Route path="/admin-panel" element={<AdminDashboard />} />
+          <Route path="/plan-selection" element={<PlanSelection />} />
+          <Route path="/plan-manager" element={<PlanManager />} />
+          <Route path="/courses" element={<Courses />} />
+          <Route path="/store" element={<Store />} />
+          <Route path="/email-campaigns" element={<EmailCampaigns />} />
+          <Route path="/mailing-lists" element={<MailingLists />} />
+          <Route path="/bio-pages" element={<BioPages />} />
+          <Route path="/forms" element={<Forms />} />
+        </Route>
+
+        {/* Protected full-screen tools */}
+        <Route path="/onboarding" element={<Onboarding />} />
+        <Route path="/bio-builder" element={<BioBuilder />} />
+        <Route path="/website-builder" element={<WebsiteBuilder />} />
+        <Route path="/wireframe-wizard" element={<WireframeWizard />} />
+      </Route>
+
+      {/* Public slug fallback */}
       <Route path="/:slug" element={<SlugRouter />} />
       <Route path="*" element={<PageNotFound />} />
     </Routes>
@@ -162,7 +160,7 @@ function App() {
     <AuthProvider>
       <QueryClientProvider client={queryClientInstance}>
         <Router>
-          <AuthenticatedApp />
+          <AppRoutes />
         </Router>
         <Toaster />
       </QueryClientProvider>
