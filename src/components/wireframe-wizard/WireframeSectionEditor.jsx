@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Sparkles, Check, X, Loader2 } from 'lucide-react';
-import { getSectionDef } from './sectionCatalog.js';
+import { getSectionDef } from './sectionCatalog.jsx';
 
 export default function WireframeSectionEditor({ section, businessInfo, onSave, onCancel }) {
   const def = getSectionDef(section.id);

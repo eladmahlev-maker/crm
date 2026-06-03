@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Sparkles, Plus, Loader2, ArrowLeft, ArrowRight } from 'lucide-react';
-import { SECTION_TYPES, getSectionDef, getNextRecommended } from './sectionCatalog.js';
+import { SECTION_TYPES, getSectionDef, getNextRecommended } from './sectionCatalog.jsx';
 
 export default function WireframeSidebar({ sections, businessInfo, onAddSection, onStartDesign }) {
   const addedIds = sections.map(s => s.id);

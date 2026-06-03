@@ -1,4 +1,4 @@
-import { getSectionDef } from './sectionCatalog.js';
+import { getSectionDef } from './sectionCatalog.jsx';
 import { Trash2, Edit3, GripVertical, ArrowUp, ArrowDown } from 'lucide-react';
 
 // Renders a grayscale skeleton preview of the wireframe.

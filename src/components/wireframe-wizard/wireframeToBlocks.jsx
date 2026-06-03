@@ -144,10 +144,7 @@ export function buildBlocksFromSections(sections, businessInfo = {}) {
 
   const navTpl = getTemplateById('navbar_light');
   if (navTpl) {
-    blocks.push({
-      ...navTpl.defaultData,
-      brand: businessInfo.businessName || 'המותג שלך',
-    });
+    blocks.push({ ...navTpl.defaultData, brand: businessInfo.businessName || 'המותג שלך' });
   }
 
   for (const section of sections) {
@@ -156,10 +153,7 @@ export function buildBlocksFromSections(sections, businessInfo = {}) {
 
   const footerTpl = getTemplateById('footer_columns');
   if (footerTpl) {
-    blocks.push({
-      ...footerTpl.defaultData,
-      brand: businessInfo.businessName || 'המותג שלך',
-    });
+    blocks.push({ ...footerTpl.defaultData, brand: businessInfo.businessName || 'המותג שלך' });
   }
 
   return blocks;

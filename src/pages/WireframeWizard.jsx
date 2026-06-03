@@ -10,8 +10,8 @@ import WireframeSidebar from '@/components/wireframe-wizard/WireframeSidebar.jsx
 import WireframePreview from '@/components/wireframe-wizard/WireframePreview.jsx';
 import WireframeSectionEditor from '@/components/wireframe-wizard/WireframeSectionEditor.jsx';
 import WireframeDesignStep from '@/components/wireframe-wizard/WireframeDesignStep.jsx';
-import { getSectionDef } from '@/components/wireframe-wizard/sectionCatalog.js';
-import { buildBlocksFromSections } from '@/components/wireframe-wizard/wireframeToBlocks.js';
+import { getSectionDef } from '@/components/wireframe-wizard/sectionCatalog.jsx';
+import { buildBlocksFromSections } from '@/components/wireframe-wizard/wireframeToBlocks.jsx';
 
 // Steps:
 // 1. business — collect business info

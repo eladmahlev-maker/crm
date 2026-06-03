@@ -1,6 +1,4 @@
 // Catalog of section types for the wireframe wizard.
-// Each section has questions for the user + AI recommendations for what's next.
-
 export const SECTION_TYPES = [
   {
     id: 'hero',
@@ -138,7 +136,6 @@ export function getSectionDef(id) {
   return SECTION_TYPES.find(s => s.id === id);
 }
 
-// Default recommended flow order
 export const RECOMMENDED_FLOW = ['hero', 'about', 'features', 'testimonials', 'stats', 'pricing', 'faq', 'cta', 'contact'];
 
 export function getNextRecommended(addedIds) {
