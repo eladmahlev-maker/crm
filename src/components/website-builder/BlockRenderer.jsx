@@ -9,12 +9,9 @@ import BlogBlock from './block-renderers/BlogBlock';
 import NavbarBlock from './block-renderers/NavbarBlock';
 import FooterBlock from './block-renderers/FooterBlock';
 import EcommerceBlock from './block-renderers/EcommerceBlock';
+import PremiumEffectsWrapper from './block-renderers/PremiumEffectsWrapper';
 
-export default function BlockRenderer({ block, design, pageId, isEditing }) {
-  const props = { block, design, pageId, isEditing };
-
-  if (!block || !block.type) return null;
-
+function renderInner(block, props) {
   switch (block.type) {
     case 'hero':         return <HeroBlock {...props} />;
     case 'features':     return <FeaturesBlock {...props} />;
@@ -36,4 +33,20 @@ export default function BlockRenderer({ block, design, pageId, isEditing }) {
     case 'ecommerce':    return <EcommerceBlock {...props} />;
     default:             return null;
   }
+}
+
+export default function BlockRenderer({ block, design, pageId, isEditing }) {
+  if (!block || !block.type) return null;
+  const props = { block, design, pageId, isEditing };
+
+  // Navbar and footer don't need scroll reveal — they're always visible
+  if (block.type === 'navbar' || block.type === 'footer') {
+    return renderInner(block, props);
+  }
+
+  return (
+    <PremiumEffectsWrapper block={block} design={design} isEditing={isEditing}>
+      {renderInner(block, props)}
+    </PremiumEffectsWrapper>
+  );
 }
