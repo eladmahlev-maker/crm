@@ -98,10 +98,16 @@ export default function Websites() {
         title="האתרים שלי"
         subtitle="בנה ונהל אתרים ודפי נחיתה מקצועיים"
         actions={
-          <Button onClick={() => setShowCreate(true)} className="gap-2" style={{ background: 'linear-gradient(135deg, #6366f1, #a855f7)', color: '#fff' }}>
-            <Plus className="w-4 h-4" />
-            אתר חדש
-          </Button>
+          <div className="flex gap-2">
+            <Button onClick={() => window.location.href = '/wireframe-wizard'} variant="outline" className="gap-2 border-violet-300 text-violet-700 hover:bg-violet-50">
+              <Sparkles className="w-4 h-4" />
+              וויזרד AI
+            </Button>
+            <Button onClick={() => setShowCreate(true)} className="gap-2" style={{ background: 'linear-gradient(135deg, #6366f1, #a855f7)', color: '#fff' }}>
+              <Plus className="w-4 h-4" />
+              אתר חדש
+            </Button>
+          </div>
         }
       />
 

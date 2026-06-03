@@ -32,6 +32,7 @@ import PlanManager from '@/pages/PlanManager';
 import Forms from '@/pages/Forms';
 import PublicForm from '@/pages/PublicForm';
 import Onboarding from '@/pages/Onboarding';
+import WireframeWizard from '@/pages/WireframeWizard';
 
 // Public/Preview pages
 import LandingPagePreview from '@/pages/LandingPagePreview';
@@ -135,6 +136,7 @@ const AuthenticatedApp = () => {
       {/* Builder/editor full-screen */}
       <Route path="/bio-builder" element={<BioBuilder />} />
       <Route path="/website-builder" element={<WebsiteBuilder />} />
+      <Route path="/wireframe-wizard" element={<WireframeWizard />} />
 
       {/* Public/preview pages — still accessible when logged in */}
       <Route path="/" element={<PublicWebsite />} />
